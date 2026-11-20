@@ -138,8 +138,9 @@ output `logits` `[1, 100]` (the WLASL100 glosses in the order of that run's `con
 - **Table 4, WLASL100 and MSASL100 rows.** They were trained by an earlier version of the code (the
   MSASL100 sweep at 3.35M parameters, as the table caption says). Their numbers are re-derived from that
   record's per-gloss test counts at the lowest-validation-loss checkpoint, but the weight files saved with
-  those runs do not reproduce them with the released code, so only metrics and configuration are released
-  (`legacy_*` runs).
+  those runs (best validation accuracy, not lowest validation loss) do not reproduce them exactly with the
+  released code. The `legacy_*` runs therefore hold the metrics, the per-gloss CSV and those weights as an
+  archive; `config.json` (`archived_weights`) gives their re-scored top-1.
 
 ## Training data
 

@@ -25,7 +25,7 @@ Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``):
 
     fc        the main code base's ``Results/checkpoints``          (finalcode_Results/checkpoints)
     ps        the Pocket-sign extension's ``Results/checkpoints``  (pocketsign_Results/checkpoints)
-    legacy    the earlier SignERT record ``Results/checkpoints``    (only CSVs are read)
+    legacy    the earlier SignERT record ``Results/checkpoints``    (CSVs + archived Table 4 / Fig 3-4 weights)
     unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs)
     onnx      the folder with the browser-benchmark ONNX exports
     x18       the LSA64 baseline seeds 380 / 381 checkout's ``Results/checkpoints`` (lsa64_extra_seeds)
@@ -633,9 +633,38 @@ def build(args) -> Dict:
         }
         if corpus == "MSASL100":
             cfg["note"] = "3.35M-parameter configuration (6 layers, 64 heads, FF 1024), as the Table 4 caption says."
+        # Archive the saved weights too (best-validation-accuracy checkpoint of that run), clearly labelled:
+        # they are NOT the checkpoint behind the printed number (see why_no_weights / archived_weights).
+        d = roots["legacy"] / rel
+        ck, lab = d / "checkpoint_best_model.pth", d / "dict_labels_dataset.json"
+        has_ck = ck.exists() and lab.exists()
+        if has_ck:
+            cfg["weights_released"] = "archive"
+            cfg["archived_weights"] = {
+                "file": "model.pth (plain state_dict of checkpoint_best_model.pth)",
+                "selection": "best validation accuracy of the earlier code version, not the lowest-validation-loss "
+                             "checkpoint the Table 4 number comes from",
+                "test_top1_rescored": {"released_code_padding_masked": LEGACY_EVAL[run][0],
+                                       "earlier_code_unmasked_padding": LEGACY_EVAL[run][1]},
+                "per_gloss_record": "df_merged_best_test_loss.csv (the source of the Table 4 number)",
+            }
         if not dry:
+            if has_ck:
+                info = _extract_state_dict(ck, staging / prefix / "model.pth")
+                cfg["archived_weights"].update(num_parameters=info["params"], checkpoint_epoch=info["epoch"])
+                cfg["id2label"] = _labels(d)
+                _stage_json(lab, staging / prefix / "dict_labels_dataset.json", notes)
+                _link(d / "df_merged_best_test_loss.csv", staging / prefix / "df_merged_best_test_loss.csv")
             _write(staging / prefix / "final_metrics.json", json.dumps(m, indent=1) + "\n")
-            _write(staging / prefix / "config.json", json.dumps(cfg, indent=1) + "\n")
+            _write(staging / prefix / "config.json", json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
+        if has_ck:
+            arch_kw = dict(common, metric_top1=f"{LEGACY_EVAL[run][0]:.2f}")
+            add(f"{prefix}/model.pth", ck if dry else staging / prefix / "model.pth",
+                source_path=f"{ROOT_LABELS['legacy']}/{rel}/checkpoint_best_model.pth (model_state_dict only; "
+                            "archive, best-val-acc, not the Table 4 checkpoint)", **arch_kw)
+            add(f"{prefix}/dict_labels_dataset.json", lab, source_path=f"{ROOT_LABELS['legacy']}/{rel}/{lab.name}", **common)
+            add(f"{prefix}/df_merged_best_test_loss.csv", csv_path,
+                source_path=f"{ROOT_LABELS['legacy']}/{rel}/df_merged_best_test_loss.csv", **common)
         add(f"{prefix}/final_metrics.json", None if dry else staging / prefix / "final_metrics.json",
             source_path=f"{ROOT_LABELS['legacy']}/{rel}/df_merged_best_test_loss.csv (recomputed)", **common)
         add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
