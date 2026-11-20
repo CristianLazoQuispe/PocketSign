@@ -1,4 +1,4 @@
-"""The evaluation entry points read every released config.json layout (current and earlier code version)."""
+"""The evaluation entry points read every released config.json layout (current and legacy_* runs)."""
 
 import json
 
