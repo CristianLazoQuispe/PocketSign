@@ -1,10 +1,11 @@
 <!doctype html>
 <!--
   Project page: "PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages"
-  (VISAPP 2027, under review). Static HTML/CSS/vanilla JS, no build step. Preview: `python -m http.server` in this folder.
-  RELEASE DAY: set data-release="public" on <html> (hides every .prerelease-only element), add static/paper.pdf and
-  enable the Paper button, fill the arXiv link, complete pages/DOI in the BibTeX, replace "Under review" with the venue,
-  and drop the robots noindex meta + robots.txt if the page should be indexed.
+  (VISAPP 2027). Static HTML/CSS/vanilla JS, no build step, no external requests (fonts are self-hosted, math is
+  native MathML). Preview: `python -m http.server` in this folder.
+  RELEASE DAY (see README.md): set data-release="public" on <html> (hides every .prerelease-only element), add
+  static/paper.pdf and enable the Paper button, fill the arXiv link, complete pages/DOI in the BibTeX, and drop the
+  robots noindex meta + robots.txt so the page can be indexed.
 -->
 <html lang="en" data-release="pre" class="no-js">
 <head>
@@ -22,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PocketSign">
   <meta property="og:title" content="PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages">
-  <meta property="og:description" content="A 0.61M-parameter pose transformer trained from scratch: comparable to a 587M pretrained model on Argentinian and Peruvian Sign Language, milliseconds per sign on a CPU or in a browser, and interpretable by design. Under review.">
+  <meta property="og:description" content="A 0.61M-parameter pose transformer trained from scratch: comparable to a 587M pretrained model on Argentinian and Peruvian Sign Language, milliseconds per sign on a CPU or in a browser, and interpretable by design. VISAPP 2027.">
   <meta property="og:url" content="https://cristianlazoquispe.github.io/PocketSign/">
   <meta property="og:image" content="https://cristianlazoquispe.github.io/PocketSign/static/images/og.png">
   <meta property="og:image:width" content="1200">
@@ -30,16 +31,13 @@
   <meta property="og:image:alt" content="Title card: PocketSign, a lightweight and interpretable sign language recognizer for low-resource languages. Under review.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages">
-  <meta name="twitter:description" content="0.61M parameters, trained from scratch, comparable to a 587M pretrained model on LSA and LSP. Under review.">
+  <meta name="twitter:description" content="0.61M parameters, trained from scratch, comparable to a 587M pretrained model on LSA and LSP. VISAPP 2027.">
   <meta name="twitter:image" content="https://cristianlazoquispe.github.io/PocketSign/static/images/og.png">
 
   <script>document.documentElement.classList.remove('no-js');</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="preload" href="static/fonts/noto-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/fonts.css">
   <link rel="stylesheet" href="static/css/style.css">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="static/js/main.js"></script>
 </head>
 <body>
@@ -73,7 +71,7 @@
       <span><sup>3</sup>Pontificia Universidad Católica del Perú, Peru</span>
       <span><sup>4</sup>Marist College, USA</span>
     </p>
-    <p class="venue">Under review</p>
+    <p class="venue"><abbr title="International Conference on Computer Vision Theory and Applications">VISAPP</abbr> 2027<span class="prerelease-only"> &middot; under review</span></p>
 
     <nav class="links" aria-label="Paper resources">
       <!-- TODO(camera-ready): add static/paper.pdf, then make this a link: <a class="btn" href="static/paper.pdf"> -->
@@ -112,8 +110,8 @@
   <div class="container narrow">
     <h2>Method</h2>
     <div class="prose">
-      <p>Every video becomes a sequence of RTMPose whole-body keypoints, of which PocketSign keeps the same 96 for every corpus: 42 facial landmarks, 21 per hand and 12 upper-body joints. Each coordinate is divided by the frame width or height, and a clip enters the model as a raw <span class="m" data-tex="[T, 192]">[T, 192]</span> tensor at its full length.</p>
-      <p><b>Coordinates as the model dimension.</b> There is no input embedding: the 192 coordinates are the transformer&rsquo;s model dimension, <span class="m" data-tex="d_{\text{model}} = 192 = 2 \times 96">d_model = 192 = 2 &times; 96</span>, so dimension <span class="m" data-tex="2i">2i</span> is the horizontal position of keypoint <span class="m" data-tex="i">i</span> and <span class="m" data-tex="2i{+}1">2i+1</span> its vertical position.</p>
+      <p>Every video becomes a sequence of RTMPose whole-body keypoints, of which PocketSign keeps the same 96 for every corpus: 42 facial landmarks, 21 per hand and 12 upper-body joints. Each coordinate is divided by the frame width or height, and a clip enters the model as a raw <math><mo stretchy="false">[</mo><mi>T</mi><mo>,</mo><mn>192</mn><mo stretchy="false">]</mo></math> tensor at its full length.</p>
+      <p><b>Coordinates as the model dimension.</b> There is no input embedding: the 192 coordinates are the transformer&rsquo;s model dimension, <math><msub><mi>d</mi><mtext>model</mtext></msub><mo>=</mo><mn>192</mn><mo>=</mo><mn>2</mn><mo>&times;</mo><mn>96</mn></math>, so dimension <math><mn>2</mn><mi>i</mi></math> is the horizontal position of keypoint <math><mi>i</mi></math> and <math><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></math> its vertical position.</p>
     </div>
   </div>
   <div class="container">
@@ -168,14 +166,14 @@
       <p>Some signs are lexically one-handed and leave the other hand at rest, others depend on the face, others on how the two hands relate. Instead of leaving this selection to the attention weights, the gate makes it an explicit step: for each clip it computes one weight between 0 and 1 for each of the 192 input coordinates and multiplies the input by these weights before the encoder.</p>
     </div>
     <div class="eq">
-      <div class="eq-tex" data-tex="\bar{\mathbf{x}} = \frac{1}{T}\sum_{t=1}^{T}\mathbf{x}_t,\qquad \mathbf{g} = \sigma\!\big(W_2\,\operatorname{ReLU}(W_1\bar{\mathbf{x}})\big),\qquad \mathbf{x}'_t = \mathbf{x}_t \odot \mathbf{g}">x&#772; = (1/T) &Sigma; x<sub>t</sub>, &nbsp; g = &sigma;(W<sub>2</sub> ReLU(W<sub>1</sub> x&#772;)), &nbsp; x&prime;<sub>t</sub> = x<sub>t</sub> &odot; g</div>
+      <math display="block" class="eq-tex"><mrow><mover><mi>&#x1D431;</mi><mo>&#xAF;</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>&sum;</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>&#x1D431;</mi><mi>t</mi></msub><mo>,</mo><mspace width="2em"/><mi>&#x1D420;</mi><mo>=</mo><mi>&sigma;</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mn>2</mn></msub><mspace width="0.17em"/><mi>ReLU</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mover><mi>&#x1D431;</mi><mo>&#xAF;</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"/><msubsup><mi>&#x1D431;</mi><mi>t</mi><mo>&prime;</mo></msubsup><mo>=</mo><msub><mi>&#x1D431;</mi><mi>t</mi></msub><mo>&odot;</mo><mi>&#x1D420;</mi></mrow></math>
       <span class="eq-no">(1)</span>
     </div>
     <div class="prose">
-      <p class="eq-where">with <span class="m" data-tex="W_1, W_2 \in \mathbb{R}^{192\times 192}">W1, W2 &isin; R^(192&times;192)</span> plus biases: 74,112 parameters, about 12% of the model. A weight near 1 passes its coordinate unchanged, a weight near 0 removes it. Because the weights are computed per clip, rather than learned once for the corpus, they can vary from sign to sign, and each one belongs to a named body point.</p>
+      <p class="eq-where">with <math><msub><mi>W</mi><mn>1</mn></msub><mo>,</mo><msub><mi>W</mi><mn>2</mn></msub><mo>&isin;</mo><msup><mi>&#x211D;</mi><mrow><mn>192</mn><mo>&times;</mo><mn>192</mn></mrow></msup></math> plus biases: 74,112 parameters, about 12% of the model. A weight near 1 passes its coordinate unchanged, a weight near 0 removes it. Because the weights are computed per clip, rather than learned once for the corpus, they can vary from sign to sign, and each one belongs to a named body point.</p>
     </div>
     <dl class="facts">
-      <dt>Encoder</dt><dd>3 pre-norm layers, <span class="m" data-tex="d_{\text{model}} = 192">d_model = 192</span>, 4 heads, feed-forward width 64, dropout 0.3, fixed sinusoidal positional encoding, learned CLS token added after the gate</dd>
+      <dt>Encoder</dt><dd>3 pre-norm layers, <math><msub><mi>d</mi><mtext>model</mtext></msub><mo>=</mo><mn>192</mn></math>, 4 heads, feed-forward width 64, dropout 0.3, fixed sinusoidal positional encoding, learned CLS token added after the gate</dd>
       <dt>Size</dt><dd>615,076 parameters for 100 signs (521,472 encoder, 74,112 gate, 192 CLS, 193<i>C</i> classifier), 2.46&nbsp;MB in single precision</dd>
       <dt>Training</dt><dd>From scratch on the target corpus: class-weighted cross-entropy, label smoothing, AdamW (lr 10<sup>&minus;3</sup>, weight decay 10<sup>&minus;3</sup>), cosine schedule, spatial and temporal augmentation with region dropout, mixup. One protocol for every corpus; nothing tuned per corpus</dd>
       <dt>Checkpoint</dt><dd>Lowest 80-epoch moving average of validation loss, early stop after 800 epochs without improvement of the averaged validation accuracy</dd>
@@ -460,7 +458,7 @@
   <div class="container">
     <div class="fig-pair">
       <figure class="fig">
-        <a href="static/figures/fig3_gate_candy_paint.png" title="Open the figure"><img src="static/figures/fig3_gate_candy_paint.png" width="1234" height="781" alt="Two skeletons drawn from the gate weights of the same trained model. CANDY, one-handed, made at the cheek: the right hand is large and dark, the left-hand points are tiny and faint, left-hand weight 0.01. PAINT, two-handed: both hands are large, left-hand weight 0.41." loading="lazy"></a>
+        <a href="static/figures/fig3_gate_candy_paint.png" title="Open the figure"><img src="static/figures/fig3_gate_candy_paint.png" width="1234" height="781" alt="Two skeletons drawn from the gate weights of the same trained model. CANDY, one-handed, made at the cheek: the right hand is large and dark, the left-hand points are tiny and faint, left-hand weight 0.01. PAINT, two-handed: both hands are large, left-hand weight 0.73." loading="lazy"></a>
         <figcaption><b>The same trained model on two signs.</b> Keypoints are coloured by body region, larger and darker for higher gate weights. For the one-handed CANDY the non-dominant hand (orange) is switched off; for the two-handed PAINT both hands are active. <span class="fig-src">Figure 3 of the paper.</span></figcaption>
       </figure>
       <figure class="fig">
@@ -519,11 +517,25 @@
     <h2>Resources</h2>
     <ul class="res">
       <li><a href="https://github.com/CristianLazoQuispe/PocketSign">Code</a> <span class="path">github.com/CristianLazoQuispe/PocketSign</span><br>Model, training pipeline, the reproduced baselines, an inference API and the scripts behind the tables.</li>
-      <li><a href="https://huggingface.co/CristianLazoQuispe/PocketSign-models">Models</a> <span class="path">huggingface.co/CristianLazoQuispe/PocketSign-models</span><br>PocketSign checkpoints for WLASL100, MSASL100, LSP-132 and LSA64, their metric readouts, ONNX exports for the browser, and a manifest that maps every file to its table cell.</li>
+      <li><a href="https://huggingface.co/CristianLazoQuispe/PocketSign-models">Models</a> <span class="path">huggingface.co/CristianLazoQuispe/PocketSign-models</span><br>PocketSign checkpoints for WLASL100, MSASL100, LSP-132 and LSA64, their metric readouts, the ONNX export used for the browser benchmark, and a manifest that maps every file to its table cell.</li>
       <li><a href="https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose">Dataset: LSP-132</a> <span class="path">huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose</span><br>96-keypoint pose of the 5,927 clips of LSP-132, with splits and gloss list. No video.</li>
       <li><a href="https://huggingface.co/spaces/CristianLazoQuispe/PocketSign">Demo</a> <span class="path">huggingface.co/spaces/CristianLazoQuispe/PocketSign</span><br>A Gradio Space: top-5 signs and the keypoint gate on your own video.</li>
     </ul>
-    <p class="small">WLASL100, MSASL100 and LSA64 are not redistributed here. Their whole-body pose files, produced with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025), are released separately at <a href="https://huggingface.co/datasets/CristianLazoQuispe/pose-action-recognition">CristianLazoQuispe/pose-action-recognition</a>, and the code selects PocketSign&rsquo;s 96 keypoints from them; the original videos must be obtained from their authors under their own terms.</p>
+    <p class="small">WLASL100, MSASL100 and LSA64 are not redistributed here. Their whole-body pose files, produced with the <a href="#related">WholeBodyPose</a> framework (Lazo-Quispe et al., ICMV 2025), are released separately at <a href="https://huggingface.co/datasets/CristianLazoQuispe/pose-action-recognition">CristianLazoQuispe/pose-action-recognition</a>, and the code selects PocketSign&rsquo;s 96 keypoints from them; the original videos must be obtained from their authors under their own terms.</p>
+  </div>
+</section>
+
+<!-- ======================= RELATED ======================= -->
+<section class="section" id="related">
+  <div class="container narrow">
+    <h2>Related work</h2>
+    <div class="rel-card">
+      <div class="rel-body">
+        <p class="rel-title"><a href="https://cristianlazoquispe.github.io/WholebodyPoseEstimation">WholeBodyPose: a unified end-to-end framework for sign language recognition and pose-based training data</a></p>
+        <p class="rel-meta">Lazo-Quispe, Castro-Cruz, Bejarano and Salazar-Espinosa. ICMV 2025, Proc. SPIE 14114, pp. 69&ndash;79.</p>
+        <p>The RTMPose whole-body keypoints that PocketSign uses for WLASL100, MSASL100 and LSA64 come from this framework, which extracts, filters and releases pose files for sign language corpora.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -533,13 +545,26 @@
     <h2>BibTeX</h2>
     <!-- TODO(camera-ready): confirm the booktitle against the proceedings and add pages and doi. -->
     <div class="bib">
-      <button class="copy" type="button" id="copyBib"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+      <button class="copy" type="button" data-copy="bibText" aria-label="Copy the PocketSign BibTeX"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
 <pre id="bibText"><code>@inproceedings{hanampa2027pocketsign,
   title     = {{PocketSign}: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
   author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
   publisher = {SCITEPRESS}
+}</code></pre>
+    </div>
+    <p class="small bib-lead">If you use the WLASL100, MSASL100 or LSA64 pose files, please also cite WholeBodyPose:</p>
+    <div class="bib">
+      <button class="copy" type="button" data-copy="bibWbp" aria-label="Copy the WholeBodyPose BibTeX"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bibWbp"><code>@inproceedings{lazo2026wholebodypose,
+  title        = {WholeBodyPose: a unified end-to-end framework for sign language recognition and pose-based training data},
+  author       = {Lazo-Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and Salazar-Espinosa, Mauricio},
+  booktitle    = {Eighteenth International Conference on Machine Vision (ICMV 2025)},
+  volume       = {14114},
+  pages        = {69--79},
+  year         = {2026},
+  organization = {SPIE}
 }</code></pre>
     </div>
   </div>
@@ -558,7 +583,7 @@
 
 <footer class="footer">
   <div class="container narrow">
-    <p>Website template adapted from <a href="https://nerfies.github.io/">Nerfies</a>. Page content CC BY 4.0. No dataset video frames appear on this page.</p>
+    <p>Website template adapted from <a href="https://nerfies.github.io/">Nerfies</a>. Page content CC BY 4.0. Fonts: Noto Sans, Source Serif 4 and JetBrains Mono, self-hosted under the <a href="static/fonts/OFL.txt">SIL Open Font License</a>. No trackers, no external requests, and no dataset video frames on this page.</p>
   </div>
 </footer>
 <div class="pa-tip" id="paTip" role="tooltip"></div>

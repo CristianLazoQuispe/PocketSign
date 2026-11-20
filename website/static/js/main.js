@@ -1,21 +1,11 @@
-/* PocketSign: page behaviour. KaTeX rendering, the Figure 2 tooltips, the latency bars (Table 5 values)
-   and the BibTeX copy button. Nothing is computed from a model on this page. */
+/* PocketSign: page behaviour. The Figure 2 tooltips, the latency bars (Table 5 values) and the BibTeX copy
+   buttons. Math is native MathML, so nothing is rendered here. Nothing is computed from a model on this page. */
 (function () {
   'use strict';
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
-  /* ---------- KaTeX: [data-tex] elements keep a plain-text fallback until KaTeX renders ---------- */
-  function renderTex() {
-    if (!window.katex) return;
-    $all('[data-tex]').forEach(function (el) {
-      var display = el.classList.contains('eq-tex');
-      try { window.katex.render(el.getAttribute('data-tex'), el, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' }); }
-      catch (e) { /* keep the fallback text */ }
-    });
-  }
 
   /* ---------- Figure 2: hover / focus tooltip ---------- */
   var tip = $('#paTip');
@@ -72,9 +62,8 @@
   renderLat(0);
 
   /* ---------- BibTeX copy ---------- */
-  var copy = $('#copyBib');
-  if (copy) copy.addEventListener('click', function () {
-    var text = $('#bibText').textContent;
+  $all('[data-copy]').forEach(function (copy) { copy.addEventListener('click', function () {
+    var text = document.getElementById(copy.getAttribute('data-copy')).textContent;
     var label = copy.querySelector('span');
     function done(ok) { label.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function () { label.textContent = 'Copy'; }, 1800); }
     function fallback() {
@@ -87,8 +76,5 @@
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
     } else fallback();
-  });
-
-  if (window.katex) renderTex();
-  else window.addEventListener('load', renderTex);
+  }); });
 })();

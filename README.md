@@ -5,11 +5,13 @@
 Gissella Bejarano
 <br>VISAPP 2027 (under review)
 
+[![VISAPP 2027](https://img.shields.io/badge/VISAPP-2027-2f6fb0)](https://cristianlazoquispe.github.io/PocketSign/)
 [![Project page](https://img.shields.io/badge/Project-page-2f6fb0)](https://cristianlazoquispe.github.io/PocketSign/)
 [![Paper](https://img.shields.io/badge/Paper-coming%20soon-lightgrey)](https://cristianlazoquispe.github.io/PocketSign/)
 [![Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-PocketSign--models-yellow)](https://huggingface.co/CristianLazoQuispe/PocketSign-models)
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-LSP--132--pose-yellow)](https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose)
 [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-yellow)](https://huggingface.co/spaces/CristianLazoQuispe/PocketSign)
+[![Deploy project page](https://github.com/CristianLazoQuispe/PocketSign/actions/workflows/pages.yml/badge.svg)](https://github.com/CristianLazoQuispe/PocketSign/actions/workflows/pages.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
 **TL;DR** PocketSign is a 0.61M-parameter pose transformer trained from scratch on the target sign
@@ -94,6 +96,10 @@ The [demo Space](https://huggingface.co/spaces/CristianLazoQuispe/PocketSign) (c
 [`hf/space/`](hf/space/)) runs the full pipeline on CPU: video, RTMPose whole-body, 96 keypoints,
 PocketSign, top-5 signs and the gate drawn on the skeleton.
 
+The [project page](https://cristianlazoquispe.github.io/PocketSign/) is a static site in [`website/`](website/),
+deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) after `python scripts/check_website.py`;
+[`website/README.md`](website/README.md) describes it and the release-day switch.
+
 ## Reproduce the paper
 
 Training, evaluation, the reproduced baselines, Uni-Sign fine-tuning, latency measurement and the
@@ -116,7 +122,8 @@ logs, predictions); copy `.env.example` to `.env` to set them.
   of 38 signs from PUCP-305 and Aprendo en Casa (signer-dependent split). Keypoints come from Uni-Sign's
   own RTMPose extraction, so PocketSign and Uni-Sign<sub>CSL</sub> receive the same input.
 - **WLASL100, MSASL100 and LSA64** are not redistributed by this repository. Their RTMPose whole-body
-  pose files, produced with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025), are published
+  pose files, produced with the [WholeBodyPose](https://cristianlazoquispe.github.io/WholebodyPoseEstimation)
+  framework (Lazo-Quispe et al., ICMV 2025), are published
   in [CristianLazoQuispe/pose-action-recognition](https://huggingface.co/datasets/CristianLazoQuispe/pose-action-recognition)
   under `ISLR/<DATASET>/<SUBSET>/`; the code selects PocketSign's 96 keypoints from them (see
   [`docs/reproduce.md`](docs/reproduce.md)). The original videos must be obtained from their authors
@@ -134,7 +141,8 @@ logs, predictions); copy `.env.example` to `.env` to set them.
 }
 ```
 
-If you use the WLASL100, MSASL100 or LSA64 pose files, please also cite WholeBodyPose:
+If you use the WLASL100, MSASL100 or LSA64 pose files, please also cite
+[WholeBodyPose](https://cristianlazoquispe.github.io/WholebodyPoseEstimation):
 
 ```bibtex
 @inproceedings{lazo2026wholebodypose,
