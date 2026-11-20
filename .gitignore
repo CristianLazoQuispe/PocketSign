@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+
+# Data, outputs and weights (published on the Hugging Face Hub, never in git)
+/data/
+/outputs/
+wandb/
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.pkl
+*.npy
+*.npz
+*.mp4
+*.avi
+*.mov
+*.webm
+*.mkv
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.bak
+*.bak[0-9]*
+*.swp

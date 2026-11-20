@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use PocketSign, its code, weights or the LSP-132 pose data, please cite the paper below."
+title: "PocketSign"
+type: software
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/CristianLazoQuispe/PocketSign"
+url: "https://cristianlazoquispe.github.io/PocketSign/"
+authors:
+  - given-names: Viviana Selenia
+    family-names: Hanampa Castillo
+    affiliation: Columbia University
+  - given-names: Cristian
+    family-names: Lazo Quispe
+    affiliation: Universidad Nacional de Ingeniería
+  - given-names: Mauricio
+    family-names: Salazar-Espinosa
+    affiliation: Pontificia Universidad Católica del Perú
+  - given-names: Harvy
+    family-names: Martinez
+    affiliation: Pontificia Universidad Católica del Perú
+  - given-names: Gissella
+    family-names: Bejarano
+    affiliation: Marist College
+keywords:
+  - sign language recognition
+  - pose estimation
+  - transformer
+  - interpretability
+  - low-resource languages
+preferred-citation:
+  type: conference-paper
+  title: "PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages"
+  authors:
+    - given-names: Viviana Selenia
+      family-names: Hanampa Castillo
+    - given-names: Cristian
+      family-names: Lazo Quispe
+    - given-names: Mauricio
+      family-names: Salazar-Espinosa
+    - given-names: Harvy
+      family-names: Martinez
+    - given-names: Gissella
+      family-names: Bejarano
+  collection-title: "Proceedings of the International Conference on Computer Vision Theory and Applications (VISAPP 2027)"
+  conference:
+    name: "VISAPP 2027"
+  publisher:
+    name: SCITEPRESS
+  year: 2027
+  # PLACEHOLDERS: replace doi, start and end (pages) once the proceedings are published
+  doi: "10.5220/0000000000"
+  start: 0
+  end: 0

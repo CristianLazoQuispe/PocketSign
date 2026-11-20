@@ -1,0 +1,39 @@
+# The four corpora of the paper (Table 1). `split_dir` holds <prefix>-{Train,Val,Test}.hdf5 in the 96-keypoint
+# layout (groups: data [T, 2, 96], label, video_name). See docs/data.md for how to obtain each corpus.
+#
+# is_right_dominant: 1 for every corpus in the paper (no horizontal flip; random non-dominant region drop).
+# source_135: where the 135-point file of the public pose release lives under ${PS_DATA_ROOT}/pose-action-recognition
+#             (scripts/data/select_96_from_135.py converts it, bit-exactly, into the 96-point files below).
+corpora:
+  WLASL100:
+    language: ASL
+    split_dir: ${PS_DATA_ROOT}/pose96/WLASL100
+    prefix: WLASL100_96
+    num_classes: 100
+    is_right_dominant: 1
+    clips: {train: 1442, val: 338, test: 258}
+    source_135: ISLR/WLASL/WLASL100/WLASL100_135
+  MSASL100:
+    language: ASL
+    split_dir: ${PS_DATA_ROOT}/pose96/MSASL100
+    prefix: MSASL100_96
+    num_classes: 100
+    is_right_dominant: 1
+    clips: {train: 3774, val: 1190, test: 757}
+    source_135: ISLR/MSASL/MSASL100/MSASL100_135
+  LSA64:
+    language: Argentinian Sign Language
+    split_dir: ${PS_DATA_ROOT}/pose96/LSA64
+    prefix: LSA64_96
+    num_classes: 64
+    is_right_dominant: 1
+    clips: {train: 2560, val: 320, test: 320}
+    source_135: ISLR/LSA64/LSA64_135
+  LSP-132:
+    language: Peruvian Sign Language
+    split_dir: ${PS_DATA_ROOT}/pose96/LSP-132
+    prefix: combined132-96
+    num_classes: 132
+    is_right_dominant: 1
+    clips: {train: 4048, val: 939, test: 940}
+    hf_dataset: CristianLazoQuispe/LSP-132-pose

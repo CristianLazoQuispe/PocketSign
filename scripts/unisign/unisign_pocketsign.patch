@@ -1,0 +1,98 @@
+--- a/config.py
++++ b/config.py
+@@ -1,10 +1,13 @@
+-mt5_path = "./pretrained_weight/mt5-base"
++import os
++# PocketSign edit: the WLASL/ISLR entries read the corpus prepared by scripts/data/make_unisign_inputs.py
++# from $POCKETSIGN_UNISIGN_DATA; the mT5 path can be overridden with $POCKETSIGN_MT5.
++mt5_path = os.environ.get("POCKETSIGN_MT5", "./pretrained_weight/mt5-base")
+ 
+ # label paths
+ train_label_paths = {
+                     "CSL_News": "./data/CSL_News/CSL_News_Labels.json",
+                     "CSL_Daily": "./data/CSL_Daily/labels.train",
+-                    "WLASL": "./data/WLASL/labels-2000.train",
++                    "WLASL": os.environ.get("POCKETSIGN_UNISIGN_DATA", "./data/WLASL") + "/labels.train",
+                     "How2Sign": "./data/How2Sign/labels.train",
+                     "OpenASL": "./data/OpenASL/labels.train",
+                     }
+@@ -12,7 +15,7 @@
+ dev_label_paths = {
+                     "CSL_News": "./data/CSL_News/CSL_News_Labels.json",
+                     "CSL_Daily": "./data/CSL_Daily/labels.dev",
+-                    "WLASL": "./data/WLASL/labels-2000.dev",
++                    "WLASL": os.environ.get("POCKETSIGN_UNISIGN_DATA", "./data/WLASL") + "/labels.dev",
+                     "How2Sign": "",
+                     "OpenASL": "./data/OpenASL/labels.dev",
+                     }
+@@ -20,7 +23,7 @@
+ test_label_paths = {
+                     "CSL_News": "./data/CSL_News/CSL_News_Labels.json",
+                     "CSL_Daily": "./data/CSL_Daily/labels.test",
+-                    "WLASL": "./data/WLASL/labels-2000.test",
++                    "WLASL": os.environ.get("POCKETSIGN_UNISIGN_DATA", "./data/WLASL") + "/labels.test",
+                     "How2Sign": "./data/How2Sign/labels.test",
+                     "OpenASL": "./data/OpenASL/labels.test",
+ }
+@@ -39,7 +42,7 @@
+ pose_dirs = {
+             "CSL_News": './dataset/CSL_News/pose_format',
+             "CSL_Daily": './dataset/CSL_Daily/pose_format',
+-            "WLASL": "./dataset/WLASL/pose_format",
++            "WLASL": os.environ.get("POCKETSIGN_UNISIGN_DATA", "./data/WLASL") + "/pose",
+             "How2Sign": "./dataset/WLASL/pose_format",
+             "OpenASL": "./dataset/WLASL/pose_format",
+ }
+\ No newline at end of file
+--- a/fine_tuning.py
++++ b/fine_tuning.py
+@@ -120,14 +120,18 @@
+ 
+         return 
+     print(f"Start training for {args.epochs} epochs")
++    # PocketSign: POCKETSIGN_STOP_EPOCH=N trains epochs 0..N-1 of the --epochs schedule (the LR follows the full
++    # schedule, as in the paper's 2,000-epoch runs scored on their first 200 epochs), and the checkpoint at the paper's rule
++    # (minimum 80-epoch moving average of dev loss) is saved as rule_checkpoint.pth, so per-clip predictions can be made.
++    stop_epoch = int(os.environ.get("POCKETSIGN_STOP_EPOCH", args.epochs)); dev_losses, best_ma = [], float("inf")
+ 
+-    for epoch in range(0, args.epochs):
++    for epoch in range(0, min(args.epochs, stop_epoch)):
+         if args.distributed:
+             train_sampler.set_epoch(epoch)
+         
+         train_stats = train_one_epoch(args, model, train_dataloader, optimizer, epoch)
+ 
+-        if args.output_dir:
++        if args.output_dir and epoch == args.epochs - 1:  # PocketSign: save only the last epoch (1.2 GB each; 2,000 epochs)
+             checkpoint_paths = [output_dir / f'checkpoint_{epoch}.pth']
+             for checkpoint_path in checkpoint_paths:
+                 utils.save_on_master({
+@@ -137,7 +141,7 @@
+         # single gpu inference
+         if utils.is_main_process():
+             test_stats = evaluate(args, dev_dataloader, model, model_without_ddp, phase='dev')
+-            evaluate(args, test_dataloader, model, model_without_ddp, phase='test')
++            real_test_stats = evaluate(args, test_dataloader, model, model_without_ddp, phase='test')  # PocketSign: log test too
+ 
+             if args.task == "SLT":
+                 if max_accuracy < test_stats["bleu4"]:
+@@ -179,13 +183,18 @@
+                 print(f'Min WER: {max_accuracy:.2f}%')
+         
+             log_stats = {**{f'train_{k}': v for k, v in train_stats.items()},
+-                        **{f'test_{k}': v for k, v in test_stats.items()},
++                        **{f'dev_{k}': v for k, v in test_stats.items()},
++                        **{f'test_{k}': v for k, v in real_test_stats.items()},  # PocketSign: dev_ and test_
+                         'epoch': epoch,
+                         'n_parameters': n_parameters}
+             
+         if args.output_dir and utils.is_main_process():
+             with (output_dir / "log.txt").open("a") as f:
+                 f.write(json.dumps(log_stats) + "\n")
++            dev_losses.append(log_stats["dev_loss"]); ma = sum(dev_losses[-80:]) / len(dev_losses[-80:])
++            if ma < best_ma:
++                best_ma = ma
++                utils.save_on_master({"model": get_requires_grad_dict(model_without_ddp), "epoch": epoch, "dev_loss_ma80": ma}, output_dir / "rule_checkpoint.pth")
+         
+     total_time = time.time() - start_time
+     total_time_str = str(datetime.timedelta(seconds=int(total_time)))
