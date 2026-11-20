@@ -69,8 +69,8 @@ LOCAL_DIRS = {MODELS_REPO: os.environ.get("PS_CKPT_DIR") or None,
 # Read access to the model repos while they are private (a Space secret); unset = anonymous access.
 HF_TOKEN = os.environ.get("HF_TOKEN") or None
 
-REGION_COLOURS = {"body": "#8a8a85", "non-dominant (left) hand": "#d0592a",
-                  "dominant (right) hand": "#2f6fb0", "face": "#1f9d6e"}
+REGION_COLOURS = {"body": "#94a3b8", "non-dominant (left) hand": "#a855f7",
+                  "dominant (right) hand": "#2563eb", "face": "#14b8a6"}
 
 
 # --- checkpoints ----------------------------------------------------------------------------------------
@@ -207,7 +207,7 @@ def mean_pose(points96: np.ndarray, kept: np.ndarray) -> np.ndarray:
     return out
 
 
-def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str, aspect: float = 1.0) -> np.ndarray:
+def draw_gate(pose: np.ndarray, gate96: np.ndarray, aspect: float = 1.0) -> np.ndarray:
     """The gate on the mean skeleton plus the per-region means, as an RGB image `[H, W, 3]` uint8.
 
     `pose` is in frame units (x / width, y / height); `aspect` = width / height restores the true shape.
@@ -223,14 +223,14 @@ def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str, aspect: float = 
     pose = np.array(pose, dtype=np.float64)
     pose[:, 0] *= aspect
 
-    fig = plt.figure(figsize=(8.6, 5.6), dpi=110)
+    fig = plt.figure(figsize=(6.4, 4.2), dpi=160)
     try:
-        ax = fig.add_axes([0.02, 0.06, 0.56, 0.84])
+        ax = fig.add_axes([0.02, 0.03, 0.56, 0.86])
         for i, j in pose96.connections():
             if np.isnan(pose[[i, j]]).any():
                 continue
             w = (gate96[i] + gate96[j]) / 2
-            ax.plot(pose[[i, j], 0], pose[[i, j], 1], color="#bdb9ae", lw=0.8 + 2.2 * w,
+            ax.plot(pose[[i, j], 0], pose[[i, j], 1], color="#cbd5e1", lw=0.8 + 2.2 * w,
                     alpha=0.35 + 0.55 * w, zorder=1, solid_capstyle="round")
         for k in np.argsort(gate96):  # strongest points on top
             if np.isnan(pose[k]).any():
@@ -241,9 +241,8 @@ def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str, aspect: float = 
         ax.set_aspect("equal")
         ax.invert_yaxis()
         ax.axis("off")
-        ax.set_title(title, fontsize=12, fontweight="bold")
 
-        bx = fig.add_axes([0.66, 0.28, 0.31, 0.5])
+        bx = fig.add_axes([0.68, 0.22, 0.29, 0.56])
         names = list(regions)
         vals = [regions[n] for n in names]
         bx.barh(range(len(names)), vals, color=[REGION_COLOURS[n] for n in names], height=0.6)
@@ -259,9 +258,10 @@ def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str, aspect: float = 
         bx.set_xlabel("mean gate weight", fontsize=10)
         for s in ("top", "right"):
             bx.spines[s].set_visible(False)
+        for s in ("left", "bottom"):
+            bx.spines[s].set_color("#cbd5e1")
+        bx.tick_params(colors="#334155", labelsize=9)
         bx.set_title("Gate by region", fontsize=11)
-        fig.text(0.02, 0.015, "Larger, more opaque points: higher gate weight (0 = removed, 1 = passed "
-                 "unchanged). Mean pose over the frames the model read.", fontsize=8.5, color="#5c636b")
         buf = io.BytesIO()
         fig.savefig(buf, format="png", facecolor="white")
     finally:
@@ -369,13 +369,12 @@ def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "perfor
         "gate96": g96, "gate_regions": region_means(g96),
         "frames_decoded": meta["n_frames"], "frames_read": int(len(kept)), "frame_cap": cap,
         "pose_seconds": t_pose, "model_ms": t_model,
-        "image": draw_gate(mean_pose(points96, kept), g96, f"{info['corpus']}: {vocab[top[0]]}",
-                           meta["width"] / max(meta["height"], 1)),
+        "image": draw_gate(mean_pose(points96, kept), g96, meta["width"] / max(meta["height"], 1)),
     }
 
 
 def recognise(video, model_key: str, pose_mode: str):
-    """Gradio callback: (top-5 label dict, gate image, note)."""
+    """Gradio callback: (top-5 label dict, gate image, summary, details)."""
     import gradio as gr
 
     if not video:
@@ -386,14 +385,16 @@ def recognise(video, model_key: str, pose_mode: str):
         raise gr.Error(f"{type(e).__name__}: {e}") from e
     best, p = out["top5"][0]
     left = out["gate_regions"]["non-dominant (left) hand"]
-    note = (f"**{best}** ({p:.0%}) &middot; {out['frames_decoded']} frames decoded, {out['frames_read']} read "
-            f"by the model &middot; pose ({out['pipeline']}, {out['pose_mode']}) {out['pose_seconds']:.1f} s "
-            f"&middot; model {out['model_ms']:.1f} ms on CPU<br>"
-            f"Non-dominant (left) hand gate: **{left:.2f}** (low for one-handed signs, higher for two-handed "
-            f"ones; Section 4.4 of the paper).<br>Model: `{out['checkpoint']}`")
-    if out["frames_decoded"] >= out["frame_cap"]:
-        note += f"<br>Only the first {out['frame_cap']} frames were read."
-    return dict(out["top5"]), out["image"], note
+    summary = (f"**{best}** {p:.0%} &middot; {out['frames_read']} frames &middot; model {out['model_ms']:.1f} ms (CPU)"
+               f" &middot; non-dominant hand gate **{left:.2f}**")
+    details = (f"- Frames: {out['frames_decoded']} decoded, {out['frames_read']} read by the model"
+               + (f" (only the first {out['frame_cap']} are read)" if out["frames_decoded"] >= out["frame_cap"] else "")
+               + f"\n- Pose: {out['pipeline']}, {out['pose_mode']} mode, {out['pose_seconds']:.1f} s"
+               f"\n- Non-dominant hand gate: low for one-handed signs, higher for two-handed ones (paper, Section 4.4)"
+               f"\n- Gate figure: larger, more opaque points have a higher weight (0 = removed, 1 = passed unchanged);"
+               f" mean pose over the frames the model read"
+               f"\n- Checkpoint: `{out['checkpoint']}`")
+    return dict(out["top5"]), out["image"], summary, details
 
 
 def model_glosses(key: str) -> list[str]:
@@ -439,80 +440,143 @@ def example_videos():
     return rows
 
 
-DESCRIPTION = """
-# PocketSign
+PAGE_URL = "https://cristianlazoquispe.github.io/PocketSign/"
+REPO_URL = "https://github.com/CristianLazoQuispe/PocketSign"
+WBP_URL = "https://github.com/CristianLazoQuispe/WholebodyPoseEstimation"
 
-**A lightweight and interpretable sign language recognizer for low-resource languages.**
-0.61M parameters, trained from scratch on each corpus. Upload or record a short clip of **one sign**,
-choose the model whose vocabulary it belongs to, and the demo returns the top-5 signs and the
-**keypoint gate**: one weight per input keypoint, computed for this clip, that scales the input before
-the encoder. Not sure how a sign looks? Pick it under *Signs to imitate*.
-
-[Project page](https://cristianlazoquispe.github.io/PocketSign/) &middot;
-[Code](https://github.com/CristianLazoQuispe/PocketSign) &middot;
-[Models](https://huggingface.co/CristianLazoQuispe/PocketSign-models) &middot;
-[LSP-132 dataset](https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose)
+CSS = """
+.gradio-container { width: 100% !important; max-width: 1280px !important; margin: auto !important; }
+#ps-header { text-align: center; padding: 8px 0 4px; }
+#ps-header h1 { font-size: 1.9rem; margin: 0 0 6px; }
+#ps-header p { margin: 0 auto 10px; max-width: 820px; color: var(--body-text-color); opacity: .8; }
+#ps-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#ps-links a, #ps-links span { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border-color-primary);
+                              color: var(--body-text-color); text-decoration: none; font-size: 0.875rem;
+                              font-weight: 600; }
+#ps-links a:hover { border-color: var(--color-accent); color: var(--color-accent); }
+#ps-links span { opacity: .55; cursor: default; }
+#ps-links small { font-weight: 500; margin-left: 4px; }
+.summary { min-height: 1.5em; }
+.about { max-width: 980px; margin: 0 auto; min-width: 0; }
+.about table { font-size: 0.875rem; display: block; overflow-x: auto; border: none !important;
+               max-width: calc(100vw - 80px); }
+.about td, .about th { padding: 4px 8px !important; }
 """
 
-FOOTER = """
-Models: the PocketSign model of the paper's Table 2 for each corpus, plus three *extended* models trained with
-the earlier SignERT code (ASL Citizen 100, WLASL100, MSASL100; up to 3.4M parameters; not in the paper;
-[PocketSign-demo-models](https://huggingface.co/CristianLazoQuispe/PocketSign-demo-models)).
-Pose: YOLOX + RTMW whole-body through [WholeBodyPose](https://github.com/CristianLazoQuispe/WholebodyPoseEstimation)
-(ONNX Runtime, CPU). Pose modes: `performance` (default) is the extractor the WLASL100, MSASL100, LSA64 and
-ASL Citizen models were trained on; `balanced` / `lightweight` are faster and approximate. LSP-132 always uses
-its training extractor (Uni-Sign's pipeline, lightweight mode). Signs to imitate are skeletons drawn from our
-keypoints of one training clip; dictionary links go to an external site. Uploaded videos are processed in memory
-and not stored. Research demo, not an interpreter: expect errors outside each corpus's recording conditions
+HEADER_HTML = f"""
+<div id="ps-header">
+  <h1>PocketSign</h1>
+  <p>Lightweight, interpretable sign language recognition: a 0.61M-parameter pose transformer trained from
+  scratch on each language. Upload or record one sign and get the top-5 signs and the keypoint gate.</p>
+  <div id="ps-links">
+    <span title="VISAPP 2027, under review">Paper<small>soon</small></span>
+    <a href="{PAGE_URL}" target="_blank" rel="noopener">Project page</a>
+    <a href="{REPO_URL}" target="_blank" rel="noopener">Code</a>
+    <a href="{HF}/{MODELS_REPO}" target="_blank" rel="noopener">Models</a>
+    <a href="{HF}/datasets/CristianLazoQuispe/LSP-132-pose" target="_blank" rel="noopener">LSP-132 dataset</a>
+  </div>
+</div>
+"""
+
+ABOUT_MD = f"""
+## What this demo does
+
+1. **Pose.** YOLOX + RTMW whole-body keypoints through [WholeBodyPose]({WBP_URL}) (ONNX Runtime, CPU),
+   reduced to the 96 keypoints PocketSign reads. `performance` (default) is the extractor the WLASL100,
+   MSASL100, LSA64 and ASL Citizen models were trained on; `balanced` / `lightweight` are faster and
+   approximate. LSP-132 always uses its training extractor (Uni-Sign's pipeline, lightweight mode).
+2. **Recognition.** PocketSign returns the top-5 signs of the chosen vocabulary.
+3. **Keypoint gate.** One weight per input keypoint, computed for this clip, that scales the input before
+   the encoder; drawn on the mean skeleton and averaged per region. The non-dominant hand weight is low for
+   one-handed signs and higher for two-handed ones (Section 4.4 of the paper).
+
+## Models
+
+| Model | Language | Signs | Source |
+|:--|:--|--:|:--|
+| WLASL100, MSASL100 (paper) | ASL | 100 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
+| LSA64 (paper) | Argentinian SL | 64 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
+| LSP-132 (paper) | Peruvian SL | 132 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
+| ASL Citizen 100, WLASL100, MSASL100 (extended) | ASL | 100 | earlier SignERT code, up to 3.4M parameters, not in the paper; [PocketSign-demo-models]({HF}/{DEMO_MODELS_REPO}) |
+
+**Signs to imitate** are skeletons drawn from our keypoints of one training clip; dictionary links go to an
+external site. Uploaded videos are processed in memory and not stored.
+
+This is a research demo, not an interpreter. Expect errors outside each corpus's recording conditions
 (one signer, upper body and both hands in view) and for signs outside its vocabulary.
 
-Licence: demo code Apache-2.0; PocketSign weights and skeletons CC BY-NC-SA 4.0 (non-commercial; source
-dataset terms also apply); RTMW / YOLOX weights upstream Apache-2.0, trained on non-commercial data.
+## Licence
+
+Demo code Apache-2.0. PocketSign weights and skeletons CC BY-NC-SA 4.0 (non-commercial; source dataset terms
+also apply). RTMW / YOLOX weights: upstream Apache-2.0, trained on non-commercial data.
 """
+
+FOOTER_HTML = f"""
+<div style="text-align:center; opacity:.7; font-size:.875rem; margin-top:12px">
+PocketSign · research and non-commercial use · please cite the <a href="{PAGE_URL}#bibtex" target="_blank"
+rel="noopener">paper</a> · <a href="{REPO_URL}/issues" target="_blank" rel="noopener">Report an issue</a>
+</div>
+"""
+
+DEFAULT_GLOSS = "book"
 
 
 def build_demo():
     import gradio as gr
 
-    with gr.Blocks(title="PocketSign") as demo:
-        gr.Markdown(DESCRIPTION)
-        with gr.Row():
-            with gr.Column(scale=5):
-                video = gr.Video(label="Sign video", sources=["upload", "webcam"])
-                model = gr.Dropdown(MODEL_CHOICES, value=DEFAULT_MODEL, label="Model (vocabulary)")
-                info = gr.Markdown(model_note(DEFAULT_MODEL))
-                mode = gr.Dropdown(POSE_MODES, value="performance", label="Pose estimator mode",
-                                   info="LSP-132 always uses lightweight. "
-                                        f"performance reads at most {MAX_FRAMES_PERFORMANCE} frames.")
-                run = gr.Button("Recognise", variant="primary")
-                ex = example_videos()
-                if ex:
-                    gr.Examples(ex, inputs=[video, model, mode], label="Examples")
-            with gr.Column(scale=7):
-                top5 = gr.Label(num_top_classes=5, label="Top-5 signs")
-                note = gr.Markdown()
-                gate = gr.Image(label="Keypoint gate on the skeleton", type="numpy", format="png",
-                                interactive=False)
-        with gr.Accordion("Signs to imitate", open=False):
-            with gr.Row():
-                with gr.Column(scale=5):
-                    gloss = gr.Dropdown(model_glosses(DEFAULT_MODEL), value=None, label="Sign")
-                    show = gr.Button("Show skeleton")
-                    sign_note = gr.Markdown()
-                with gr.Column(scale=7):
-                    skeleton = gr.Image(label="Skeleton (one training clip)", type="filepath",
-                                        interactive=False, height=380)
-        gr.Markdown(FOOTER)
+    theme = gr.themes.Soft(primary_hue="blue", secondary_hue="indigo")
+    with gr.Blocks(title="PocketSign", theme=theme, css=CSS) as demo:
+        gr.HTML(HEADER_HTML)
+        with gr.Tabs():
+            with gr.Tab("Recognise"):
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=1, min_width=320):
+                        video = gr.Video(label="Sign video (one sign)", sources=["upload", "webcam"],
+                                         height=380, include_audio=False)
+                        with gr.Group():
+                            model = gr.Dropdown(MODEL_CHOICES, value=DEFAULT_MODEL, label="Model (vocabulary)")
+                            info = gr.Markdown(model_note(DEFAULT_MODEL), padding=True)
+                        with gr.Accordion("Pose estimator", open=False):
+                            mode = gr.Dropdown(POSE_MODES, value="performance", label="Mode",
+                                               info="performance: the training extractor (at most "
+                                                    f"{MAX_FRAMES_PERFORMANCE} frames). LSP-132 always uses "
+                                                    "lightweight.")
+                        run = gr.Button("Recognise", variant="primary", size="lg")
+                        ex = example_videos()
+                        if ex:
+                            gr.Examples(ex, inputs=[video, model, mode], label="Examples", cache_examples=False)
+                    with gr.Column(scale=1, min_width=320):
+                        top5 = gr.Label(num_top_classes=5, label="Top-5 signs", show_heading=False)
+                        summary = gr.Markdown(elem_classes="summary")
+                        gate = gr.Image(label="Keypoint gate on the skeleton", type="numpy", format="png",
+                                        interactive=False)
+                        with gr.Accordion("Details", open=False):
+                            details = gr.Markdown()
+            with gr.Tab("Signs to imitate"):
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=1, min_width=320):
+                        with gr.Group():
+                            sk_model = gr.Dropdown(MODEL_CHOICES, value=DEFAULT_MODEL, label="Model (vocabulary)")
+                            gloss = gr.Dropdown(model_glosses(DEFAULT_MODEL), value=DEFAULT_GLOSS, label="Sign")
+                        show = gr.Button("Show skeleton", variant="primary", size="lg")
+                        sign_note = gr.Markdown()
+                    with gr.Column(scale=1, min_width=320):
+                        skeleton = gr.Image(label="Skeleton (one training clip)", type="filepath",
+                                            interactive=False, height=380)
+            with gr.Tab("About"):
+                gr.Markdown(ABOUT_MD, elem_classes="about")
+        gr.HTML(FOOTER_HTML)
 
-        def on_model(key):
-            return model_note(key), gr.update(choices=model_glosses(key), value=None)
-
-        model.change(on_model, inputs=model, outputs=[info, gloss])
-        run.click(recognise, inputs=[video, model, mode], outputs=[top5, gate, note], concurrency_limit=1)
-        show.click(imitate, inputs=[model, gloss], outputs=[skeleton, sign_note])
+        model.change(model_note, inputs=model, outputs=info)
+        sk_model.change(lambda key: gr.update(choices=model_glosses(key), value=None), inputs=sk_model,
+                        outputs=gloss)
+        run.click(recognise, inputs=[video, model, mode], outputs=[top5, gate, summary, details],
+                  api_name="recognise", concurrency_limit=1)
+        show.click(imitate, inputs=[sk_model, gloss], outputs=[skeleton, sign_note], api_name="imitate")
+        demo.load(imitate, inputs=[sk_model, gloss], outputs=[skeleton, sign_note])
     return demo
 
 
 if __name__ == "__main__":
     pose96.download_pose_weights()
-    build_demo().queue(max_size=8).launch()
+    build_demo().queue(max_size=8).launch(show_error=True)
