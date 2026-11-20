@@ -1,5 +1,5 @@
 ---
-license: cc-by-nc-4.0
+license: cc-by-nc-sa-4.0
 library_name: pytorch
 pipeline_tag: video-classification
 tags:
@@ -181,22 +181,19 @@ cut from continuous corpora) shares signers with training. The right hand is ass
 
 All weights in this repository (every `model.pth`, the ONNX exports in `onnx/`, and the Uni-Sign_CSL
 fine-tunes in `*/unisign_csl/*/model.pth`) are released under
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution, non-commercial (research)
-use only. The Uni-Sign_CSL fine-tunes are derived from the released Uni-Sign_CSL weights (Li et al.,
-"Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025,
-https://huggingface.co/ZechengLi19/Uni-Sign), which are themselves CC BY-NC 4.0; please credit Uni-Sign
-as well as this work when you use them (change: fine-tuned for isolated sign recognition on LSP-132 /
-LSA64). The code is Apache 2.0, in the [GitHub repository](https://github.com/CristianLazoQuispe/PocketSign).
-**Exception: every checkpoint trained on LSA64 (`LSA64/**`, including the LSA64 Uni-Sign_CSL fine-tune) is
-released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, because LSA64 is
-ShareAlike; material derived from those checkpoints must keep that license.
-The required attribution is citing this paper (BibTeX below) and the dataset each model was trained on.
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): attribution, non-commercial (research)
+use only, and anything you redistribute that is derived from them must keep the same licence. The required
+attribution is citing this paper (BibTeX below) and the dataset each model was trained on.
 **The terms of each original dataset also apply** (WLASL C-UDA, MS-ASL terms, LSA64 CC BY-NC-SA 4.0,
-PUCP-305, Aprendo en Casa; see the dataset card of LSP-132-pose for the Peruvian data): where they are more
-restrictive than CC BY-NC 4.0, they prevail. The weights are provided as is, without warranty or liability
-(CC BY-NC 4.0, section 5). Keypoints were extracted with RTMPose / RTMW (Apache-2.0 code); those pose weights
-were trained on non-commercial data (e.g. COCO-WholeBody, CC BY-NC 4.0), so commercial use of them is not
-guaranteed either.
+PUCP-305, Aprendo en Casa; see the dataset card of LSP-132-pose for the Peruvian data) and prevail where they
+are more restrictive. The Uni-Sign_CSL fine-tunes are derived from the released Uni-Sign_CSL weights (Li et
+al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025,
+https://huggingface.co/ZechengLi19/Uni-Sign, CC BY-NC 4.0); please credit Uni-Sign as well (change:
+fine-tuned for isolated sign recognition on LSP-132 / LSA64). The weights are provided as is, without
+warranty or liability (section 5 of the licence). Keypoints were extracted with RTMPose / RTMW (Apache-2.0
+code); those pose weights were trained on non-commercial data (e.g. COCO-WholeBody, CC BY-NC 4.0), so
+commercial use of them is not guaranteed either. The code is Apache 2.0, in the
+[GitHub repository](https://github.com/CristianLazoQuispe/PocketSign).
 
 ## Citation
 

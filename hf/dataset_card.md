@@ -1,5 +1,5 @@
 ---
-license: cc-by-nc-4.0
+license: cc-by-nc-sa-4.0
 pretty_name: "LSP-132-pose: RTMPose keypoints of 132 Peruvian Sign Language signs"
 language:
 - es
@@ -46,7 +46,7 @@ No video is distributed.
 > unpublished. All of its signers gave informed consent. It will be released together with the code,
 > the weights and the ONNX export of the model once the paper is accepted.
 > This dataset is not public yet: its release is pending confirmation from the data owners.
-> Licence: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial, research use; see `LICENSE`).
+> Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike; see `LICENSE`).
 
 ## Composition
 
@@ -127,11 +127,11 @@ Research on isolated sign language recognition for low-resource sign languages, 
 ## Licence and data terms
 
 The keypoints, labels, layout files and metadata of this repository are licensed under
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution, non-commercial (research)
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): attribution, non-commercial (research)
 use only. See [`LICENSE`](LICENSE). The dataset is not public yet: its release is pending confirmation
 from the data owners. The required attribution is citing the PocketSign paper (below) and, for their part, PUCP-305 and Aprendo en
 Casa. **The terms of each original source also apply** and prevail where they are more restrictive. The data
-are provided as is, without warranty or liability (CC BY-NC 4.0, section 5). Keypoints were extracted with
+are provided as is, without warranty or liability (CC BY-NC-SA 4.0, section 5). Keypoints were extracted with
 RTMPose / RTMW, whose weights were trained on non-commercial data (e.g. COCO-WholeBody).
 
 ## Citation

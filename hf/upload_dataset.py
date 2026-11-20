@@ -70,8 +70,8 @@ def _check_card(card: Path) -> None:
     from huggingface_hub import DatasetCard
 
     data = DatasetCard(card.read_text(encoding="utf-8")).data.to_dict()
-    if data.get("license") != "cc-by-nc-4.0":
-        raise SystemExit(f"{card}: YAML must say license: cc-by-nc-4.0")
+    if data.get("license") != "cc-by-nc-sa-4.0":
+        raise SystemExit(f"{card}: YAML must say license: cc-by-nc-sa-4.0")
 
 
 def _source(video_name: str) -> str:

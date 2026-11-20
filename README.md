@@ -15,7 +15,7 @@
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-LSP--132--pose-ffcc4d.svg)](https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose)
 [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d.svg)](https://huggingface.co/spaces/CristianLazoQuispe/PocketSign)
 [![License: Apache 2.0](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
-[![Weights and data: CC BY-NC 4.0](https://img.shields.io/badge/Weights%20%26%20data-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+[![Weights and data: CC BY-NC-SA 4.0](https://img.shields.io/badge/Weights%20%26%20data-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 <img src="docs/assets/accuracy_vs_size.svg" alt="Top-1 accuracy against parameter count (log scale) on WLASL100 and LSP-132. PocketSign, 0.61M parameters, is close to Uni-Sign, 587.75M parameters and pretrained, with 956 times fewer parameters; the reproduced baselines lie in between." width="900">
 
@@ -138,4 +138,4 @@ for releasing their code and weights, and the authors of [RTMPose](https://githu
 and [rtmlib](https://github.com/Tau-J/rtmlib). Third-party code and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
 Licence: the code is [Apache 2.0](LICENSE); the released weights (including the ONNX exports and the
 Uni-Sign_CSL fine-tunes, which also credit Uni-Sign) and the LSP-132-pose dataset are
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial, research use).
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike).

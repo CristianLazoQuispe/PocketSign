@@ -1,9 +1,9 @@
 # Licence of the LSP-132-pose dataset repository
 
 The content of this repository (keypoint coordinates, sign labels, clip metadata and layout files) is
-licensed under the **Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)**,
-https://creativecommons.org/licenses/by-nc/4.0/: you may share and adapt it for non-commercial (research)
-purposes, with attribution to the PocketSign paper (see the citation in `README.md`) and to the source
+licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0)**,
+https://creativecommons.org/licenses/by-nc-sa/4.0/: you may share and adapt it for non-commercial (research)
+purposes, under the same licence, with attribution to the PocketSign paper (see the citation in `README.md`) and to the source
 corpora below. The PocketSign code is licensed separately (Apache 2.0, GitHub repository).
 
 **Not public yet.** This repository is private: its public release is pending confirmation from the data

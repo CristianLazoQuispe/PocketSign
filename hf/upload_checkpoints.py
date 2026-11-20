@@ -12,7 +12,7 @@ matched to its number. Repo layout::
     onnx/pocketsign_<corpus>.onnx
     MANIFEST.csv                                path,sha256,size,corpus,model,seed,paper_table,paper_cell,
                                                 metric_top1,source_path
-    README.md                                   the model card (hf/model_card.md); all weights cc-by-nc-4.0
+    README.md                                   the model card (hf/model_card.md); all weights cc-by-nc-sa-4.0
 
 ``corpus`` is one of WLASL100, MSASL100, LSP-132, LSA64 and ``<run>`` is the run's experiment name in the
 authors' original results. Only the checkpoint the paper's selection rule picked is released (lowest
@@ -335,7 +335,7 @@ INTERPRETABILITY = [
 # released as <corpus>/unisign_csl/<run>/model.pth in Uni-Sign's own layout ({"model": state_dict}, the key its
 # fine_tuning.py --finetune reads), with their metrics and per-epoch logs. ``ckpt`` is relative to --root unisign.
 # The LSA64 "our criterion" checkpoint (epoch 100 of a 2,000-epoch run) was never saved: only its log exists.
-# Licence: every released weight is cc-by-nc-4.0; these fine-tunes also derive from Uni-Sign_CSL's CC BY-NC 4.0
+# Licence: every released weight is cc-by-nc-sa-4.0; these fine-tunes also derive from Uni-Sign_CSL's CC BY-NC 4.0
 # weights, so their config.json carries the attribution (UNISIGN_LICENSE).
 UNISIGN = [
     dict(corpus="LSP-132", run="our_criterion_s42", table_cell="LSP-132 Uni-Sign_CSL, our criterion", value="82.87",
@@ -369,8 +369,8 @@ UNISIGN = [
 ]
 
 UNISIGN_LICENSE = {
-    "license": "cc-by-nc-4.0",
-    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "license": "cc-by-nc-sa-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "derived_from": "Uni-Sign_CSL (Li et al., 'Uni-Sign: Toward Unified Sign Language Understanding at Scale', "
                     "ICLR 2025), stage-1 CSL weights from https://huggingface.co/ZechengLi19/Uni-Sign (CC BY-NC 4.0)",
     "changes": "fine-tuned end to end for isolated sign recognition on this corpus (pose only), see training",
@@ -382,18 +382,8 @@ UNISIGN_LICENSE = {
 
 
 def _unisign_license(corpus):
-    """LSA64 is CC BY-NC-SA 4.0 (ShareAlike), so the LSA64 fine-tune keeps BY-NC-SA."""
-    if corpus != "LSA64":
-        return UNISIGN_LICENSE
-    return {**UNISIGN_LICENSE, "license": "cc-by-nc-sa-4.0",
-            "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-            "terms": UNISIGN_LICENSE["terms"] + ". Trained on LSA64 (CC BY-NC-SA 4.0): released under CC BY-NC-SA 4.0"}
-UNISIGN_LOAD = (
-    "Uni-Sign code at commit eed438bcb49e30405cd6ccdfcccca330c134e830 with scripts/unisign/unisign_pocketsign.patch: "
-    "`bash scripts/unisign/eval.sh model.pth <out_dir>` (runs fine_tuning.py --finetune model.pth --eval, which does "
-    "torch.load(path)['model'] and model.load_state_dict(..., strict=True)). Plain PyTorch: "
-    "torch.load('model.pth', map_location='cpu', weights_only=True)['model']"
-)
+    """Every released weight is CC BY-NC-SA 4.0 (LSA64 itself is ShareAlike)."""
+    return UNISIGN_LICENSE
 
 
 def _extract_unisign(src: Path, dst: Path) -> Dict:
