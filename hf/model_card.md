@@ -60,6 +60,9 @@ Table 3: against Uni-Sign_CSL (587.75M, pretrained on Chinese Sign Language, fin
 | LSP-132 | 82.87 | 81.49 | 81.28 |
 | LSA64 | 96.25 | 96.25 | 99.69 |
 
+The fine-tuned Uni-Sign_CSL weights of three of these four cells are in `<corpus>/unisign_csl/<run>/model.pth`
+(see "Uni-Sign_CSL weights" below); the LSA64 "our criterion" checkpoint was not saved.
+
 Table 6 (mean ± sd over seeds): PocketSign 81.06 ± 0.28 on LSP-132 (3 seeds), 78.94 ± 0.89 on
 WLASL100 (3 seeds), 98.75 ± 0.77 on LSA64 (4 seeds); every baseline mean of Table 6 is released seed by seed
 (LSA64: seeds 379-381; seeds 380 / 381 were trained with flip augmentation on and length grouping, see their
@@ -84,7 +87,8 @@ MANIFEST.csv                                one row per file: path, sha256, size
 - `corpus`: `WLASL100`, `MSASL100`, `LSP-132`, `LSA64`.
 - `model`: `pocketsign`, the reproduced baselines `spoter`, `silt`, `gcn_bert`, `pose_tgcn`, the Table 4
   gate-ablation variants `ablation_{meanpool,cls}_{nogate,gate}`, the Section 4.2.2 controls
-  `control_static_gate` and `control_nogate_ffn128`, and `unisign_csl` (metrics only).
+  `control_static_gate` and `control_nogate_ffn128`, and `unisign_csl` (Table 3, Uni-Sign's own layout and
+  licence, see below).
 - `run`: the experiment name of the run in the authors' results (the seed is its `_s<seed>` suffix, 379
   when there is none), so every file can be traced back to its training log.
 - `paper_table` / `paper_cell` in `MANIFEST.csv` say which printed number each run backs; a run can back
@@ -124,6 +128,22 @@ model.load_state_dict(state, strict=True)
 (`interpretability_029b3184` comes from the earlier code version, whose positional-encoding table holds 1,000
 positions: pass `state` through `pocketsign.checkpoint.adapt_state_dict(model, state)` first.)
 
+### Uni-Sign_CSL weights (Table 3)
+
+| Folder | Paper cell | Epoch | Test top-1 |
+| --- | --- | --- | --- |
+| `LSP-132/unisign_csl/our_criterion_s42` | LSP-132, our criterion | 199 | 82.87 |
+| `LSP-132/unisign_csl/original_protocol_20ep_s42` | LSP-132, orig. protocol | 19 | 81.49 |
+| `LSA64/unisign_csl/original_protocol_20ep_s42` | LSA64, orig. protocol | 17 | 96.25 |
+| `LSA64/unisign_csl/our_criterion_2000ep` | LSA64, our criterion | 100 | 96.25 (log only, no weights) |
+
+Each `model.pth` (1.18 GB, bfloat16) is `{"model": state_dict}`, the layout Uni-Sign's `fine_tuning.py
+--finetune` reads (`torch.load(path)["model"]`, `strict=True`); it also loads with
+`torch.load(path, weights_only=True)`. They need Uni-Sign's code (not redistributed here): clone
+https://github.com/ZechengLi19/Uni-Sign at `eed438b`, apply `scripts/unisign/unisign_pocketsign.patch` from
+the code repository and run `bash scripts/unisign/eval.sh model.pth <out_dir>`. `config.json` gives the
+source run, epoch, selection rule and licence; `train_log.jsonl` is the per-epoch log.
+
 The input is a float tensor `[B, T, 192]`: the 96 keypoints in the order of `points_96.csv` (code
 repository), each as (x, y) divided by the frame width and height, unreliable keypoints set to 0, and
 the right hand treated as dominant. The ONNX file has a fixed input `x` of shape `[1, 55, 192]` and
@@ -131,10 +151,9 @@ output `logits` `[1, 100]` (the WLASL100 glosses in the order of that run's `con
 
 ## What is not here
 
-- **Uni-Sign_CSL weights.** The three saved fine-tuned checkpoints of Table 3 are 1.18 GB each (3.5 GB);
-  only their metrics, configuration and per-epoch logs are released (`<corpus>/unisign_csl/`). The
-  checkpoint of the LSA64 "our criterion" cell (epoch 100 of a 2,000-epoch run) was not saved; its number
-  comes from the run's per-epoch log.
+- **Uni-Sign_CSL, LSA64 "our criterion".** The checkpoint of this cell (epoch 100 of a 2,000-epoch run)
+  was not saved; its number comes from the run's per-epoch log. The other three Table 3 Uni-Sign cells
+  have their weights here.
 - **Table 4, WLASL100 and MSASL100 rows.** They were trained by an earlier version of the code (the
   MSASL100 sweep at 3.35M parameters, as the table caption says). Their numbers are re-derived from that
   record's per-gloss test counts at the lowest-validation-loss checkpoint, but the weight files saved with
@@ -160,7 +179,10 @@ cut from continuous corpora) shares signers with training. The right hand is ass
 
 ## Licence
 
-Weights: Apache-2.0, like the code. The corpora keep their own terms (WLASL, MS-ASL, LSA64, PUCP-305,
+Weights: Apache-2.0, like the code, except `*/unisign_csl/*/model.pth`: those are fine-tunes of
+Uni-Sign_CSL (Li et al., ICLR 2025), whose released weights are CC BY-NC 4.0, so they are under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (attribution, non-commercial use only;
+change: fine-tuned for isolated sign recognition on LSP-132 / LSA64). The corpora keep their own terms (WLASL, MS-ASL, LSA64, PUCP-305,
 Aprendo en Casa); see the dataset card of LSP-132-pose for the Peruvian data.
 
 ## Citation

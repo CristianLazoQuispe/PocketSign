@@ -5,7 +5,8 @@ training run backs which cell of the PocketSign paper (VISAPP 2027 #310): Tables
 controls of Section 4.2.2 and the interpretability analysis (Section 4.4, Figures 3-4). ``notes/PAPER_CHECKPOINT_MAP.md`` in the release workspace documents how every run was
 matched to its number. Repo layout::
 
-    <corpus>/<model>/<run>/model.pth            plain state_dict (torch.load(..., weights_only=True))
+    <corpus>/<model>/<run>/model.pth            plain state_dict (torch.load(..., weights_only=True));
+                                                unisign_csl: {"model": state_dict}, Uni-Sign's layout (CC BY-NC 4.0)
     <corpus>/<model>/<run>/final_metrics.json   test metrics of the selected checkpoint (training output)
     <corpus>/<model>/<run>/config.json          architecture, recipe, selection rule, labels, paper cells
     onnx/pocketsign_<corpus>.onnx
@@ -26,7 +27,7 @@ Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``):
     fc        the main code base's ``Results/checkpoints``          (finalcode_Results/checkpoints)
     ps        the Pocket-sign extension's ``Results/checkpoints``  (pocketsign_Results/checkpoints)
     legacy    the earlier SignERT record ``Results/checkpoints``    (CSVs + archived Table 4 / Fig 3-4 weights)
-    unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs)
+    unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs and the three saved Table 3 checkpoints)
     onnx      the folder with the browser-benchmark ONNX exports
     x18       the LSA64 baseline seeds 380 / 381 checkout's ``Results/checkpoints`` (lsa64_extra_seeds)
     wandb     folder with ``<wandb_id>/checkpoint_best_loss_model_meanw.pth`` downloaded from the W&B artifacts
@@ -329,33 +330,78 @@ INTERPRETABILITY = [
          "LR test p = 0.06, means 0.19 / 0.45, AUC 0.91, LOO 80% vs 51%; CANDY / PAINT 0.01 / 0.41)"),
 ]
 
-# Uni-Sign_CSL fine-tuned on LSP-132 / LSA64 (Table 3). The three saved checkpoints are 1.18 GB each (3.5 GB,
-# over the 3 GB budget of this repo), so only their metrics and per-epoch logs are released.
+# Uni-Sign_CSL fine-tuned on LSP-132 / LSA64 (Table 3). The three saved checkpoints (1.18 GB each, bfloat16) are
+# released as <corpus>/unisign_csl/<run>/model.pth in Uni-Sign's own layout ({"model": state_dict}, the key its
+# fine_tuning.py --finetune reads), with their metrics and per-epoch logs. ``ckpt`` is relative to --root unisign.
+# The LSA64 "our criterion" checkpoint (epoch 100 of a 2,000-epoch run) was never saved: only its log exists.
+# Licence: the base Uni-Sign_CSL weights are CC BY-NC 4.0, so these fine-tunes are CC BY-NC 4.0 (UNISIGN_LICENSE).
 UNISIGN = [
     dict(corpus="LSP-132", run="our_criterion_s42", table_cell="LSP-132 Uni-Sign_CSL, our criterion", value="82.87",
          top1=82.87, top1_per_class=80.90, epoch=199, epochs_scored=200, schedule_epochs=2000, seed=42,
          rule="lowest 80-epoch moving average of dev loss among the first 200 epochs of a 2,000-epoch cosine schedule",
          evaluated="re-evaluation of the saved rule checkpoint (779/940); the per-epoch log gives the same 82.87",
          log="unisign_seeds/pucp132_s42/log.txt",
-         saved_checkpoint="unisign_seeds/pucp132_s42/rule_checkpoint.pth (1.18 GB, not uploaded)"),
+         ckpt="unisign_seeds/pucp132_s42/rule_checkpoint.pth",
+         saved_checkpoint="unisign_seeds/pucp132_s42/rule_checkpoint.pth (released as model.pth)"),
     dict(corpus="LSP-132", run="original_protocol_20ep_s42", table_cell="LSP-132 Uni-Sign_CSL, orig. protocol",
          value="81.49", top1=81.49, epoch=19, epochs_scored=20, schedule_epochs=20, seed=42,
          rule="Uni-Sign's own fine-tuning protocol: 20-epoch cosine schedule, checkpoint with the best dev accuracy",
          evaluated="re-evaluation of the saved best checkpoint (766/940); the per-epoch log reads 81.38 at that epoch",
          log="unisign_20ep/pucp132_s42/log.txt",
-         saved_checkpoint="unisign_20ep/pucp132_s42/best_checkpoint.pth (1.18 GB, not uploaded)"),
+         ckpt="unisign_20ep/pucp132_s42/best_checkpoint.pth",
+         saved_checkpoint="unisign_20ep/pucp132_s42/best_checkpoint.pth (released as model.pth)"),
     dict(corpus="LSA64", run="our_criterion_2000ep", table_cell="LSA64 Uni-Sign_CSL, our criterion", value="96.25",
          top1=96.25, epoch=100, epochs_scored=200, schedule_epochs=2000, seed=42,
          rule="lowest 80-epoch moving average of dev loss among the first 200 epochs of a 2,000-epoch cosine schedule",
          evaluated="per-epoch log of the 2,000-epoch run (epoch 100); that epoch's checkpoint was not saved",
-         log=None, saved_checkpoint="not saved"),
+         log=None, ckpt=None,
+         saved_checkpoint="not saved: the 2,000-epoch run kept only its per-epoch log and its best-dev-accuracy "
+                          "checkpoint (epoch 33, test 96.56), which is not the epoch the paper's criterion picks"),
     dict(corpus="LSA64", run="original_protocol_20ep_s42", table_cell="LSA64 Uni-Sign_CSL, orig. protocol", value="96.25",
          top1=96.25, top1_per_class=96.25, epoch=17, epochs_scored=20, schedule_epochs=20, seed=42,
          rule="Uni-Sign's own fine-tuning protocol: 20-epoch cosine schedule, checkpoint with the best dev accuracy",
          evaluated="re-evaluation of the saved best checkpoint (308/320); the per-epoch log gives the same 96.25",
          log="unisign_20ep/lsa64_s42/log.txt",
-         saved_checkpoint="unisign_20ep/lsa64_s42/best_checkpoint.pth (1.18 GB, not uploaded)"),
+         ckpt="unisign_20ep/lsa64_s42/best_checkpoint.pth",
+         saved_checkpoint="unisign_20ep/lsa64_s42/best_checkpoint.pth (released as model.pth)"),
 ]
+
+UNISIGN_LICENSE = {
+    "license": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)",
+    "derived_from": "Uni-Sign_CSL (Li et al., 'Uni-Sign: Toward Unified Sign Language Understanding at Scale', "
+                    "ICLR 2025), stage-1 CSL weights from https://huggingface.co/ZechengLi19/Uni-Sign (CC BY-NC 4.0)",
+    "changes": "fine-tuned end to end for isolated sign recognition on this corpus (pose only), see training",
+    "terms": "attribution to Uni-Sign and to this work; non-commercial use only. Uni-Sign's code "
+             "(https://github.com/ZechengLi19/Uni-Sign) has no licence file and is not redistributed here; "
+             "only our patch (scripts/unisign/unisign_pocketsign.patch) is in the PocketSign repository",
+}
+UNISIGN_LOAD = (
+    "Uni-Sign code at commit eed438bcb49e30405cd6ccdfcccca330c134e830 with scripts/unisign/unisign_pocketsign.patch: "
+    "`bash scripts/unisign/eval.sh model.pth <out_dir>` (runs fine_tuning.py --finetune model.pth --eval, which does "
+    "torch.load(path)['model'] and model.load_state_dict(..., strict=True)). Plain PyTorch: "
+    "torch.load('model.pth', map_location='cpu', weights_only=True)['model']"
+)
+
+
+def _extract_unisign(src: Path, dst: Path) -> Dict:
+    """Write {'model': state_dict} of a Uni-Sign checkpoint (drops everything else); returns what was kept."""
+    import torch
+
+    ck = torch.load(str(src), map_location="cpu", weights_only=True)
+    sd = ck["model"]
+    extra = {k: (v if isinstance(v, (int, float, str)) else type(v).__name__) for k, v in ck.items() if k != "model"}
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".part")
+    torch.save({"model": sd}, str(tmp))  # tensors as stored (bfloat16), shared storages kept
+    tmp.replace(dst)
+    back = torch.load(str(dst), map_location="cpu", weights_only=True)
+    if list(back) != ["model"] or list(back["model"]) != list(sd) or not all(
+            torch.equal(back["model"][k], v) for k, v in sd.items()):
+        raise SystemExit(f"{dst}: re-saved Uni-Sign weights differ from {src.name}")
+    dtypes = sorted({str(v.dtype).replace("torch.", "") for v in sd.values()})
+    return {"epoch": ck.get("epoch"), "num_tensors": len(sd), "dtypes": dtypes, "stripped": extra,
+            "params": int(sum(v.numel() for v in sd.values() if v.is_floating_point()))}
+
 
 # ONNX exports found in the authors' browser benchmark. PocketSign.onnx holds exactly the weights of
 # v2_wlasl100_bucket (seed 379; checked initializer by initializer), input [1, 55, 192] (fixed T = 55).
@@ -748,7 +794,7 @@ def build(args) -> Dict:
         add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
             source_path="generated by hf/upload_checkpoints.py", **common)
 
-    # Uni-Sign_CSL (Table 3): metrics + per-epoch logs, no weights
+    # Uni-Sign_CSL (Table 3): weights (3 of 4 cells) + metrics + per-epoch logs
     for u in UNISIGN:
         prefix = f"{u['corpus']}/unisign_csl/{u['run']}"
         common = dict(corpus=u["corpus"], model="unisign_csl", seed=u["seed"], paper_table="Table 3",
@@ -758,11 +804,35 @@ def build(args) -> Dict:
         cfg = {"paper": PAPER, "corpus": u["corpus"], "model": "Uni-Sign_CSL (587.75M, pose-only, fine-tuned from the "
                "released CSL weights)", "run": u["run"], "seed": u["seed"], "checkpoint_selection": u["rule"],
                "evaluated": u["evaluated"], "weights_released": False,
-               "why_no_weights": "1.18 GB per checkpoint; the three saved ones (3.5 GB) exceed this repo's 3 GB budget",
-               "saved_checkpoint": u["saved_checkpoint"],
+               "why_no_weights": u["saved_checkpoint"],
+               "saved_checkpoint": u["saved_checkpoint"], "license": UNISIGN_LICENSE,
                "training": {"optimizer": "adamw", "lr": 3e-4, "batch_size": 8, "schedule": "cosine",
                             "epochs": u["schedule_epochs"]},
                "paper_cells": [{"table": "Table 3", "cell": u["table_cell"], "value": u["value"]}]}
+        ck = roots["unisign"] / u["ckpt"] if u.get("ckpt") and "unisign" in roots else None
+        if u.get("ckpt") and (ck is None or not ck.exists()):
+            problems.append(f"Uni-Sign checkpoint missing: {u['ckpt']}")
+            ck = None
+        if ck is not None:
+            cfg.pop("why_no_weights")
+            cfg["weights_released"] = True
+            w = {"file": "model.pth", "format": "{'model': state_dict}, Uni-Sign's own checkpoint layout",
+                 "source": _rel("unisign", roots["unisign"], ck), "checkpoint_epoch": u["epoch"],
+                 "selection": u["rule"], "test_top1": u["top1"], "paper_value": u["value"], "load": UNISIGN_LOAD}
+            if not dry:
+                info = _extract_unisign(ck, staging / prefix / "model.pth")
+                if info["epoch"] is not None and info["epoch"] != u["epoch"]:
+                    problems.append(f"{u['run']}: checkpoint epoch {info['epoch']} != {u['epoch']}")
+                w.update(num_tensors=info["num_tensors"], state_dict_float_elements=info["params"],
+                         state_dict_note="sum over every floating tensor of the state_dict (mT5 shared embedding, "
+                                         "encoder / decoder embed_tokens and lm_head counted separately); the paper's "
+                                         "587.75M is Uni-Sign's own n_parameters",
+                         dtypes=info["dtypes"],
+                         stripped=(f"dropped non-weight keys {info['stripped']}" if info["stripped"] else
+                                   "nothing: the source file held only 'model' (no optimiser / scheduler state)"))
+            cfg["weights"] = w
+            add(f"{prefix}/model.pth", ck if dry else staging / prefix / "model.pth",
+                source_path=f"{_rel('unisign', roots['unisign'], ck)} (model weights only)", **common)
         if not dry:
             _write(staging / prefix / "final_metrics.json", json.dumps(m, indent=1) + "\n")
             _write(staging / prefix / "config.json", json.dumps(cfg, indent=1) + "\n")

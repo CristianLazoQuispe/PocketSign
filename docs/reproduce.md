@@ -86,7 +86,12 @@ The pretrained rows (Uni-Sign, SignBERT+, BEST, ...) are quoted from their paper
 1. PocketSign: the Table 2 runs of LSP-132 and LSA64, scored with `--predictions` to get per-clip results.
 2. Uni-Sign: see `scripts/unisign/README.md`. `PROTOCOL=original` (Uni-Sign's 20-epoch recipe) and
    `PROTOCOL=ours` (2,000-epoch schedule stopped at 200, our checkpoint rule) give the two Uni-Sign rows;
-   `scripts/unisign/checkpoint_rules.py` reads every rule from the run's log.
+   `scripts/unisign/checkpoint_rules.py` reads every rule from the run's log. The fine-tuned weights of
+   three of the four Uni-Sign cells are released (CC BY-NC 4.0, Uni-Sign's licence) in the model repo as
+   `<corpus>/unisign_csl/<run>/model.pth` (`LSP-132/.../our_criterion_s42`,
+   `LSP-132/.../original_protocol_20ep_s42`, `LSA64/.../original_protocol_20ep_s42`); score one without
+   training with `bash scripts/unisign/eval.sh <model.pth> <out_dir>`. The LSA64 "our criterion" checkpoint
+   (epoch 100 of 2,000) was not saved, so that cell is reproducible only from its log or by re-training.
 3. Statistics (Wilson intervals, per-class accuracy, bootstrap of the paired difference, exact McNemar):
 
 ```bash
