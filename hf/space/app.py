@@ -207,8 +207,11 @@ def mean_pose(points96: np.ndarray, kept: np.ndarray) -> np.ndarray:
     return out
 
 
-def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str) -> np.ndarray:
-    """The gate on the mean skeleton plus the per-region means, as an RGB image `[H, W, 3]` uint8."""
+def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str, aspect: float = 1.0) -> np.ndarray:
+    """The gate on the mean skeleton plus the per-region means, as an RGB image `[H, W, 3]` uint8.
+
+    `pose` is in frame units (x / width, y / height); `aspect` = width / height restores the true shape.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -217,6 +220,8 @@ def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str) -> np.ndarray:
     for r, idx in pose96.REGIONS.items():
         region_of[idx] = r
     regions = region_means(gate96)
+    pose = np.array(pose, dtype=np.float64)
+    pose[:, 0] *= aspect
 
     fig = plt.figure(figsize=(8.6, 5.6), dpi=110)
     try:
@@ -364,7 +369,8 @@ def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "perfor
         "gate96": g96, "gate_regions": region_means(g96),
         "frames_decoded": meta["n_frames"], "frames_read": int(len(kept)), "frame_cap": cap,
         "pose_seconds": t_pose, "model_ms": t_model,
-        "image": draw_gate(mean_pose(points96, kept), g96, f"{info['corpus']}: {vocab[top[0]]}"),
+        "image": draw_gate(mean_pose(points96, kept), g96, f"{info['corpus']}: {vocab[top[0]]}",
+                           meta["width"] / max(meta["height"], 1)),
     }
 
 
