@@ -44,8 +44,8 @@ table4:  # gate ablation, top-1; LSP-132 / LSA64: 2,000-epoch protocol, seed 379
     meanpool_gate:   {run: fo_lsa64_t6_meanpool_gate, snapshot: fc, model: encoder_only_pos_attmap, top1: 99.38}
     cls_nogate:      {run: fo_lsa64_t6_cls, snapshot: fc, model: cls_only_pos, top1: 100.00}
     cls_gate:        {run: fo_lsa64_t6_cls_gate, snapshot: fc, model: signert, top1: 100.00}
-  # WLASL100 / MSASL100 rows: an earlier code version (2025 record, hash-named runs). Only their metrics are
-  # released (as legacy_<hash>); the saved weights do not reproduce the numbers with this code.
+  # WLASL100 / MSASL100 rows: an earlier code version (2025 record, hash-named runs), released as legacy_<hash>
+  # (lowest-val-loss weights from W&B); scored with --legacy-pad-pooling 1 --batch-size 64 all 8 give these numbers.
   WLASL100: {runs: [legacy_13bfb873, legacy_e5928936, legacy_75928b0a, legacy_707b2795], top1: [73.26, 80.23, 74.42, 83.72]}
   MSASL100: {runs: [legacy_a0673b25, legacy_25e9eb41, legacy_77aaa66a, legacy_5202e7a9], top1: [78.47, 82.56, 81.77, 84.94],
              note: "3.35M configuration: 64 heads, 6 layers, FF 1024"}

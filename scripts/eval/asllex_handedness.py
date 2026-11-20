@@ -174,6 +174,7 @@ def main(argv=None):
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps({"result": result, "per_sign": d.to_dict("records")}, indent=1))
+    return result
 
 
 if __name__ == "__main__":

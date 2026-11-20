@@ -77,8 +77,12 @@ docs/
 ├── installation.md            environments, GPU / CPU
 ├── reproduce.md               every table and figure of the paper, from the HF downloads
 ├── data.md                    corpora, splits, 135 → 96 keypoints
+├── reproduction_report.md     all 70 released models re-scored against the paper
 └── changes_from_signert.md    what changed from the original SignERT code
 ```
+
+`python scripts/eval/reproduce_paper.py --table all` downloads the released weights and test splits and prints
+the paper's numbers next to the reproduced ones.
 
 ## Data
 

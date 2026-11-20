@@ -139,8 +139,9 @@ output `logits` `[1, 100]` (the WLASL100 glosses in the order of that run's `con
   MSASL100 sweep at 3.35M parameters, as the table caption says). Their numbers are re-derived from that
   record's per-gloss test counts at the lowest-validation-loss checkpoint, but the weight files saved with
   those runs are the lowest-validation-loss checkpoints, recovered from the authors' W&B model artifacts.
-  Scored with that code version (unmasked padding), 4 of the 8 reproduce the printed number exactly and
-  the other 4 are within 1-9 test clips; `config.json` (`weights`) gives the W&B run, epoch and re-scored top-1.
+  Scored as that code version did (unmasked padding, test batch 64: `evaluate_checkpoint.py
+  --legacy-pad-pooling 1 --batch-size 64`), all 8 reproduce the printed number exactly; `config.json`
+  (`weights`) gives the W&B run and epoch (its `test_top1_rescored_original_code` used a smaller test batch).
 
 ## Training data
 

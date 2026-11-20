@@ -53,7 +53,8 @@ def main(argv=None):
     p.add_argument("--train-split", default=None,
                    help="training HDF5, to rebuild the label encoding when the run folder has none")
     p.add_argument("--batch-size", type=int, default=64)
-    p.add_argument("--seed", type=int, default=379)
+    p.add_argument("--seed", type=int, default=379,
+                   help="seeds the random 50-frame crop of the graph models (GCN-BERT, Pose-TGCN)")
     p.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"], help="auto: cuda when available")
     p.add_argument("--legacy-pad-pooling", type=int, choices=[0, 1], default=None,
                    help="1: average padded frames in the gate / mean-pooling, as the earlier code version did "

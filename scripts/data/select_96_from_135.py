@@ -41,7 +41,9 @@ def main(argv=None):
     p.add_argument("--corpus", required=True, choices=["WLASL100", "MSASL100", "LSA64"])
     p.add_argument("--source-root", default="${PS_DATA_ROOT}/pose-action-recognition",
                    help="local copy of the 135-point release (same folder layout as on the Hub)")
-    p.add_argument("--download", action="store_true", help="download the three 135-point splits first")
+    p.add_argument("--download", action="store_true", help="download the 135-point splits first")
+    p.add_argument("--splits", nargs="+", choices=SPLITS, default=list(SPLITS),
+                   help="which splits to make (default: all three; evaluation only needs Test)")
     a = p.parse_args(argv)
 
     c = corpora()[a.corpus]
@@ -50,10 +52,10 @@ def main(argv=None):
     if a.download:
         from huggingface_hub import hf_hub_download
 
-        for s in SPLITS:
+        for s in a.splits:
             hf_hub_download(HF_POSE_DATASET, f"{rel}-{s}.hdf5", repo_type="dataset", local_dir=str(root))
     c["split_dir"].mkdir(parents=True, exist_ok=True)
-    for s in SPLITS:
+    for s in a.splits:
         src = root / f"{rel}-{s}.hdf5"
         dst = c["split_dir"] / f"{c['prefix']}-{s}.hdf5"
         n = convert(src, dst)
