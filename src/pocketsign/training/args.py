@@ -12,6 +12,18 @@ import argparse
 from ..config import CONNECTIONS_96_CSV, POINTS_96_CSV
 
 
+def str2bool(value):
+    """`--save_checkpoints=0` / `False` / `no` -> False. (The original `type=bool` made every value True.)"""
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "y", "t"):
+        return True
+    if text in ("0", "false", "no", "n", "f", ""):
+        return False
+    raise argparse.ArgumentTypeError(f"expected a boolean (1/0, true/false), got {value!r}")
+
+
 def get_default_args():
     parser = argparse.ArgumentParser(add_help=False)
 
@@ -26,7 +38,7 @@ def get_default_args():
         "--tag_wandb",
         type=str,
         default="",
-        help="Custom tag for Weights & Biases (wandb) experiment tracking.",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
     parser.add_argument(
         "--models_random_name",
@@ -52,7 +64,8 @@ def get_default_args():
         "--connections_ref",
         type=str,
         default=str(CONNECTIONS_96_CSV),
-        help="Skeleton connections CSV (origin/target columns), used for drawing only.",
+        help="Skeleton connections CSV of the original GIF drawing. Unused; accepted so the paper's commands "
+             "parse (it is part of the run-folder hash).",
     )
     parser.add_argument(
         "--landmarks_ref",
@@ -67,7 +80,7 @@ def get_default_args():
         "--path_points",
         type=str,
         default=str(POINTS_96_CSV),
-        help="Path to the CSV file containing keypoint coordinates.",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
     parser.add_argument(
         "--training_set_path",
@@ -91,7 +104,7 @@ def get_default_args():
         "--experimental_train_split",
         type=float,
         default=None,
-        help="Fraction of the training set to use (for curriculum learning or ablation).",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
 
     # ========== Model ==========
@@ -216,7 +229,7 @@ def get_default_args():
         "--max_acc_difference",
         type=float,
         default=0.35,
-        help="Maximum allowed accuracy difference for early stopping.",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
     parser.add_argument(
         "--resume",
@@ -234,7 +247,7 @@ def get_default_args():
         "--script_run_model",
         type=str,
         default="",
-        help="Path to the script used to launch model training (for reproducibility).",
+        help="Set by the training code to the model class name; any value given is overwritten.",
     )
 
     # ========== Optimization & Scheduler ==========
@@ -286,9 +299,9 @@ def get_default_args():
     # ========== Checkpoints & Visualization ==========
     parser.add_argument(
         "--save_checkpoints",
-        type=bool,
+        type=str2bool,
         default=True,
-        help="Save model checkpoints during training (True/False).",
+        help="Save model checkpoints during training (1/0). Without them there is no test evaluation.",
     )
     parser.add_argument(
         "--draw_points",
@@ -300,7 +313,7 @@ def get_default_args():
         "--draw_points_epoch",
         type=int,
         default=1990,
-        help="Frequency (in epochs) to draw and log keypoint visualizations.",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
 
     # ========== Augmentations ==========
@@ -411,7 +424,7 @@ def get_default_args():
         "--sweep",
         type=int,
         default=0,
-        help="Enable hyperparameter sweep mode (1: yes, 0: no).",
+        help="Unused; accepted so the paper's commands parse (it is part of the run-folder hash).",
     )
 
     # ========== Noise ==========

@@ -110,7 +110,8 @@ def train_epoch(
             probs = torch.nn.functional.softmax(outputs, dim=1)
             preds_top1 = torch.argmax(probs, dim=1)
             preds_top5 = torch.topk(probs, k=5, dim=1).indices
-            labels_total = labels_total.squeeze().to(preds_top1.device)
+            # reshape, not squeeze: a last batch of one clip must stay 1-D
+            labels_total = labels_total.reshape(-1).to(preds_top1.device)
 
             for idx in range(len(preds_top1)):
                 label_predicted = int(preds_top1[idx])

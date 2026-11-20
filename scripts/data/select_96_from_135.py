@@ -33,7 +33,7 @@ def convert(src_path, dst_path):
             g.create_dataset("data", data=pose135_to_96(src[k]["data"][()]))
             for field in ("label", "video_name"):
                 g.create_dataset(field, data=src[k][field][()])
-    return len(h5py.File(dst_path, "r").keys())
+        return len(dst)
 
 
 def main(argv=None):

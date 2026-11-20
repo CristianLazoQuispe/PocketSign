@@ -57,7 +57,7 @@ def run_test_evaluation(checkpoint_name, prefix, model_save_folder_path, device,
     model, _ = build_model_from_args(args)
     checkpoint = torch.load(os.path.join(model_save_folder_path, checkpoint_name), map_location=device,
                             weights_only=False)
-    model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+    model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     model.to(device).eval()
 
     test_acc, test_loss, test_acc_top5, test_stats, _, _ = evaluate(
@@ -81,6 +81,8 @@ def train(args, results_dir=None):
     """Train one model as described by `args` (see `pocketsign.training.args`). Returns the run folder."""
     if getattr(args, "use_wandb", 0) or getattr(args, "draw_points", 0):
         raise ValueError("--use_wandb and --draw_points are not supported in this release; pass 0")
+    if not getattr(args, "validation_set_path", ""):
+        raise ValueError("--validation_set_path is required: early stopping and checkpoint selection use it")
     _torch_settings()
     args = _expand_paths(args)
     PATH_RESULTS = str(results_dir or output_root()) + "/"
@@ -130,7 +132,7 @@ def train(args, results_dir=None):
         epoch_start = checkpoint["epoch"] + 1
         top_val_acc = checkpoint.get("top_val_acc", 0)
         top_val_acc_meanw = checkpoint.get("top_val_acc_meanw", 0)
-        top_val_loss_meanw = checkpoint.get("top_val_loss_meanw", 0)
+        top_val_loss_meanw = checkpoint.get("top_val_loss_meanw", np.inf)
         val_best_acc_meanw = checkpoint.get("val_best_acc_meanw", -1)
         no_improve_epochs = checkpoint.get("no_improve_epochs", no_improve_epochs)
         train_metric = checkpoint.get("train_metric", train_metric)
@@ -265,7 +267,11 @@ def train(args, results_dir=None):
         checkpoint_path=os.path.join(model_save_folder_path, LAST_CHECKPOINT),
     )
 
-    if test_loader is not None:
+    best_path = os.path.join(model_save_folder_path, BEST_CHECKPOINT)
+    if test_loader is not None and not os.path.isfile(best_path):
+        print(f"No {BEST_CHECKPOINT} in {model_save_folder_path} (--save_checkpoints=0, or the validation loss was "
+              "never finite): skipping the test evaluation")
+    elif test_loader is not None:
         log_values = run_test_evaluation(
             BEST_CHECKPOINT, "test_loss", model_save_folder_path, device, args, test_loader, test_set, df_merged,
             criterion, epoch, log_values,

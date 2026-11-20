@@ -19,7 +19,7 @@ padding fix (1); `--legacy_pad_pooling=1` turns it off.
 | 4 | The region-drop switch really removes region drop | `pocketsign/data/augmentations/`, `data/dataset.py` | `--use_region_drop` | 1 | ablation only |
 | 5 | Flip-only ablation keeps the other augmentations' rates | `pocketsign/data/augmentations/`, `data/dataset.py` | `--use_flip` | 1 | ablation only |
 | 6 | Shared-vector ("static") gate control | `pocketsign/models/pocketsign.py` | `--gate_mode` | `mlp` (the paper's gate) | Section 4.2.2 control |
-| 7 | Selectable keypoint set | `pocketsign/data/dataset.py`, spatial augmentations | `--landmarks_ref`, `--connections_ref` | the 96-keypoint files | no (96 keypoints everywhere) |
+| 7 | Selectable keypoint set | `pocketsign/data/dataset.py`, spatial augmentations | `--landmarks_ref` | the 96-keypoint files | no (96 keypoints everywhere) |
 | 8 | Results saved without W&B | `pocketsign/training/trainer.py` (`final_metrics.json`) | none | always on | yes |
 
 The original code also had a temporal-direction metric (`permutate_metrics`, extended to threshold 0.1 in the paper's
@@ -77,7 +77,7 @@ control of Section 4.2.2: it keeps only 3.49 of the gate's 9.30 points on WLASL1
 
 ## 7. Selectable keypoint set
 
-`--landmarks_ref` and `--connections_ref` choose the keypoint CSVs, so the pipeline can read another front end (for
+`--landmarks_ref` chooses the keypoint CSV, so the pipeline can read another front end (for
 example COCO-WholeBody-133) without touching the model (`hidden_dim` must be 2 x the number of keypoints). The
 arm-rotation augmentation builds its joint chain only from joints the keypoint set has, and switches itself off if a
 chain is too short. With the 96-keypoint files nothing changes.

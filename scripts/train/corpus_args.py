@@ -14,10 +14,11 @@ from pocketsign.config import corpora, split_path  # noqa: E402
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
-        raise SystemExit(f"usage: corpus_args.py <{'|'.join(corpora())}>")
+    known = corpora()
+    if len(argv) != 1 or argv[0] not in known:
+        raise SystemExit(f"usage: corpus_args.py <{'|'.join(known)}>")
     name = argv[0]
-    c = corpora()[name]
+    c = known[name]
     flags = [
         f"--training_set_path={split_path(name, 'train')}",
         f"--validation_set_path={split_path(name, 'val')}",

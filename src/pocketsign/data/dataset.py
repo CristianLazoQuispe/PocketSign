@@ -33,7 +33,6 @@ class SignertDataset(Dataset):
         self,
         dataset_filename: str,
         transform=None,
-        augmentations_prob: float = 0.5,
         landmarks_ref: str = str(POINTS_96_CSV),
         dict_labels_dataset=None,
         inv_dict_labels_dataset=None,
@@ -44,7 +43,6 @@ class SignertDataset(Dataset):
         self.device = device
         self.args = args
         self.transform = transform
-        self.augmentations_prob = augmentations_prob
 
         # The keypoint set is selectable (the model has no input embedding: d_model must equal
         # 2 x the number of rows of landmarks_ref).
@@ -82,11 +80,6 @@ class SignertDataset(Dataset):
             label: int(max_frequency / count + 0.5)
             for label, count in self.label_freq.items()
         }
-
-        # Label-to-index mapping
-        self.labels_ids = {}
-        for idx, label in enumerate(self.labels):
-            self.labels_ids.setdefault(label, []).append(idx)
 
         print("len(self.labels):", len(self.labels))
         # Index setup for region-based dropout
@@ -217,6 +210,3 @@ class SignertDataset(Dataset):
         keep batches from being stretched by one long clip.
         """
         return [int(self.h5file[k]["data"].shape[0]) for k in self.keys]
-
-
-PoseDataset = SignertDataset

@@ -15,10 +15,10 @@ from torch.utils.data import DataLoader
 from ..models import GRAPH_MODELS
 from .augmentations.noise import GaussianNoise
 from .dataset import SignertDataset
+from .preprocess import MAX_SEQ as MAX_SEQ_TRAINING
 from .sampler import LengthBucketBatchSampler
 
 PAD_IDX = 0
-MAX_SEQ_TRAINING = 300
 GRAPH_CLIP_LEN = 50
 
 
