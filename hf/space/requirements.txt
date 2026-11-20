@@ -1,8 +1,10 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
+# CPU-only; gradio itself comes from sdk_version in README.md (5.50.0).
 torch==2.6.0
-numpy
-matplotlib
-huggingface_hub
+numpy==2.5.4
+matplotlib==3.11.2
+pillow==11.3.0
+huggingface_hub==1.33.0
 onnxruntime==1.32.0
 rtmlib==0.0.16
-opencv-python-headless
+opencv-python-headless==5.1.0.95
