@@ -106,7 +106,7 @@ class PocketSignPredictor:
                  device: str = "cpu", verify: bool = True) -> "PocketSignPredictor":
         """Download the weights of `corpus` (default: the Table 2 PocketSign run) and load them.
 
-        `token` is only needed while the repository is private (or set HF_TOKEN in the environment).
+        `token` is needed only for a private repository (or set HF_TOKEN in the environment).
         """
         from huggingface_hub import hf_hub_download
 

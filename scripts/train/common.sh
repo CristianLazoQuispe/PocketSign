@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared recipe of the paper's training runs (copied from the run scripts that produced Tables 2, 4 and 6).
+# Shared recipe of the paper's training runs (Tables 2, 4 and 6).
 # Sourced by the table_*.sh scripts. Environment:
 #   PYTHON   interpreter with the `train` extra installed (default: python)
 #   DRY_RUN  1 = print the commands instead of running them
@@ -22,10 +22,10 @@ POCKET="$COMMON $ARCH --epochs=6000 --bucket_by_length=1"
 # Baselines trained from scratch (SPOTER*, SiLT*, GCN-BERT*, Pose-TGCN*), Tables 2 and 6: same recipe without
 # length grouping (a no-op for the two graph models, which read fixed 50-frame clips).
 BASELINE="$COMMON $ARCH --num_layers_2=3 --dim_feedforward_decoder=64 --epochs=6000"
-# LSA64 baselines, seeds 380 / 381 (Table 6; GCN-BERT* s381 is also the Table 2 cell): trained later in a
-# separate checkout with flip augmentation on and length grouping (their run_lsa64.sh); seed 379 used BASELINE.
+# LSA64 baselines, seeds 380 / 381 (Table 6; GCN-BERT* s381 is also the Table 2 cell): flip augmentation and
+# length grouping; seed 379 uses BASELINE.
 BASELINE_LSA64_X="$BASELINE --is_right_dominant=0 --bucket_by_length=1"
-# Gate ablation, Table 4 (LSP-132, LSA64): the earlier protocol, 2,000 epochs, no length grouping.
+# Gate ablation, Table 4 (LSP-132, LSA64) and Section 4.2.2 controls: 2,000 epochs, no length grouping.
 ABLATION="$COMMON $ARCH --epochs=2000"
 
 corpus_args() { "$PYTHON" "$REPO/scripts/train/corpus_args.py" "$1"; }

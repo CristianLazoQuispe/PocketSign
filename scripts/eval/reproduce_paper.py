@@ -19,15 +19,15 @@ What is compared:
 
 Two kinds of run need more than a plain re-score, and both are handled from the run's own `config.json`:
 
-* the Table 4 WLASL100 / MSASL100 `legacy_*` runs were trained by an earlier code version that averaged
-  padded frames in the gate / mean-pooling; they are scored with `--legacy-pad-pooling 1` and the training
+* the Table 4 WLASL100 / MSASL100 `legacy_*` runs were trained with a gate / mean-pooling that averages
+  padded frames; they are scored with `--legacy-pad-pooling 1` and the training
   batch size (64, `--batch-size`), because their output then depends on which clips share a batch;
 * the graph baselines (GCN-BERT*, Pose-TGCN*) read a random 50-frame crop of longer clips, drawn from the
-  global RNG at the end of training, so the crop of the original test pass cannot be replayed: they are scored
+  global RNG at the end of training, so the crop of the training-time test pass cannot be replayed: they are scored
   with `--crop-seeds` seeds (379, 380, ...) and the released value is checked to lie within that range.
 
 Paths: `$PS_OUTPUT_ROOT` / `$PS_DATA_ROOT` (environment or `.env`), or `--output-root` / `--data-root`.
-While the Hugging Face repositories are private, set `HF_TOKEN`.
+Set `HF_TOKEN` to access private Hugging Face repositories.
 """
 
 from __future__ import annotations
@@ -112,7 +112,7 @@ def ensure_test_split(corpus, token):
 
 # ------------------------------------------------------------------------------------------------ scoring
 def legacy_padding(cfg):
-    """True for runs of the earlier code version scored with unmasked padding (their config.json says so)."""
+    """True for runs scored with unmasked padding (`legacy_pad_pooling=1` in their config.json)."""
     return "legacy_pad_pooling=1" in json.dumps(cfg.get("weights", {}))
 
 

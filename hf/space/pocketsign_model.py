@@ -2,7 +2,7 @@
 3-layer pre-norm transformer encoder.
 
 Minimal copy of `src/pocketsign/models/pocketsign.py` and `src/pocketsign/models/layers.py` of the code
-repository (itself the paper's `SignERT` class). Parameter names (`importance_predictor` for the gate,
+repository. Parameter names (`importance_predictor` for the gate,
 `linear_class` for the head) and arithmetic are unchanged, so the released `model.pth` files load with
 `load_state_dict(strict=True)`. `forward_with_gate` also returns the `[B, 192]` gate of each clip.
 """

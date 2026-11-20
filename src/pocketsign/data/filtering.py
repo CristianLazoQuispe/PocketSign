@@ -1,4 +1,4 @@
-"""Frame filters applied to every clip of every split (the paper's `Src/datasets/filters/filtering.py`).
+"""Frame filters applied to every clip of every split.
 
 Run in this order on the raw `[T, 96, 2]` coordinates in [0, 1], before augmentation and centring:
 frames with no visible hand, frames with mostly zero keypoints, near-static frames. Each filter keeps at
@@ -10,24 +10,11 @@ import numpy as np
 
 class FilteringPose:
     def __init__(self, left_hand_idxs=None, right_hand_idxs=None):
-        """
-        Initializes the filter with optional left/right hand keypoint indices.
-        """
         self.left_hand_idxs = left_hand_idxs
         self.right_hand_idxs = right_hand_idxs
 
     def filter_invalid_frames(self, seq_keypoints: np.ndarray, threshold: float = 0.7):
-        """
-        Filters frames based on the proportion of zero-valued keypoints (i.e., (0,0) coordinates).
-
-        Args:
-            seq_keypoints (np.ndarray): Keypoints array of shape [T, K, 2]
-            threshold (float): Maximum allowed ratio of invalid keypoints per frame
-
-        Returns:
-            filtered_frames (np.ndarray): Filtered keypoints
-            valid_mask (np.ndarray): Boolean mask of valid frames
-        """
+        """Drop frames whose ratio of zero keypoints is >= `threshold`; returns (frames, valid mask)."""
         is_zero = np.all(seq_keypoints <= 0, axis=-1)  # shape: [T, K]
         zero_ratio = np.mean(is_zero, axis=1)  # shape: [T]
         valid_mask = zero_ratio < threshold
@@ -41,17 +28,7 @@ class FilteringPose:
     def filter_frames_by_motion(
         self, seq_keypoints: np.ndarray, motion_threshold: float = 1.0
     ):
-        """
-        Filters out frames that do not exhibit sufficient motion.
-
-        Args:
-            seq_keypoints (np.ndarray): Keypoints array of shape [T, K, 2]
-            motion_threshold (float): Minimum average distance between consecutive frames
-
-        Returns:
-            filtered_frames (np.ndarray): Filtered keypoints
-            valid_mask (np.ndarray): Boolean mask of valid frames
-        """
+        """Keep frames whose mean keypoint displacement from the previous frame exceeds `motion_threshold`."""
         T = seq_keypoints.shape[0]
         if T < 2:
             return seq_keypoints, np.array([True] * T)
@@ -76,17 +53,7 @@ class FilteringPose:
     def filter_frames_with_visible_hands(
         self, seq_keypoints: np.ndarray, hand_threshold: float = 0.01
     ):
-        """
-        Filters frames where both hands are essentially invisible (i.e., all keypoints are near zero).
-
-        Args:
-            seq_keypoints (np.ndarray): Keypoints array of shape [T, K, 2]
-            hand_threshold (float): Minimum average magnitude per hand to be considered visible
-
-        Returns:
-            filtered_frames (np.ndarray): Filtered keypoints
-            valid_mask (np.ndarray): Boolean mask of valid frames
-        """
+        """Keep frames where at least one hand has mean absolute coordinate above `hand_threshold`."""
         if self.left_hand_idxs is None or self.right_hand_idxs is None:
             raise ValueError("Left and right hand keypoint indices must be provided.")
 

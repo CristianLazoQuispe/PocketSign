@@ -1,12 +1,10 @@
-"""Batching (the paper's `Src/datasets/data_loader_factory.py`), behaviour unchanged.
+"""Datasets, data loaders, batch collation and class weights.
 
 Clips are zero-padded to the longest clip of the batch (graph models: a random 50-frame crop or zero
 padding to 50), flattened to `[B, T, 192]` and truncated at 300 frames; `padding_mask` is True where a frame
 is all zeros. Class weights are `ratio ** loss_weighted_factor` normalised to sum 1, where `ratio` is
 round(max_count / count) on the validation split (Section 3.2.4).
 """
-
-import json
 
 import torch
 from torch.nn.utils.rnn import pad_sequence
@@ -22,32 +20,20 @@ PAD_IDX = 0
 GRAPH_CLIP_LEN = 50
 
 
-class Compose:
-    """Minimal stand-in for torchvision.transforms.Compose (the only torchvision use of the original)."""
-
-    def __init__(self, transforms):
-        self.transforms = list(transforms)
-
-    def __call__(self, x):
-        for t in self.transforms:
-            x = t(x)
-        return x
-
-
 class DataFactory:
-    def __init__(self, args, device=None, generator=None, show_ratios=False):
+    def __init__(self, args, device=None, generator=None):
         self.args = args
         self.device = device
         self.generator = generator
-        self.show_ratios = show_ratios
 
-        self.transform = Compose([GaussianNoise(args.gaussian_mean, args.gaussian_std)])
+        self.transform = GaussianNoise(args.gaussian_mean, args.gaussian_std)
 
         self.train_set = None
         self.val_set = None
         self.eval_set = None
 
     def _pad_keypoints_gcn(self, keypoints):
+        """Random 50-frame crop of longer clips, zero padding of shorter ones."""
         fixed_len = GRAPH_CLIP_LEN
         batch_size = len(keypoints)
         device = keypoints[0].device
@@ -78,14 +64,7 @@ class DataFactory:
 
         padding_mask = (keypoints == PAD_IDX).all(dim=2)
 
-        # A clip whose every frame is all-zeros (failed pose detection) ends up
-        # flagged as entirely padding. src_key_padding_mask then masks every key,
-        # attention softmaxes over a row of -inf, and the resulting NaN spreads
-        # through the batch mean -- which silently kills training for the
-        # mean-pooling encoder variants. Keep the first position valid so such a
-        # sample stays finite. This is a no-op for any batch that has no
-        # fully-masked row (WLASL, MSASL, ASL-Citizen and LSA64 have none); the
-        # CLS variants were already immune because they prepend a valid token.
+        # A clip with no non-zero frame keeps its first position unmasked, so attention stays finite.
         fully_masked = padding_mask.all(dim=1)
         if fully_masked.any():
             padding_mask[fully_masked, 0] = False
@@ -93,8 +72,7 @@ class DataFactory:
         return keypoints, padding_mask
 
     def _worker_kw(self):
-        # The paper's runs used worker processes (persistent, prefetch 2); with num_workers=0 (tests, CPU
-        # evaluation) torch rejects those options.
+        # torch accepts these options only with num_workers > 0.
         if self.args.num_workers > 0:
             return dict(persistent_workers=True, prefetch_factor=2)
         return {}
@@ -132,9 +110,6 @@ class DataFactory:
         )
 
         if getattr(args, "bucket_by_length", 0):
-            # Group similar lengths so a batch is not stretched to its longest
-            # clip. Affects speed and batch composition only; correctness of the
-            # gate and the readout comes from masked_mean().
             train_loader = DataLoader(
                 self.train_set,
                 batch_sampler=LengthBucketBatchSampler(
@@ -217,6 +192,7 @@ class DataFactory:
         return self.eval_set, eval_loader
 
     def compute_class_weights(self):
+        """`ratio ** loss_weighted_factor` per class, normalised to sum 1 (None when the factor is 0)."""
         args = self.args
         if args.loss_weighted_factor == 0:
             return None
@@ -227,17 +203,7 @@ class DataFactory:
             for i in range(args.num_classes)
         ]
         total = sum(class_weights)
-        class_weights = [w / total for w in class_weights]
-        if self.show_ratios:
-            name_ratios = {
-                dataset.inv_dict_labels_dataset[i]: w
-                for i, w in enumerate(class_weights)
-            }
-            print("name_ratios:")
-            print(json.dumps(name_ratios, indent=4))
-            print("class_weight:", class_weights)
-
-        return class_weights
+        return [w / total for w in class_weights]
 
     def load_all(self):
         train_set, train_loader = self.load_train()

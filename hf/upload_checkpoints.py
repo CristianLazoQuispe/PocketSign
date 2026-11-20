@@ -1,43 +1,29 @@
-"""Stage, upload and verify the paper's checkpoints in the Hugging Face model repo.
+"""Build, upload and verify the PocketSign checkpoint repository on the Hugging Face Hub (maintainer tool).
 
-The inventory below (``RUNS``, ``METRICS_ONLY``, ``INTERPRETABILITY``, ``UNISIGN``, ``ONNX``) says which
-training run backs which cell of the PocketSign paper (VISAPP 2027 #310): Tables 2, 3, 4 and 6, the two gate
-controls of Section 4.2.2 and the interpretability analysis (Section 4.4, Figures 3-4). ``notes/PAPER_CHECKPOINT_MAP.md`` in the release workspace documents how every run was
-matched to its number. Repo layout::
+The inventory (``_inventory``, ``METRICS_ONLY``, ``INTERPRETABILITY``, ``UNISIGN``, ``ONNX``) maps every released
+run to the paper cells it backs (Tables 2-6, Section 4.2.2, Section 4.4). Repo layout::
 
     <corpus>/<model>/<run>/model.pth            plain state_dict (torch.load(..., weights_only=True));
-                                                unisign_csl: {"model": state_dict}, Uni-Sign's layout
-    <corpus>/<model>/<run>/final_metrics.json   test metrics of the selected checkpoint (training output)
+                                                unisign_csl: {"model": state_dict} (Uni-Sign layout)
+    <corpus>/<model>/<run>/final_metrics.json   test metrics of the released checkpoint
     <corpus>/<model>/<run>/config.json          architecture, recipe, selection rule, labels, paper cells
     onnx/pocketsign_<corpus>.onnx
     MANIFEST.csv                                path,sha256,size,corpus,model,seed,paper_table,paper_cell,
                                                 metric_top1,source_path
-    README.md                                   the model card (hf/model_card.md); all weights cc-by-nc-sa-4.0
+    README.md                                   the model card (hf/model_card.md)
 
-``corpus`` is one of WLASL100, MSASL100, LSP-132, LSA64 and ``<run>`` is the run's experiment name in the
-authors' original results. Only the checkpoint the paper's selection rule picked is released (lowest
-80-epoch moving average of validation loss, ``checkpoint_best_loss_model_meanw.pth``), never the
-last-epoch file. The training checkpoint pickles optimiser state and objects of the original code
-(``Src.signert...``), so ``--build`` stores its ``model_state_dict`` alone as ``model.pth`` (needs
-torch); every other file is a symlink into the results, except JSON files that contained absolute
-paths, which are written as cleaned copies.
+``corpus`` is one of WLASL100, MSASL100, LSP-132, LSA64. The released checkpoint is the one picked by the
+selection rule (``checkpoint_best_loss_model_meanw.pth``). ``--build`` stores its ``model_state_dict`` as
+``model.pth`` (needs torch); other files are symlinked, and JSON files containing absolute paths are written as
+sanitized copies.
 
-Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``):
+Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``), NAME in fc, ps, legacy, unisign, onnx,
+x18, wandb (see ``ROOT_LABELS``).
 
-    fc        the main code base's ``Results/checkpoints``          (finalcode_Results/checkpoints)
-    ps        the Pocket-sign extension's ``Results/checkpoints``  (pocketsign_Results/checkpoints)
-    legacy    the earlier SignERT record ``Results/checkpoints``    (CSVs + archived Table 4 / Fig 3-4 weights)
-    unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs and the three saved Table 3 checkpoints)
-    onnx      the folder with the browser-benchmark ONNX exports
-    x18       the LSA64 baseline seeds 380 / 381 checkout's ``Results/checkpoints`` (lsa64_extra_seeds)
-    wandb     folder with ``<wandb_id>/checkpoint_best_loss_model_meanw.pth`` downloaded from the W&B artifacts
-              of the eight Table 4 WLASL100 / MSASL100 runs
+The token is read from ``$HF_TOKEN`` / ``$HUGGINGFACE_TOKEN`` or from ``--env-file``. The repo is created private
+and nothing is written to a public repo.
 
-The HF token comes from ``$HF_TOKEN`` / ``$HUGGINGFACE_TOKEN`` or from ``HUGGINGFACE_TOKEN`` in
-``--env-file`` (read with python-dotenv). It is never printed. The repo is always created private, and
-nothing is written to a repo that is public.
-
-    python hf/upload_checkpoints.py --dry-run --root fc=... --root ps=... --root legacy=... ...
+    python hf/upload_checkpoints.py --dry-run --root fc=... --root ps=... ...
     python hf/upload_checkpoints.py --build --root fc=... ... --staging hf_staging/models
     python hf/upload_checkpoints.py --upload --staging hf_staging/models
     python hf/upload_checkpoints.py --verify --staging hf_staging/models
@@ -90,7 +76,7 @@ SELECTION_RULE = (
 )
 PAPER = "PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages"
 
-# The shared training recipe (Appendix A of the paper); per-run differences are in Run.args.
+# Shared training recipe (paper Appendix A); per-run differences are in Run.args.
 RECIPE = {
     "optimizer": "adamw",
     "lr": 1e-3,
@@ -132,8 +118,8 @@ class Run:
 
     corpus: str
     model: str  # folder slug in the repo
-    run: str  # experiment name in the original results
-    root: str  # fc | ps
+    run: str  # experiment name
+    root: str  # source tree key (ROOT_LABELS)
     arch: str  # code model_name
     seed: int
     cells: List[Tuple[str, str, str]] = field(default_factory=list)  # (table, cell, printed value)
@@ -170,7 +156,7 @@ def _inventory() -> List[Run]:
     pocket6 = {"epochs": 6000, "bucket_by_length": 1, "is_right_dominant": 1}
     base6 = {"epochs": 6000, "is_right_dominant": 1}
 
-    # ---- WLASL100 (main code base) ---------------------------------------------------------------
+    # ---- WLASL100 ----------------------------------------------------------------------------------
     t6 = lambda name, v: _t6("WLASL100", name, v, "379/380/381")  # noqa: E731
     R += [
         Run("WLASL100", "pocketsign", "v2_wlasl100_bucket", "fc", "signert", 379,
@@ -247,8 +233,7 @@ def _inventory() -> List[Run]:
             cells = [_t2("LSA64", "PocketSign", "99.69", "100.00"),
                      ("Table 3", "LSA64 PocketSign (both Uni-Sign rows)", "99.69")] + cells
         R.append(Run("LSA64", "pocketsign", f"fo_lsa64_pocket_s{s}", "ps", "signert", s, cells, pocket6))
-    # Baselines: seed 379 in the main code base (flip off); seeds 380 / 381 were run later in a separate
-    # checkout (root x18, `run_lsa64.sh`: same recipe but --is_right_dominant 0, i.e. flip on, and length bucketing).
+    # Baselines: seed 379 from root fc; seeds 380 / 381 from root x18 (--is_right_dominant 0, length bucketing).
     t2_lsa = {"spoter": (379, "SPOTER*", "96.88", "99.38", "95.62 +- 1.43"),
               "silt": (379, "SiLT*", "99.38", "100.00", "97.81 +- 1.36"),
               "pose_tgcn": (379, "Pose-TGCN*", "99.38", "100.00", "98.85 +- 0.48"),
@@ -286,12 +271,8 @@ def _inventory() -> List[Run]:
     return R
 
 
-# Table 4 cells of WLASL100 / MSASL100: produced by an earlier code version (the CVPR SignERT record).
-# Their numbers are the per-gloss CSV of each run at its lowest-validation-loss checkpoint. That checkpoint
-# (checkpoint_best_loss_model_meanw.pth) was deleted from disk but survives as the W&B model artifact
-# best-test_loss_model_<wandb_id>.pth:v4 (final version, end of training); --root wandb=<dir with
-# <wandb_id>/checkpoint_best_loss_model_meanw.pth> releases it. Without it, the best-val-accuracy file saved
-# next to the CSV (checkpoint_best_model.pth) is released as an archive instead.
+# Table 4 WLASL100 / MSASL100 runs: (corpus, model, run, path under --root legacy, code model_name, top-1).
+# Weights come from --root wandb (<wandb_id>/checkpoint_best_loss_model_meanw.pth), else checkpoint_best_model.pth.
 METRICS_ONLY = [
     ("WLASL100", "ablation_meanpool_nogate", "legacy_13bfb873", "aug_spatial3+temporal3+mixup/WLASL100_96-Train/13bfb873-192-4-3-3-64-64", "encoder_only_pos", "73.26"),
     ("WLASL100", "ablation_meanpool_gate", "legacy_e5928936", "aug_spatial3+temporal3+mixup/WLASL100_96-Train/e5928936-192-4-3-3-64-64", "encoder_only_pos_attmap", "80.23"),
@@ -302,27 +283,20 @@ METRICS_ONLY = [
     ("MSASL100", "ablation_cls_nogate", "legacy_77aaa66a", "aug_spatial3+temporal3+mixup/MSASL100_96-Train/77aaa66a-192-64-6-3-1024-64", "cls_only_pos", "81.77"),
     ("MSASL100", "ablation_cls_gate", "legacy_5202e7a9", "aug_spatial3+temporal3+mixup/MSASL100_96-Train/5202e7a9-192-64-6-3-1024-64", "signert", "84.94"),
 ]
-# run -> (W&B run id, checkpoint epoch, top-1 re-scored with the original code and its unmasked padding,
-#         glosses whose test counts differ from the CSV). Exact for 4/8; the rest differ by 1-9 clips, most
-#         likely because the original unmasked padding makes the result depend on the evaluation batching.
+# run -> (W&B run id, checkpoint epoch, test top-1 with legacy_pad_pooling=1 at batch 64, top-1 at batch 16).
 WANDB_T4 = {
-    # (W&B run, epoch, test top-1 with legacy_pad_pooling=1 at test batch 64 = the printed number, top-1 at batch 16)
     "legacy_13bfb873": ("mry0f1p0", 2000, 73.26, 72.87), "legacy_e5928936": ("81gmanvh", 1890, 80.23, 79.84),
     "legacy_75928b0a": ("uqqe0nfn", 2000, 74.42, 74.42), "legacy_707b2795": ("i1marm1h", 1757, 83.72, 83.72),
     "legacy_a0673b25": ("y5qr4qsp", 1948, 78.47, 77.81), "legacy_25e9eb41": ("304tr2dt", 1832, 82.56, 82.56),
     "legacy_77aaa66a": ("fkf03p4i", 2000, 81.77, 81.77), "legacy_5202e7a9": ("w17fdwrn", 1867, 84.94, 84.81),
 }
-LEGACY_EVAL = {  # top-1 of the saved checkpoint_best_model.pth re-scored with the original code (mask / legacy padding)
+LEGACY_EVAL = {  # run -> top-1 of checkpoint_best_model.pth (padding masked, legacy padding)
     "legacy_13bfb873": (64.73, 73.26), "legacy_e5928936": (74.42, 75.97), "legacy_75928b0a": (74.03, 74.03),
     "legacy_707b2795": (81.78, 82.95), "legacy_a0673b25": (77.28, 78.20), "legacy_25e9eb41": (80.18, 80.05),
     "legacy_77aaa66a": (82.30, 82.30), "legacy_5202e7a9": (84.41, 84.02),
 }
 
-# Section 4.4 / Figures 3-4 (gate vs ASL-LEX handedness): the WLASL100 PocketSign checkpoint of the earlier code
-# version that the paper's interpretability figures read (paper sources: figures/make_handedness_logit.py,
-# make_skeleton_regions.py). Saved as checkpoint_best_model.pth only; re-scored with the released code it gives
-# 81.40 top-1 (210/258), the test_loss row of its df_merged_best_test_loss.csv, and its gates reproduce every
-# number of Section 4.4 (scripts/eval/asllex_handedness.py).
+# Section 4.4 / Figures 3-4 checkpoint (gate vs ASL-LEX handedness; scripts/eval/asllex_handedness.py).
 INTERPRETABILITY = [
     dict(corpus="WLASL100", model="pocketsign", run="interpretability_029b3184", root="legacy",
          rel="FinalOriginal+Flip:aug_spatial3+aug_temporal3+mixup/WLASL100_96-Train/029b3184-192-4-3-3-64-64",
@@ -331,12 +305,7 @@ INTERPRETABILITY = [
          "LR test p = 0.06, means 0.19 / 0.45, AUC 0.91, LOO 80% vs 51%; CANDY / PAINT 0.01 / 0.41)"),
 ]
 
-# Uni-Sign_CSL fine-tuned on LSP-132 / LSA64 (Table 3). The three saved checkpoints (1.18 GB each, bfloat16) are
-# released as <corpus>/unisign_csl/<run>/model.pth in Uni-Sign's own layout ({"model": state_dict}, the key its
-# fine_tuning.py --finetune reads), with their metrics and per-epoch logs. ``ckpt`` is relative to --root unisign.
-# The LSA64 "our criterion" checkpoint (epoch 100 of a 2,000-epoch run) was never saved: only its log exists.
-# Licence: every released weight is cc-by-nc-sa-4.0; these fine-tunes also derive from Uni-Sign_CSL's CC BY-NC 4.0
-# weights, so their config.json carries the attribution (UNISIGN_LICENSE).
+# Uni-Sign_CSL fine-tuned on LSP-132 / LSA64 (Table 3); ``ckpt`` and ``log`` are relative to --root unisign.
 UNISIGN = [
     dict(corpus="LSP-132", run="our_criterion_s42", table_cell="LSP-132 Uni-Sign_CSL, our criterion", value="82.87",
          top1=82.87, top1_per_class=80.90, epoch=199, epochs_scored=200, schedule_epochs=2000, seed=42,
@@ -379,11 +348,12 @@ UNISIGN_LICENSE = {
              "(https://github.com/ZechengLi19/Uni-Sign) has no licence file and is not redistributed here; "
              "only our patch (scripts/unisign/unisign_pocketsign.patch) is in the PocketSign repository",
 }
-
-
-def _unisign_license(corpus):
-    """Every released weight is CC BY-NC-SA 4.0 (LSA64 itself is ShareAlike)."""
-    return UNISIGN_LICENSE
+UNISIGN_LOAD = (
+    "Uni-Sign code at commit eed438bcb49e30405cd6ccdfcccca330c134e830 with scripts/unisign/unisign_pocketsign.patch: "
+    "`bash scripts/unisign/eval.sh model.pth <out_dir>` (runs fine_tuning.py --finetune model.pth --eval, which does "
+    "torch.load(path)['model'] and model.load_state_dict(..., strict=True)). "
+    "Plain PyTorch: torch.load('model.pth', map_location='cpu', weights_only=True)['model']"
+)
 
 
 def _extract_unisign(src: Path, dst: Path) -> Dict:
@@ -395,7 +365,7 @@ def _extract_unisign(src: Path, dst: Path) -> Dict:
     extra = {k: (v if isinstance(v, (int, float, str)) else type(v).__name__) for k, v in ck.items() if k != "model"}
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(dst.name + ".part")
-    torch.save({"model": sd}, str(tmp))  # tensors as stored (bfloat16), shared storages kept
+    torch.save({"model": sd}, str(tmp))  # tensors kept as stored
     tmp.replace(dst)
     back = torch.load(str(dst), map_location="cpu", weights_only=True)
     if list(back) != ["model"] or list(back["model"]) != list(sd) or not all(
@@ -406,8 +376,7 @@ def _extract_unisign(src: Path, dst: Path) -> Dict:
             "params": int(sum(v.numel() for v in sd.values() if v.is_floating_point()))}
 
 
-# ONNX exports found in the authors' browser benchmark. PocketSign.onnx holds exactly the weights of
-# v2_wlasl100_bucket (seed 379; checked initializer by initializer), input [1, 55, 192] (fixed T = 55).
+# ONNX export of v2_wlasl100_bucket (seed 379), input [1, 55, 192].
 ONNX = [
     dict(path="onnx/pocketsign_WLASL100.onnx", src="PocketSign.onnx", corpus="WLASL100", model="pocketsign",
          seed=379, run="v2_wlasl100_bucket", paper_table="Table 5",
@@ -665,7 +634,7 @@ def build(args) -> Dict:
         add(f"{r.prefix}/config.json", None if dry else staging / r.prefix / "config.json",
             source_path="generated by hf/upload_checkpoints.py", **common)
 
-    # metrics-only: Table 4 WLASL100 / MSASL100 (earlier code version)
+    # Table 4 WLASL100 / MSASL100
     for corpus, model, run, rel, arch, value in METRICS_ONLY:
         prefix = f"{corpus}/{model}/{run}"
         cell = ("Table 4", f"{corpus} {model.replace('ablation_', '').replace('_', ' ')} (earlier code version), top-1", value)
@@ -758,7 +727,7 @@ def build(args) -> Dict:
         add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
             source_path="generated by hf/upload_checkpoints.py", **common)
 
-    # Section 4.4 / Figures 3-4: earlier-code-version checkpoint (weights + labels + config)
+    # Section 4.4 / Figures 3-4 checkpoint (weights + labels + config)
     for it in INTERPRETABILITY:
         prefix = f"{it['corpus']}/{it['model']}/{it['run']}"
         common = dict(corpus=it["corpus"], model=it["model"], seed="", paper_table=it["paper_table"],
@@ -799,7 +768,7 @@ def build(args) -> Dict:
         add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
             source_path="generated by hf/upload_checkpoints.py", **common)
 
-    # Uni-Sign_CSL (Table 3): weights (3 of 4 cells) + metrics + per-epoch logs
+    # Uni-Sign_CSL (Table 3): weights, metrics and per-epoch logs
     for u in UNISIGN:
         prefix = f"{u['corpus']}/unisign_csl/{u['run']}"
         common = dict(corpus=u["corpus"], model="unisign_csl", seed=u["seed"], paper_table="Table 3",
@@ -810,7 +779,7 @@ def build(args) -> Dict:
                "released CSL weights)", "run": u["run"], "seed": u["seed"], "checkpoint_selection": u["rule"],
                "evaluated": u["evaluated"], "weights_released": False,
                "why_no_weights": u["saved_checkpoint"],
-               "saved_checkpoint": u["saved_checkpoint"], "license": _unisign_license(u["corpus"]),
+               "saved_checkpoint": u["saved_checkpoint"], "license": UNISIGN_LICENSE,
                "training": {"optimizer": "adamw", "lr": 3e-4, "batch_size": 8, "schedule": "cosine",
                             "epochs": u["schedule_epochs"]},
                "paper_cells": [{"table": "Table 3", "cell": u["table_cell"], "value": u["value"]}]}
@@ -927,7 +896,7 @@ def _api(args):
 
 def _require_private(api, repo_id: str) -> None:
     if not api.repo_info(repo_id, repo_type="model").private:
-        raise SystemExit(f"{repo_id} is PUBLIC; refusing to write before the paper is accepted")
+        raise SystemExit(f"{repo_id} is PUBLIC; refusing to write")
 
 
 def upload(args) -> None:
@@ -958,7 +927,7 @@ def _remote_files(api, repo_id: str) -> Dict[str, Tuple[Optional[int], Optional[
 
 
 def verify(args) -> None:
-    """Remote vs MANIFEST.csv and vs the local staging tree: sha256 + size of every file. Exit 1 on failure."""
+    """Check sha256 + size of every remote file against MANIFEST.csv and the staging tree; exit 1 on failure."""
     from huggingface_hub import hf_hub_download
 
     api = _api(args)

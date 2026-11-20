@@ -4,8 +4,7 @@ Keypoint order is the row order of `resources/points_96.csv`: 12 body points (11
 chest point at the shoulder midpoint), 21 left-hand, 21 right-hand and 42 face points. A clip is
 `[T, 96, 2]`, flattened to `[T, 192]` so that feature `2i` is the x and `2i+1` the y of keypoint `i`.
 
-The mapping reproduces `build_combined132_uni96.py` of the paper's code, which built the LSP-132 HDF5s
-from Uni-Sign's RTMPose pickles: body by name, chest = mean of the two shoulders (COCO 5 and 6), left hand
+Mapping from COCO-WholeBody-133: body by name, chest = mean of the two shoulders (COCO 5 and 6), left hand
 = COCO 91..111, right hand = 112..132, face point `face-k` = COCO 23 + k (the 68-point dlib face, k in 0..67).
 """
 
@@ -131,10 +130,7 @@ def gate_by_region(gate: np.ndarray, regions: Sequence[str] = REGION_NAMES) -> D
     return {r: float(g[feats[r]].mean()) for r in regions}
 
 
-# The 135-point layout of the public pose release (Hugging Face dataset
-# CristianLazoQuispe/pose-action-recognition, files `<name>_135-{Train,Val,Test}.hdf5`): the 133 COCO-WholeBody
-# points of RTMPose followed by extra points, index 133 being the chest (shoulder midpoint). The 96-point
-# files the paper trained on are a bit-exact column subset of it.
+# 135-point layout of the public pose release: the 133 COCO-WholeBody points, then the chest at index 133.
 POSE135_TO_96 = [133 if i == CHEST else i for i in COCO133_TO_96]
 
 

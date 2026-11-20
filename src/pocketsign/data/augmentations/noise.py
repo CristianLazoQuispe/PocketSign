@@ -1,9 +1,9 @@
-"""Gaussian coordinate jitter; also the master switch: no augmentation runs without this transform."""
+"""Gaussian coordinate jitter; the dataset applies the other augmentations only when this transform is set."""
 
 import torch
 
 
-class GaussianNoise(object):
+class GaussianNoise:
     def __init__(self, mean=0.0, std=1.0):
         self.std = std
         self.mean = mean

@@ -1,10 +1,8 @@
 # Example videos
 
-This folder is intentionally empty: we do not redistribute videos from WLASL, LSA64 or the Peruvian
-corpora, whose licences or consent terms do not cover a public demo.
+This folder is empty: videos from WLASL, MS-ASL, LSA64 and the Peruvian corpora are not redistributed.
 
-To add examples, put short `.mp4` clips here that you are allowed to share publicly (for instance,
-recorded by the authors with the signer's consent for this use):
+To add examples, put short `.mp4` clips here that you are allowed to share publicly:
 
 - one sign per clip, one signer, upper body and both hands in view, roughly 1-4 s;
 - name each file `<CORPUS>__<gloss>.mp4`, where `<CORPUS>` is `WLASL100`, `MSASL100`, `LSA64` or `LSP-132`

@@ -4,8 +4,8 @@ The transformers are exported with a fixed window of `--max-frames` (300, the tr
 inputs: `x` `[1, 300, 192]` float32 (the prepared clip of `pocketsign.data.prepare_clip`, zero-padded at the end)
 and `padding_mask` `[1, 300]` bool (True on padded frames). Because the gate pools only valid frames and the
 encoder ignores masked keys, this gives the same logits as PyTorch on the unpadded clip (checked below).
-(PyTorch 2.2's tracer bakes the sequence length into nn.MultiheadAttention, so a dynamic time axis does not
-export.) Graph models (GCN-BERT, Pose-TGCN) take one input `x` `[1, 50, 192]`. Output: `logits` `[1, num_classes]`.
+The time axis is fixed because PyTorch 2.2 traces nn.MultiheadAttention with a static sequence length.
+Graph models (GCN-BERT, Pose-TGCN) take one input `x` `[1, 50, 192]`. Output: `logits` `[1, num_classes]`.
 The released files are named `onnx/pocketsign_<corpus>.onnx` on the Hugging Face model repository.
 
     python scripts/eval/export_onnx.py --run-dir <run folder> --out outputs/onnx/pocketsign_LSP-132.onnx

@@ -1,9 +1,5 @@
 """PocketSign: keypoint gate + sinusoidal positional encoding + CLS token + 3-layer pre-norm encoder.
 
-Copied from the paper's code (`Src/signert/models/signert.py`, class `SignERT`); the parameter names
-(`importance_predictor` for the gate, `linear_class` for the head) are kept so the released checkpoints
-load with `strict=True`.
-
     x [B, T, 192] -> Dropout(0.1) -> gate: x * sigmoid(W2 relu(W1 mean_t(x)))
       -> sinusoidal PE -> [CLS; x] -> TransformerEncoder (3 layers, 4 heads, FF 64, GELU, pre-norm)
       -> CLS output -> Linear(192, C)
@@ -35,12 +31,11 @@ class PocketSign(nn.Module):
         if gate_mode not in ("mlp", "static"):
             raise ValueError(f"gate_mode must be 'mlp' or 'static', got {gate_mode!r}")
         self.hidden_dim = hidden_dim
-        # "mlp": the per-clip gate of the paper. "static": one learned vector shared by every clip
-        # (the SiLT-style control of Section 4.2.2).
+        # "mlp": per-clip gate (the paper). "static": one learned vector shared by every clip (Section 4.2.2).
         self.gate_mode = gate_mode
         if gate_mode == "static":
             self.gate_vector = nn.Parameter(torch.zeros(1, 1, hidden_dim))
-        # mask_padding=False restores the pre-fix behaviour, where the gate also averaged padded frames.
+        # False: the gate also averages padded frames (needed by the `legacy_*` checkpoints).
         self.mask_padding = mask_padding
 
         self.positional_encoder = PositionalEncoding(hidden_dim)
@@ -96,7 +91,6 @@ class PocketSign(nn.Module):
     def forward(self, x, padding_mask=None):
         batch_size, seq_len, feat_dim = x.size()
         x = self.dropout_p(x)
-        # padding_mask is still the pre-CLS one here, which is what the gate needs.
         x = self.apply_keypoint_attention_map(x, padding_mask)
         x = self.apply_positional_encoding(x)
 
@@ -110,5 +104,5 @@ class PocketSign(nn.Module):
         return self.linear_class(x[:, 0, :])
 
 
-# The model's code name in the paper's training code and in the checkpoints' run names.
+# The model's name in the training code (`--model_name=signert`).
 SignERT = PocketSign

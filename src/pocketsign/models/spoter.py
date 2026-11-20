@@ -1,7 +1,6 @@
-"""SPOTER* baseline (Bohacek and Hruz, WACVW 2022), as reproduced in the paper's pipeline.
+"""SPOTER* baseline (Bohacek and Hruz, WACVW 2022).
 
-Copied from the paper's code (`Src/signert/models/others/spoter.py`, class `SPOTER_paper`), behaviour unchanged.
-Upstream architecture: https://github.com/matyasbohacek/spoter (Apache-2.0). See THIRD_PARTY.md.
+Adapted from https://github.com/matyasbohacek/spoter (Apache-2.0); see THIRD_PARTY.md.
 """
 
 import torch
@@ -11,10 +10,7 @@ from .layers import SPOTERTransformerDecoderLayer, clones
 
 
 class SPOTER_paper(nn.Module):
-    """
-    Implementation of the SPOTER (Sign POse-based TransformER) architecture for sign language recognition from sequence
-    of skeletal data.
-    """
+    """SPOTER (Sign POse-based TransformER): encoder-decoder transformer with a single class query."""
 
     def __init__(
         self,
@@ -61,12 +57,7 @@ class SPOTER_paper(nn.Module):
         )
 
     def forward(self, x, padding_mask=None):
-
-        batch_size, seq_len, feat_dim = x.size()
-        class_query = self.class_query.expand(batch_size, -1, -1)
-        h = self.transformer(
-            src=self.pos + x, tgt=class_query, src_key_padding_mask=padding_mask
-        )
-        res = self.linear_class(h).squeeze(1)
-        return res
+        class_query = self.class_query.expand(x.size(0), -1, -1)
+        h = self.transformer(src=self.pos + x, tgt=class_query, src_key_padding_mask=padding_mask)
+        return self.linear_class(h).squeeze(1)
 

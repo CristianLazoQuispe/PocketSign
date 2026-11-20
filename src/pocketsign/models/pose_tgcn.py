@@ -1,7 +1,6 @@
-"""Pose-TGCN* baseline (Li et al., WACV 2020), as reproduced in the paper's pipeline.
+"""Pose-TGCN* baseline (Li et al., WACV 2020) for 96 keypoints; reads fixed 50-frame clips.
 
-Copied from the paper's code (`Src/signert/models/others/pose_tgcn.py`), which follows the TGCN of
-https://github.com/dxli94/WLASL (`code/TGCN`); behaviour unchanged. It reads fixed 50-frame clips.
+Follows the TGCN of https://github.com/dxli94/WLASL (`code/TGCN`).
 """
 
 import math
@@ -12,11 +11,9 @@ from torch.nn.parameter import Parameter
 
 
 class GraphConvolution(nn.Module):
-    """
-    Simple GCN layer, similar to https://arxiv.org/abs/1609.02907
-    """
+    """GCN layer with a learnable adjacency (https://arxiv.org/abs/1609.02907)."""
 
-    def __init__(self, in_features, out_features, bias=True, init_A=0):
+    def __init__(self, in_features, out_features, bias=True):
         super(GraphConvolution, self).__init__()
         self.in_features = in_features
         self.out_features = out_features
@@ -36,13 +33,11 @@ class GraphConvolution(nn.Module):
             self.bias.data.uniform_(-stdv, stdv)
 
     def forward(self, input):
-        # AHW
         support = torch.matmul(input, self.weight)  # HW
-        output = torch.matmul(self.att, support)  # g
+        output = torch.matmul(self.att, support)  # AHW
         if self.bias is not None:
             return output + self.bias
-        else:
-            return output
+        return output
 
     def __repr__(self):
         return (
@@ -56,8 +51,7 @@ class GraphConvolution(nn.Module):
 
 
 class GC_Block(nn.Module):
-
-    def __init__(self, in_features, p_dropout, bias=True, is_resi=True):
+    def __init__(self, in_features, p_dropout, is_resi=True):
         super(GC_Block, self).__init__()
         self.in_features = in_features
         self.out_features = in_features
@@ -85,10 +79,8 @@ class GC_Block(nn.Module):
         y = self.act_f(y)
         y = self.do(y)
         if self.is_resi:
-            y = y + x
-            return y
-        else:
-            return y
+            return y + x
+        return y
 
     def __repr__(self):
         return (
@@ -133,7 +125,7 @@ class PoseTGCN(nn.Module):
         batch_size, seq_len, features = x.shape
         num_joints = features // 2
         x = x.view(batch_size, seq_len, num_joints, 2)
-        x = x.permute(0, 2, 1, 3)  # [batch_size, num_joints, seq_len, 2]
+        x = x.permute(0, 2, 1, 3)  # [B, K, T, 2]
         x = x.reshape(batch_size, num_joints, seq_len * 2)
 
         y = self.gc1(x)
@@ -144,7 +136,4 @@ class PoseTGCN(nn.Module):
 
         for i in range(self.num_stage):
             y = self.gcbs[i](y)
-        out = torch.mean(y, dim=1)
-        out = self.fc_out(out)
-
-        return out
+        return self.fc_out(torch.mean(y, dim=1))

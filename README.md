@@ -71,20 +71,21 @@ result = predictor.predict(keypoints)                  # [T, 96, 2] or [T, 133, 
 result["top_k"], result["gate_regions"]
 ```
 
-## Documentation
+## Reproducing the paper
+
+`python scripts/eval/reproduce_paper.py --table all` downloads the released weights and test splits and prints
+the paper's numbers next to the reproduced ones.
+
+Step-by-step commands for every table are in [docs/reproduce.md](docs/reproduce.md).
 
 ```text
 docs/
 ├── installation.md            environments, GPU / CPU
 ├── reproduce.md               every table and figure of the paper, from the HF downloads
 ├── data.md                    corpora, splits, 135 → 96 keypoints
-├── reproduction_report.md     all 70 released models re-scored against the paper
-├── changes_from_signert.md    what changed from the original SignERT code
+├── reproduction_report.md     paper vs reproduced numbers, from the released weights
 └── LICENSING.md               licences of code, data and weights
 ```
-
-`python scripts/eval/reproduce_paper.py --table all` downloads the released weights and test splits and prints
-the paper's numbers next to the reproduced ones.
 
 ## Data
 
@@ -99,6 +100,12 @@ LSP-132 combines a studio recording of 100 signs by 50 consenting signers (signe
 with 931 clips of 38 signs from PUCP-305 and Aprendo en Casa. The ASL and LSA64 pose files come from
 [WholeBodyPose](https://cristianlazoquispe.github.io/WholebodyPoseEstimation); the original videos are
 not redistributed. Details in [docs/data.md](docs/data.md).
+
+## Licence
+
+The code is [Apache 2.0](LICENSE). The released weights (including the ONNX exports and the Uni-Sign_CSL
+fine-tunes) and the LSP-132-pose dataset are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Details: [docs/LICENSING.md](docs/LICENSING.md); third-party code and data: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Citation
 
@@ -136,7 +143,4 @@ not redistributed. Details in [docs/data.md](docs/data.md).
 We thank the signers who recorded the Peruvian studio corpus, the creators of PUCP-305, Aprendo en Casa,
 WLASL, MS-ASL, LSA64 and ASL-LEX 2.0, the authors of [Uni-Sign](https://github.com/ZechengLi19/Uni-Sign)
 for releasing their code and weights, and the authors of [RTMPose](https://github.com/open-mmlab/mmpose)
-and [rtmlib](https://github.com/Tau-J/rtmlib). Third-party code and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
-Licence: the code is [Apache 2.0](LICENSE); the released weights (including the ONNX exports and the
-Uni-Sign_CSL fine-tunes, which also credit Uni-Sign) and the LSP-132-pose dataset are
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike). Summary: [docs/LICENSING.md](docs/LICENSING.md).
+and [rtmlib](https://github.com/Tau-J/rtmlib).

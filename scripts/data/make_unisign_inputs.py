@@ -1,9 +1,8 @@
 """Prepare a corpus for Uni-Sign's ISLR fine-tuning (Table 3): labels.{train,dev,test} + pose/{train,dev,test}/.
 
 Uni-Sign reads gzip-pickled label dicts `{name: {"name", "gloss", "text", "video_path"}}` and one pose pickle per
-clip under `pose/<phase>/<video_path minus .mp4>.pkl`; the class is the `text` field. This writes exactly the
-layout the paper's Uni-Sign runs read (they used the Spanish gloss, lower-cased, as `text` for LSP-132 so the 6
-signs shared by both sources stay one class).
+clip under `pose/<phase>/<video_path minus .mp4>.pkl`; the class is the `text` field, set to the lower-cased
+label (for LSP-132, the Spanish gloss, so the signs shared by both sources form one class).
 
 Input: a CSV with columns split (train/val/test), video (the clip's video_name in the HDF5 files), label,
 pose_pkl (path to the clip's RTMPose pickle). Uni-Sign's clip names keep the video name, so

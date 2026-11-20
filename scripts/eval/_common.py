@@ -2,9 +2,8 @@
 
 A run folder is either a training folder written by `scripts/train.py` (`<run hash>-192-4-3-3-64-64/` with a
 flat `config.json` of the training flags) or a released folder `<corpus>/<model>/<run>/` of the model
-repository, whose `config.json` gives the architecture under `build_model` (or, for the `legacy_*` runs of the
-earlier code version, under `architecture` with the model in `code_model_name`) and the class names in
-`id2label`.
+repository, whose `config.json` gives the architecture under `build_model` (or, for the `legacy_*` runs, under
+`architecture` with the model in `code_model_name`) and the class names in `id2label`.
 """
 
 import json
@@ -17,9 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 ARCH_SUFFIX = re.compile(r"-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$")
 ARCH_KEYS = ("hidden_dim", "num_heads", "num_layers_1", "num_layers_2", "dim_feedforward_encoder",
              "dim_feedforward_decoder")
-# released weights, the paper's checkpoint rule, and the earlier code version's best-accuracy checkpoint
+# weights file names, tried in this order (released, paper checkpoint rule, best checkpoint)
 CHECKPOINT_NAMES = ("model.pth", "checkpoint_best_loss_model_meanw.pth", "checkpoint_best_model.pth")
-# Released runs of the earlier code version, whose pooling averaged padded frames (`--legacy_pad_pooling=1`).
+# Released runs whose pooling averages padded frames (`--legacy_pad_pooling=1`).
 LEGACY_RUN_PREFIX = "legacy_"
 
 
@@ -65,7 +64,7 @@ def find_checkpoint(run_dir):
 
 
 def load_weights(model, ckpt, trusted=False):
-    """Load `ckpt` into `model` (strict), accepting the earlier code version's 1,000-row positional table."""
+    """Load `ckpt` into `model` (strict), accepting the 1,000-row positional table of the `legacy_*` runs."""
     from pocketsign.checkpoint import adapt_state_dict, load_state_dict
 
     model.load_state_dict(adapt_state_dict(model, load_state_dict(ckpt, trusted=trusted)), strict=True)

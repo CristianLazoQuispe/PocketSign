@@ -28,9 +28,9 @@ the site, checks and then deploys this folder (Settings > Pages > Source: GitHub
 | `static/css/style.css` | the page style |
 | `static/css/fonts.css`, `static/fonts/` | self-hosted font subsets (latin, latin-ext) and their licence, `OFL.txt` |
 | `static/js/main.js` | Figure 2 tooltips, latency bars (Table 5 values), BibTeX copy buttons |
-| `static/figures/fig3_gate_candy_paint.png` | paper Figure 3, extracted losslessly from the final PDF (`pdfimages -png`) |
-| `static/figures/fig4_handedness_regression.png` | paper Figure 4, same extraction |
-| `static/images/` | `og.png` (1200x630 social card, rendered from SVG with `rsvg-convert`), favicons |
+| `static/figures/fig3_gate_candy_paint.png` | Figure 3 of the paper |
+| `static/figures/fig4_handedness_regression.png` | Figure 4 of the paper |
+| `static/images/` | `og.png` (1200x630 social card), favicons |
 | `robots.txt`, `.nojekyll` | no indexing before the release; serve the folder as-is on GitHub Pages |
 
 ## Licence constraints

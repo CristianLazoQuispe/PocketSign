@@ -1,7 +1,4 @@
-"""Machine-specific locations, read from the environment or from the repository's `.env`.
-
-Paths never appear hard-coded in the code or the configs. They are two environment variables, read
-from the process environment or from `<repo>/.env` (copy `.env.example`):
+"""Machine-specific locations, read from the environment or from the repository's `.env` (see `.env.example`).
 
     PS_DATA_ROOT     the 96-keypoint HDF5 splits of every corpus, raw pose pickles, Uni-Sign inputs
                      (default: <repo>/data)
@@ -36,8 +33,7 @@ PathLike = Union[str, Path]
 def load_env(path: Optional[PathLike] = None) -> None:
     """Load `<repo>/.env` (or `path`) into `os.environ` without overriding what is already set.
 
-    Uses python-dotenv when installed and a minimal KEY=VALUE parser otherwise, so `import pocketsign`
-    keeps needing numpy only.
+    Uses python-dotenv when installed and a minimal KEY=VALUE parser otherwise.
     """
     global _ENV_LOADED
     if path is None and _ENV_LOADED:
@@ -83,10 +79,7 @@ def output_root() -> Path:
 
 
 def expand_vars(text: str) -> str:
-    """Replace `${VAR}` / `$VAR` with its value (the two PS roots fall back to their defaults).
-
-    An unknown, unset variable is an error rather than an empty string.
-    """
+    """Replace `${VAR}` / `$VAR` with its value; an unset variable other than the two PS roots is an error."""
     return _VAR.sub(lambda m: str(env_root(m.group(1) or m.group(2))), text)
 
 
@@ -95,7 +88,7 @@ def expand_path(value: PathLike) -> Path:
 
 
 def load_yaml(path: PathLike) -> Dict[str, Any]:
-    """Read a YAML file (pyyaml is imported here only, so `import pocketsign` does not need it)."""
+    """Read a YAML file that holds a mapping."""
     import yaml
 
     with open(expand_path(path)) as f:

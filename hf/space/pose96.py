@@ -93,10 +93,7 @@ def coco_to_96(kp133):
 
 # --- pipeline 1: WholeBodyPose (WLASL100, MSASL100, LSA64) -------------------------------------------
 
-# rtmlib's scores are not on one scale across modes: 'performance' (RTMW-l, rtmw-dw-x-l 384x288) emits ~6-8 for
-# confident points, 'balanced' / 'lightweight' ~1. 2.5 is the paper's threshold (performance); the two
-# others are thresholds calibrated to reproduce performance@2.5's detected/undetected mask (a demo-only
-# deviation, so CPU inference stays fast).
+# Score threshold per rtmlib mode: 2.5 is the training threshold (performance); the others approximate its mask.
 KPT_THR_BY_MODE = {"performance": 2.5, "balanced": 0.5, "lightweight": 0.4}
 _FOOT_LEFT = ([11, 13, 15], range(17, 20), [15])
 _FOOT_RIGHT = ([12, 14, 16], range(20, 23), [16])
@@ -184,10 +181,10 @@ def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
             break
         height, width = frame.shape[:2]
         if pipeline == "wholebodypose":
-            # The WholeBodyPose extractor passed RGB frames to rtmlib; kept for fidelity.
+            # WholeBodyPose feeds RGB frames to rtmlib.
             kps, scs = model(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         else:
-            kps, scs = model(frame)  # Uni-Sign passes the decoded (BGR) frame unchanged
+            kps, scs = model(frame)  # Uni-Sign feeds BGR frames
         kps, scs = np.asarray(kps), np.asarray(scs)
         if kps.ndim == 3 and kps.shape[0] > 0:
             kp, sc = kps[0, :133].astype(np.float64), scs[0, :133].astype(np.float64)

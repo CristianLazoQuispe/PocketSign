@@ -1,7 +1,5 @@
 """The other three cells of the gate ablation (Table 4) and the no-gate model of Table 5.
 
-Copied from the paper's code (`Src/signert/models/others/`), behaviour unchanged:
-
 | `--model_name`            | class                  | readout   | gate | paper                                   |
 |---------------------------|------------------------|-----------|------|-----------------------------------------|
 | `encoder_only_pos`        | `EncoderOnlyPos`       | mean-pool | no   | Table 4, mean-pooling, no gate          |
@@ -54,7 +52,6 @@ class EncoderOnlyPos(nn.Module):
         x = self.dropout_p(x)
         x = self.apply_positional_encoding(x)
         x = self.encoder(x, src_key_padding_mask=padding_mask)
-        # Padded positions still produce encoder outputs; they stay out of the readout average.
         x = masked_mean(x, padding_mask if self.mask_padding else None)
         return self.linear_class(x)
 

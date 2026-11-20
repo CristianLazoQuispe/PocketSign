@@ -1,7 +1,6 @@
-"""GCN-BERT* baseline (Tunga et al., WACVW 2021), re-implemented in the paper's pipeline.
+"""GCN-BERT* baseline (Tunga et al., WACVW 2021), re-implemented for 96 keypoints.
 
-Copied from the paper's code (`Src/signert/models/others/gcn_bert.py`), behaviour unchanged. It reads
-fixed 50-frame clips (see `pocketsign.data.loader.DataFactory._pad_keypoints_gcn`).
+It reads fixed 50-frame clips (see `pocketsign.data.loader.DataFactory._pad_keypoints_gcn`).
 """
 
 import torch
@@ -13,15 +12,14 @@ class GC_Layer(nn.Module):
     def __init__(self, hidden_features, num_joints):
         super(GC_Layer, self).__init__()
         self.fc = nn.Linear(hidden_features, hidden_features)
-        self.adj = nn.Parameter(torch.eye(num_joints))  # 96 joints, learnable adjacency
+        self.adj = nn.Parameter(torch.eye(num_joints))  # learnable adjacency
         nn.init.xavier_uniform_(self.adj)
 
     def forward(self, x):
         x = x.float()
         out = torch.matmul(self.adj, x)
-        out = self.fc(out)  # Linear layer
-        out = torch.tanh(out)  # Non-linearity (Tanh)
-        return out
+        out = self.fc(out)
+        return torch.tanh(out)
 
 
 class GCNBlock(nn.Module):
@@ -44,7 +42,6 @@ class GCNBlock(nn.Module):
     def forward(self, x):
         for gc, bn, act, do in zip(self.layers, self.bns, self.acts, self.dropouts):
             x = gc(x)  # Shape: [B, N, F]
-            # assert not torch.isnan(x).any(), "NaN after GC_Layer"
             b, n, f = x.shape
             x = bn(x.view(b, -1)).view(b, n, f)
             x = act(x)
@@ -68,7 +65,6 @@ class StackedGCN(nn.Module):
         for block in self.blocks:
             residual = x
             x = block(x)
-            # assert not torch.isnan(x).any(), "NaN inside StackedGCN block"
             x = x + residual
         return x
 
@@ -89,10 +85,7 @@ class SpatialGCN(nn.Module):
         batch_size, frames, joints, coords = x.shape
         x = x.view(batch_size * frames, joints, coords)
         x = self.gcn(x)
-        x = x.view(
-            batch_size, frames, joints, -1
-        )  # [batch_size, frames, joints, hidden_features]
-        return x
+        return x.view(batch_size, frames, joints, -1)  # [B, T, K, F]
 
 
 class LearnedPosEmbed(nn.Module):
@@ -129,38 +122,22 @@ class GCN_BERT(nn.Module):
         self.fc_temporal = nn.Linear(num_joints * hidden_features, num_classes)
 
     def forward(self, x, padding_mask=None):
-        # Reshaping input  # input: [batch, T, K*2]
-        x = x.float()
-        batch_size, frames, joints_times_2 = (
-            x.shape
-        )  # The last dimension of (joints, coords_xy) had previously been flattened
+        x = x.float()  # [B, T, K*2]
+        batch_size, frames, joints_times_2 = x.shape
         joints = joints_times_2 // 2
-        x = x.view(batch_size, frames, joints, 2)  # 2 because x,y coordinates
-        s = self.gcn(x)  # s: [batch, T, K, F]
-        spatial_mean = s.mean(dim=1).reshape(batch_size, -1)  # [batch, K*F]
-
-        spatial_features = s.view(
-            batch_size, frames, joints * 2
-        )  # [batch, frames, 96*2]
-
-        p = self.positional_encoder(
-            spatial_features
-        )  # S concatenated with learned position embeddings
+        x = x.view(batch_size, frames, joints, 2)
+        s = self.gcn(x)  # [B, T, K, F]
+        spatial_mean = s.mean(dim=1).reshape(batch_size, -1)  # [B, K*F]
+        spatial_features = s.view(batch_size, frames, joints * 2)
+        p = self.positional_encoder(spatial_features)
 
         cls_token = self.cls_token.expand(batch_size, 1, -1)
-        p = torch.cat(
-            [cls_token, p], dim=1
-        )  # Adding classification token at the start of input
+        p = torch.cat([cls_token, p], dim=1)
         if padding_mask is not None:
-            cls_padding = torch.zeros(
-                (batch_size, 1), dtype=torch.bool, device=x.device
-            )
+            cls_padding = torch.zeros((batch_size, 1), dtype=torch.bool, device=x.device)
             padding_mask = torch.cat([cls_padding, padding_mask], dim=1)
 
         p = self.encoder(p, src_key_padding_mask=padding_mask)
-        cls_token = p[:, 0]  # y_cls
         spatial_logits = self.fc_spatial(spatial_mean)  # U
-        temporal_logits = self.fc_temporal(cls_token)  # V
-
-        out = spatial_logits + temporal_logits  # U + V
-        return out
+        temporal_logits = self.fc_temporal(p[:, 0])  # V
+        return spatial_logits + temporal_logits

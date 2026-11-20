@@ -1,4 +1,4 @@
-"""The training run (the paper's `train.py`), behaviour unchanged.
+"""The training run.
 
 Per epoch: train, validate, update the 80-epoch moving averages of training accuracy, validation accuracy
 and validation loss. Early stopping: when the moving average of validation accuracy has not improved for
@@ -6,9 +6,6 @@ and validation loss. Early stopping: when the moving average of validation accur
 is rewritten whenever the moving average of validation loss reaches a new minimum; `checkpoint_model.pth`
 holds the last epoch. After training, the selected checkpoint is scored on the test split and every metric
 is written to `final_metrics.json` (test top-1 = `test_loss_Per-Inst Top-1`).
-
-Removed from the original: Weights & Biases logging, GIF rendering (`--draw_points`), the temporal
-direction probes (TDS / CSIS, used by another paper; they never changed the accuracy computed here).
 """
 
 import gc
@@ -34,8 +31,7 @@ MA_WINDOW = 80
 
 
 def _torch_settings():
-    # As in the paper's train.py: math SDP kernels only, cuDNN autotuning on (set_seed then forces
-    # deterministic cuDNN algorithms).
+    # Math SDP kernels only; set_seed then makes cuDNN deterministic.
     if torch.cuda.is_available():
         torch.backends.cuda.enable_mem_efficient_sdp(False)
         torch.backends.cuda.enable_flash_sdp(False)
@@ -114,7 +110,7 @@ def train(args, results_dir=None):
     slr_optimizer = builders.get_optimizer(slr_model, args)
     slr_scheduler = builders.get_scheduler(slr_optimizer, args)
 
-    # In-language pretraining: copy every weight except the classification head from another run.
+    # Initialise every weight except the classification head from another run.
     if getattr(args, "init_from", ""):
         src = torch.load(args.init_from, map_location="cpu", weights_only=False)
         src = src.get("model_state_dict", src)
@@ -242,10 +238,7 @@ def train(args, results_dir=None):
                 f"val_acc_ma80 {val_acc_meanw:.4f} val_loss_ma80 {val_loss_meanw:.5f}"
             )
 
-        if args.scheduler in ["steplr", "cosine"]:
-            slr_scheduler.step()
-        if args.scheduler in ["plateu"] and val_acc > 0 and val_loss is not None:
-            slr_scheduler.step(val_acc)
+        slr_scheduler.step()
 
         log_values.update(log_paper_train)
         log_values.update(log_paper_val)

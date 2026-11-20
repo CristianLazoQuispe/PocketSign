@@ -1,7 +1,4 @@
-"""Shared building blocks: fixed sinusoidal positional encoding, padding-aware mean, SPOTER decoder layer.
-
-Copied from the paper's code (`Src/signert/models/others/utils/`), behaviour unchanged.
-"""
+"""Shared building blocks: fixed sinusoidal positional encoding, padding-aware mean, SPOTER decoder layer."""
 
 import copy
 import math
@@ -34,14 +31,7 @@ class PositionalEncoding(nn.Module):
 
 
 def masked_mean(x: torch.Tensor, padding_mask: Optional[torch.Tensor] = None, keepdim: bool = False):
-    """Mean over the time axis of `[B, T, D]`, excluding padded positions.
-
-    `padding_mask` is the `[B, T]` bool tensor the encoder receives, True at padded positions. Padding is
-    not neutral in this pipeline: collate pads with 0 after the dataset has subtracted 0.5 from every real
-    coordinate, so a padded frame is a pose at the body centre rather than an absent one. Averaging it in
-    would make a clip's gate depend on the longest clip of its batch. With `padding_mask=None` this is a
-    plain mean, which is what a single unpadded clip needs.
-    """
+    """Mean over the time axis of `[B, T, D]`, excluding positions where `padding_mask` (`[B, T]`) is True."""
     if padding_mask is None:
         return x.mean(dim=1, keepdim=keepdim)
     valid = (~padding_mask).unsqueeze(-1).to(x.dtype)  # [B, T, 1]
@@ -66,7 +56,7 @@ class SPOTERTransformerDecoderLayer(nn.TransformerDecoderLayer):
         super().__init__(d_model, nhead, dim_feedforward, dropout, activation, batch_first)
         self.multihead_attn = nn.MultiheadAttention(d_model, nhead, dropout=dropout, batch_first=batch_first)
         del self.self_attn
-        # Kept for compatibility with the TransformerDecoderLayer interface of recent torch versions.
+        # TransformerDecoder reads `layers[0].self_attn.batch_first`.
         object.__setattr__(self, "self_attn", _DummySelfAttn(batch_first))
 
     def forward(

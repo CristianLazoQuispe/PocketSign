@@ -42,11 +42,8 @@ No video is distributed.
 | Models | https://huggingface.co/CristianLazoQuispe/PocketSign-models |
 | Demo | https://huggingface.co/spaces/CristianLazoQuispe/PocketSign |
 
-> **Status: private, release on acceptance.** The studio recording behind most of this corpus is
-> unpublished. All of its signers gave informed consent. It will be released together with the code,
-> the weights and the ONNX export of the model once the paper is accepted.
 > This dataset is not public yet: its release is pending confirmation from the data owners.
-> Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike; see `LICENSE`).
+> Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (see `LICENSE`).
 
 ## Composition
 
@@ -54,7 +51,7 @@ LSP-132 combines three sources into 5,927 clips of 132 signs.
 
 | Source | Signs | Clips | Split |
 | --- | --- | --- | --- |
-| Studio recording (unpublished): 100 signs, each performed once by each of 50 signers (4 clips missing) | 100 | 4,996 | by signer: 34 train / 8 val / 8 test signers (signer-independent) |
+| Studio recording: 100 signs, each performed once by each of 50 consenting signers (4 clips missing) | 100 | 4,996 | by signer: 34 train / 8 val / 8 test signers (signer-independent) |
 | Clips cut from the annotated videos of PUCP-305 (Rodríguez-Mondoñedo et al., 2024) and of the Aprendo en Casa interpretation corpus (Bejarano et al., 2022) | 38 | 931 | stratified 70 / 15 / 15 (signer-dependent: their few signers appear in every split) |
 
 Six of the 38 PUCP-305 / Aprendo en Casa signs are also in the studio recording; their clips are merged
@@ -106,33 +103,31 @@ With the code repository, `huggingface-cli download CristianLazoQuispe/LSP-132-p
 
 ## Keypoints
 
-Every clip was processed with Uni-Sign's own RTMPose whole-body extraction pipeline (COCO-WholeBody, 133
-points per frame), so that PocketSign and the fine-tuned Uni-Sign_CSL of the paper receive exactly the same
-poses. From the 133 points the 96 used by every corpus of the paper are kept: 42 facial landmarks, 21 per
-hand and 12 upper-body points (11 body joints plus the shoulder midpoint). Hand keypoints with a detection
+Keypoints were extracted with Uni-Sign's RTMPose whole-body pipeline (COCO-WholeBody, 133 points per frame).
+96 points are kept: 42 facial landmarks, 21 per hand and 12 upper-body points (11 body joints plus the
+shoulder midpoint). Hand keypoints with a detection
 score below 0.44 are set to zero. The right hand is treated as dominant.
 
 ## Intended use
 
-Research on isolated sign language recognition for low-resource sign languages, as in the paper
-(per-instance top-1 on the test split; PocketSign reaches 81.28, Uni-Sign_CSL 82.87 / 81.49).
+Research on isolated sign language recognition for low-resource sign languages. Paper metric: per-instance
+top-1 on the test split (PocketSign 81.28, Uni-Sign_CSL 82.87 / 81.49).
 
 ## Limitations
 
 - 132 isolated signs; not a translation or continuous-signing corpus.
-- The test set is small (940 clips): differences of a point or less should be read with care.
+- The test set is small (940 clips).
 - The 931 PUCP-305 / Aprendo en Casa clips are split by clip, not by signer, so their test clips share
   signers with training; only the studio part is signer-independent.
 
 ## Licence and data terms
 
-The keypoints, labels, layout files and metadata of this repository are licensed under
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): attribution, non-commercial (research)
-use only. See [`LICENSE`](LICENSE). The dataset is not public yet: its release is pending confirmation
-from the data owners. The required attribution is citing the PocketSign paper (below) and, for their part, PUCP-305 and Aprendo en
-Casa. **The terms of each original source also apply** and prevail where they are more restrictive. The data
-are provided as is, without warranty or liability (CC BY-NC-SA 4.0, section 5). Keypoints were extracted with
-RTMPose / RTMW, whose weights were trained on non-commercial data (e.g. COCO-WholeBody).
+The keypoints, labels, layout files and metadata are licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (see [`LICENSE`](LICENSE)):
+attribution, non-commercial use only, share alike. Attribution: cite the PocketSign paper and, for their
+clips, PUCP-305 and Aprendo en Casa (below). The terms of each source also apply and prevail where more
+restrictive. Provided as is, without warranty. The RTMPose / RTMW weights used for extraction are upstream
+Apache-2.0 but were trained on non-commercial data (e.g. COCO-WholeBody).
 
 ## Citation
 

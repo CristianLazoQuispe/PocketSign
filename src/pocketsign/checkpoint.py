@@ -1,11 +1,8 @@
-"""Load PocketSign / baseline weights from any of the checkpoint formats the project produced.
+"""Load model weights from a released `model.pth` (plain `state_dict`) or a training checkpoint.
 
-* a released `model.pth` (a plain `state_dict`): loaded with `torch.load(weights_only=True)`;
-* a training checkpoint (`checkpoint_best_loss_model_meanw.pth`, a dict with `model_state_dict`, optimiser
-  state and the pickled moving-average objects). Those written by the paper's original code pickle
-  `Src.signert.training.utils.utils.MetricCustom`; `trusted=True` maps that module name onto
-  `pocketsign.training.utils` so they unpickle without the original code. Unpickling runs code from the
-  file: only do it for files you produced or trust.
+A training checkpoint also pickles the moving-average objects, so it can only be read with `trusted=True`
+(unpickling runs code from the file). Checkpoints whose pickles reference the module
+`Src.signert.training.utils.utils` are mapped onto `pocketsign.training.utils`.
 """
 
 from __future__ import annotations
@@ -60,9 +57,8 @@ def load_state_dict(path, map_location="cpu", trusted: bool = False) -> Dict[str
 
 
 def adapt_state_dict(model, state: Dict[str, Any], atol: float = 1e-5) -> Dict[str, Any]:
-    """Accept checkpoints of the earlier code version, whose sinusoidal table `positional_encoder.pe` held 1,000
-    positions instead of 2,000. The table is not learned: when the stored rows equal the model's first rows it
-    is replaced by the model's own table; any other difference is left for `load_state_dict` to report."""
+    """Replace a stored fixed sinusoidal table `positional_encoder.pe` of another length (e.g. 1,000 rows) by the
+    model's own when their common rows match; any other difference is left for `load_state_dict` to report."""
     key = "positional_encoder.pe"
     own = model.state_dict().get(key)
     old = state.get(key)

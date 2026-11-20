@@ -1,4 +1,4 @@
-"""One training epoch (the paper's `Src/signert/training/train_util.py`), behaviour unchanged.
+"""One training epoch.
 
 AMP autocast + GradScaler, gradient clipping at `--clip_grad_max_norm` (0.5), and mixup on one-hot labels
 with lambda ~ Beta(alpha, alpha), applied to a batch with probability 0.3 from epoch 10 on.
@@ -37,7 +37,7 @@ def process_instance(model, criterion, inputs, masks, labels, use_mixup=False, a
     return outputs, loss
 
 
-def update_optimizer(model, optimizer, grad_scaler, clip_grad_max_norm, lr_scheduler):
+def update_optimizer(model, optimizer, grad_scaler, clip_grad_max_norm):
     """Gradient step with AMP: unscale, clip, step, update the scale, zero the gradients."""
     if grad_scaler:
         grad_scaler.unscale_(optimizer)
@@ -48,8 +48,6 @@ def update_optimizer(model, optimizer, grad_scaler, clip_grad_max_norm, lr_sched
     else:
         optimizer.step()
     optimizer.zero_grad(set_to_none=True)
-    if lr_scheduler:
-        lr_scheduler.step()
 
 
 def train_epoch(
@@ -62,7 +60,6 @@ def train_epoch(
     epoch=0,
     args=None,
     grad_scaler=None,
-    lr_scheduler=None,
 ):
     """Run one training epoch; returns (acc, loss, top-5 acc, per-class stats, first-batch clips, names)."""
     running_loss = 0
@@ -105,12 +102,11 @@ def train_epoch(
                 loss.backward()
 
             running_loss += loss.item()
-            update_optimizer(model, optimizer, grad_scaler, clip_grad_max_norm, lr_scheduler)
+            update_optimizer(model, optimizer, grad_scaler, clip_grad_max_norm)
 
             probs = torch.nn.functional.softmax(outputs, dim=1)
             preds_top1 = torch.argmax(probs, dim=1)
             preds_top5 = torch.topk(probs, k=5, dim=1).indices
-            # reshape, not squeeze: a last batch of one clip must stay 1-D
             labels_total = labels_total.reshape(-1).to(preds_top1.device)
 
             for idx in range(len(preds_top1)):

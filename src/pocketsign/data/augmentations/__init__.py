@@ -1,4 +1,4 @@
-"""Augmentation dispatcher (the paper's `Src/datasets/augmentations/augmentations_torch.py`).
+"""Augmentation dispatcher.
 
 Two integer-keyed pools: up to 7 spatial transforms (rotate, perspective, squeeze, arm-joint rotation,
 zoom, region drop, flip) and 10 temporal ones. The dataset draws `n_spatial_aug` / `n_temporal_aug` ids
@@ -13,26 +13,13 @@ from .temporal import AugmentationTemporal
 
 class Augmentation:
     def __init__(
-        self, region_indices, body_section_dict, symmetric_index, device="gpu",
+        self, region_indices, body_section_dict, symmetric_index,
         allow_flip=True, allow_region_drop=True, flip_placeholder=False
     ):
-        self.aug_spatial = AugmentationSpatial(
-            region_indices, body_section_dict, symmetric_index, device
-        )
+        self.aug_spatial = AugmentationSpatial(region_indices, body_section_dict, symmetric_index)
         self.aug_temporal = AugmentationTemporal()
-        self.device = device
 
-        # Spatial augmentations.
-        #
-        # Built as a list so the indices stay contiguous: dataset.py draws with
-        # random.sample(range(len(spatial_augmentations)), n_spatial_aug), so a
-        # gap in the keys would silently turn one draw into a no-op.
-        #
-        # allow_region_drop=False removes the drop from this pool as well as
-        # from the explicit block in dataset.py. Without it, --use_region_drop=0
-        # still dropped a region on a quarter of samples through this pool, and
-        # the left hand five times more often than the right -- which is exactly
-        # the bias that switch exists to remove.
+        # Spatial pool with contiguous integer keys (the dataset samples ids from range(len(pool))).
         spatial = [
             self._rotate,
             self._shear_perspective,
@@ -40,17 +27,15 @@ class Augmentation:
             self._arm_joint_rotate,
             self._zoom,
         ]
-        if bool(allow_region_drop) is True:
+        if allow_region_drop:
             spatial.append(self._drop_random_region)
-        if bool(flip_placeholder) is True:
-            # flip-only ablation: an identity in the flip's slot keeps the draw
-            # rate of every other transform identical to the flip-on recipe
+        if flip_placeholder:
+            # identity in the flip's slot keeps every other transform's draw rate unchanged
             spatial.append(self._identity)
-        elif bool(allow_flip) is True:
+        elif allow_flip:
             spatial.append(self._flip)
         self.spatial_augmentations = dict(enumerate(spatial))
 
-        # Temporal augmentations
         self.temporal_augmentations = {
             0: self._repeat_frames,
             1: self._repeat_first_frame,
@@ -64,7 +49,7 @@ class Augmentation:
             9: self._keep_start_portion,
         }
 
-    # --------- SPATIAL FUNCTIONS ----------
+    # Spatial
     def _rotate(self, x):
         return self.aug_spatial.augment_rotate(x, angle_range=(-15, 15))
 
@@ -99,7 +84,7 @@ class Augmentation:
     def _identity(self, x):
         return x
 
-    # --------- TEMPORAL FUNCTIONS ----------
+    # Temporal
     def _repeat_frames(self, x):
         return self.aug_temporal.repeat_frames(x, num_repeats=20)
 
@@ -130,7 +115,6 @@ class Augmentation:
     def _keep_start_portion(self, x):
         return self.aug_temporal.keep_start_portion(x)
 
-    # --------- APPLY METHODS ----------
     def apply_spatial(
         self, selected_aug: int, keypoints_instance_original: torch.Tensor
     ) -> torch.Tensor:

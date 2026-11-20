@@ -1,7 +1,5 @@
-"""Train one model: the command-line equivalent of the paper's `train.py`.
+"""Train one model. The flags and their defaults are defined in `src/pocketsign/training/args.py`.
 
-Every flag of the original is accepted with its original name and default (see
-`src/pocketsign/training/args.py`), so the commands in `scripts/train/*.sh` are the paper's commands.
 Outputs go to `$PS_OUTPUT_ROOT` (default `<repo>/outputs`):
 
     checkpoints/<experiment_name>/<train split stem>/<run hash>-<arch>/
@@ -33,7 +31,7 @@ def main(argv=None):
     parser.add_argument("--results_dir", default=None, help="override $PS_OUTPUT_ROOT for this run")
     args = parser.parse_args(argv)
     results_dir = args.results_dir
-    del args.results_dir  # not part of the run hash, as in the original
+    del args.results_dir  # not part of the run hash
     folder = train(args, results_dir=results_dir)
     print("Training finished:", folder)
 

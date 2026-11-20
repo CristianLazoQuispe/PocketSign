@@ -1,6 +1,6 @@
 # Uni-Sign comparison (Table 3)
 
-Uni-Sign is not vendored here. Clone it at the commit we used and apply our small patch:
+Uni-Sign is not redistributed here. Clone it at the commit used in the paper and apply the patch:
 
 ```bash
 git clone https://github.com/ZechengLi19/Uni-Sign && cd Uni-Sign

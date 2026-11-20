@@ -1,8 +1,4 @@
-"""SiLT* baseline (Luna-Jimenez et al., ICMI 2023): SPOTER with a learned input-importance vector.
-
-Copied from the paper's code (`Src/signert/models/others/silt.py`, class `SILT_paper`), behaviour unchanged.
-`self.pos` is unused in `forward` but kept: it is part of the released checkpoints and of the parameter count.
-"""
+"""SiLT* baseline (Luna-Jimenez et al., ICMI 2023): SPOTER with a learned input-importance vector."""
 
 import torch
 import torch.nn as nn
@@ -11,11 +7,6 @@ from .layers import SPOTERTransformerDecoderLayer, clones
 
 
 class SILT_paper(nn.Module):
-    """
-    Implementation of the SPOTER (Sign POse-based TransformER) architecture for sign language recognition from sequence
-    of skeletal data.
-    """
-
     def __init__(
         self,
         num_classes,
@@ -32,6 +23,7 @@ class SILT_paper(nn.Module):
         super().__init__()
 
         self.hidden_dim = hidden_dim
+        # `pos` is not used in forward; it is part of the checkpoints and of the parameter count.
         self.pos = nn.Parameter(torch.rand(1, 1, hidden_dim))
         self.class_query = nn.Parameter(torch.rand(1, 1, hidden_dim))
         self.transformer = nn.Transformer(
@@ -46,9 +38,7 @@ class SILT_paper(nn.Module):
         )
 
         self.linear_class = nn.Linear(hidden_dim, num_classes)
-        self.importance_points = nn.Parameter(
-            torch.ones(1, 1, hidden_dim)
-        )  # before it was called self.pos > careful when trying to load them
+        self.importance_points = nn.Parameter(torch.ones(1, 1, hidden_dim))
 
         custom_decoder_layer = SPOTERTransformerDecoderLayer(
             self.transformer.d_model,
@@ -66,11 +56,8 @@ class SILT_paper(nn.Module):
     def forward(self, inputs, padding_mask=None):
         batch_size, seq_len, feat_dim = inputs.size()
         class_query = self.class_query.expand(batch_size, -1, -1)
-        explainabInputsEnc = inputs * self.importance_points
         h = self.transformer(
-            src=explainabInputsEnc, tgt=class_query, src_key_padding_mask=padding_mask
+            src=inputs * self.importance_points, tgt=class_query, src_key_padding_mask=padding_mask
         )
-
-        res = self.linear_class(h).squeeze(1)
-        return res
+        return self.linear_class(h).squeeze(1)
 

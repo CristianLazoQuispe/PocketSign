@@ -1,14 +1,9 @@
-"""Seeding, the 80-epoch moving average, checkpoint save/resume and run naming.
-
-From the paper's `Src/signert/training/utils/utils.py`, behaviour unchanged; the Weights & Biases code
-and unused helpers were removed.
-"""
+"""Seeding, the 80-epoch moving average, checkpoint save/resume and run naming."""
 
 import hashlib
 import logging
 import os
 import random
-import traceback
 from collections import deque
 from pathlib import Path
 
@@ -67,27 +62,15 @@ def save_model(
 
 
 def resume_models(slr_model, slr_optimizer, slr_scheduler, model_save_folder_path, device):
-    try:
-        path_model = model_save_folder_path + "/checkpoint_model.pth"
-        print("RESUME MODEL 1: Load weights from", path_model)
-        checkpoint = torch.load(path_model, map_location=device, weights_only=False)
-    except BaseException:
-        print(traceback.format_exc())
-        path_model = model_save_folder_path + "/checkpoint_best_model.pth"
-        print("RESUME MODEL 2: Load weights from", path_model)
-        checkpoint = torch.load(path_model, map_location=device, weights_only=False)
+    """Restore model, optimiser and scheduler from `<run folder>/checkpoint_model.pth`."""
+    path_model = os.path.join(model_save_folder_path, "checkpoint_model.pth")
+    print("Resuming from", path_model)
+    checkpoint = torch.load(path_model, map_location=device, weights_only=False)
     print("epoch   :", checkpoint["epoch"])
     slr_model.load_state_dict(checkpoint["model_state_dict"], strict=False)
     slr_model.to(device)
-    print("RESUME MODEL : Load optimizer")
-    try:
-        slr_optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-    except BaseException:
-        print("ERROR : slr_optimizer.load_state_dict(checkpoint['optimizer_state_dict'])")
-    try:
-        slr_scheduler.load_state_dict(checkpoint["slr_scheduler_state_dict"])
-    except BaseException:
-        print("ERROR: slr_scheduler.load_state_dict(checkpoint['slr_scheduler_state_dict'])")
+    slr_optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    slr_scheduler.load_state_dict(checkpoint["slr_scheduler_state_dict"])
 
     # Keep the optimizer state on the model's device.
     device = next(slr_model.parameters()).device
@@ -142,16 +125,11 @@ def create_directories(args, PATH_RESULTS="Results/"):
     return str(folder)
 
 
-# Arguments normalised before hashing, so relaunching a run with another epoch budget, patience or
-# logging setting resumes the same folder instead of forking a new one.
+# Flags fixed before hashing, so a relaunch with another epoch budget or patience resumes the same folder.
 _HASH_OVERRIDES = {
     "early_stopping_patience": 1000,
-    "scheduler_patience": 50,
     "epochs": 20000,
-    "device": 0,
     "draw_points": 0,
-    "draw_points_epoch": 200,
-    "tag_wandb": "wandb",
 }
 
 

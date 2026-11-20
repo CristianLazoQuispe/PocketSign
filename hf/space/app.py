@@ -22,11 +22,7 @@ import pose96
 HERE = Path(__file__).resolve().parent
 MODELS_REPO = "CristianLazoQuispe/PocketSign-models"
 
-# The checkpoint each corpus uses, as a path inside MODELS_REPO: the Table 2 ("best run") PocketSign model
-# of each corpus (configs/paper_runs.yaml of the code repository). On the released test sets, this Space's
-# own preprocessing + model code gives exactly the Table 2 numbers (top-1 / top-5):
-#   WLASL100 79.46 / 94.96, MSASL100 77.94 / 91.02, LSA64 99.69 / 100.00, LSP-132 81.28 / 86.91.
-# If a pinned path is missing from MANIFEST.csv, the Table 2 row of MANIFEST.csv is used instead.
+# Table 2 PocketSign checkpoint of each corpus (path in MODELS_REPO); falls back to MANIFEST.csv's Table 2 row.
 CHECKPOINTS: dict[str, str] = {
     "WLASL100": "WLASL100/pocketsign/v2_wlasl100_bucket_s380/model.pth",  # seed 380
     "MSASL100": "MSASL100/pocketsign/v2_msasl100_bucket/model.pth",  # seed 379
@@ -42,8 +38,7 @@ CORPORA = {
     "LSP-132": {"language": "Peruvian Sign Language (LSP), 132 signs", "pipeline": "unisign"},
 }
 DEFAULT_CORPUS = "WLASL100"
-# 'performance' is the extractor WLASL100 / MSASL100 / LSA64 were trained on (reproduces their keypoints to ~1e-8);
-# 'lightweight' is faster but approximate. LSP-132 always uses lightweight (Uni-Sign's extraction).
+# 'performance': training extractor of WLASL100 / MSASL100 / LSA64; others faster, approximate. LSP-132: lightweight.
 POSE_MODES = ["performance", "balanced", "lightweight"]
 MAX_VIDEO_FRAMES = 240
 MAX_FRAMES_PERFORMANCE = 150
@@ -307,14 +302,15 @@ the encoder.
 """
 
 FOOTER = """
-Each corpus uses the PocketSign model of the paper's Table 2. Pose: RTMPose whole-body through
-[rtmlib](https://github.com/Tau-J/rtmlib) on CPU. LSP-132 uses Uni-Sign's extraction (lightweight mode,
-hand points below 0.44 removed), as in the paper. WLASL100, MSASL100 and LSA64 were trained on
-WholeBodyPose keypoints (performance mode, threshold 2.5); the default `performance` mode reproduces them,
-while `lightweight` is about twice as fast but uses a recalibrated threshold, so its predictions can
-differ slightly. Uploaded videos are processed in memory and not stored. This is a research demo, not an
-interpreter: expect errors outside the recording conditions of each corpus (one signer, upper body and
-both hands in view) and for signs outside the chosen vocabulary.
+Models: the PocketSign model of the paper's Table 2 for each corpus. Pose: RTMPose whole-body through
+[rtmlib](https://github.com/Tau-J/rtmlib) on CPU. Pose modes: `performance` (default) is the extractor the
+WLASL100, MSASL100 and LSA64 models were trained on; `balanced` / `lightweight` are faster and approximate.
+LSP-132 always uses its training extractor (Uni-Sign's pipeline, lightweight mode). Uploaded videos are
+processed in memory and not stored. Research demo, not an interpreter: expect errors outside each corpus's
+recording conditions (one signer, upper body and both hands in view) and for signs outside its vocabulary.
+
+Licence: demo code Apache-2.0; PocketSign weights CC BY-NC-SA 4.0 (non-commercial); RTMPose / RTMW weights
+upstream Apache-2.0, trained on non-commercial data.
 """
 
 

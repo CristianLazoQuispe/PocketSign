@@ -6,8 +6,8 @@ Works with the two layouts the project uses:
   and `dict_labels_dataset.json` (the architecture is read from the folder name suffix);
 * a released folder `<corpus>/<model>/<run>/` holding `model.pth` and `config.json` (`build_model`: the
   model name and hyper-parameters; `id2label`: the class names). The `legacy_*` runs (Table 4, WLASL100 /
-  MSASL100 rows, earlier code version) are scored with that version's unmasked padding
-  (`legacy_pad_pooling=1`, see `--legacy-pad-pooling`), and its 1,000-row positional table is accepted.
+  MSASL100 rows) are scored with unmasked padding (`--legacy-pad-pooling 1`), and their 1,000-row positional
+  table is accepted.
 
 The clip goes through exactly the evaluation path of training (frame filters, -0.5, padding, mask), so
 the numbers match `final_metrics.json` (`test_loss_Per-Inst Top-1` etc.). The graph models (GCN-BERT,
@@ -57,7 +57,7 @@ def main(argv=None):
                    help="seeds the random 50-frame crop of the graph models (GCN-BERT, Pose-TGCN)")
     p.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"], help="auto: cuda when available")
     p.add_argument("--legacy-pad-pooling", type=int, choices=[0, 1], default=None,
-                   help="1: average padded frames in the gate / mean-pooling, as the earlier code version did "
+                   help="1: average padded frames in the gate / mean-pooling "
                         "(default: from config.json; 1 for the released legacy_* runs)")
     p.add_argument("--trusted", action="store_true",
                    help="allow unpickling a full training checkpoint (only for files you trust)")

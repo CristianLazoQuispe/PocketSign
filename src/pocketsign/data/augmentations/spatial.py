@@ -1,7 +1,6 @@
-"""Spatial augmentations (the paper's `Src/datasets/augmentations/augmentations_spatial.py`).
+"""Spatial augmentations on `[T, K, 2]` coordinates in [0, 1].
 
-Rotation, shear (perspective, squeeze, zoom), arm-joint rotation, region drop and horizontal flip, on
-`[T, K, 2]` coordinates in [0, 1]. Behaviour unchanged; the unused `augment_shear_old` was removed.
+Rotation, shear (perspective, squeeze, zoom), arm-joint rotation, region drop and horizontal flip.
 """
 
 import copy
@@ -15,11 +14,8 @@ import torch
 
 
 class AugmentationSpatial:
-    def __init__(
-        self, region_indices, body_section_dict, symmetric_index, device="gpu"
-    ):
+    def __init__(self, region_indices, body_section_dict, symmetric_index):
         self.body_section_dict = body_section_dict
-        self.device = device
         self.region_indices = region_indices
         self.symmetric_index = symmetric_index
 
@@ -36,18 +32,11 @@ class AugmentationSpatial:
             "pose_right_wrist",
         ]
 
-        # Keep only the joints this keypoint set actually defines. The 96-point
-        # set has all four per arm and behaves exactly as before; COCO-WholeBody
-        # has no chest keypoint, so its chain roots at the shoulder instead.
-        # A chain shorter than two joints cannot be articulated, so the
-        # augmentation disables itself rather than crashing.
+        # Joints missing from the keypoint set are skipped; a chain shorter than two joints is not rotated.
         def _chain(ids):
             return [body_section_dict[_id] for _id in ids if _id in body_section_dict]
 
         self.ARM_IDENTIFIERS_ORDER = [_chain(left_arm_ids), _chain(right_arm_ids)]
-        self.arm_augmentation_available = all(
-            len(c) >= 2 for c in self.ARM_IDENTIFIERS_ORDER
-        )
 
     def _random_pass(self, prob: float) -> bool:
         return random.random() < prob
@@ -58,7 +47,7 @@ class AugmentationSpatial:
         else:
             ox, oy = origin[:, 0].unsqueeze(1), origin[:, 1].unsqueeze(1)
 
-        rotated = torch.zeros_like(points)  # .to(device=self.device)
+        rotated = torch.zeros_like(points)
         rotated[:, :, 0] = (
             ox
             + torch.cos(angle) * (points[:, :, 0] - ox)
@@ -83,8 +72,7 @@ class AugmentationSpatial:
         return keypoints
 
     def normalize_keypoints(self, keypoints_np):
-        """Min-max normalise to [0, 1] (used by the perspective shear on out-of-range input)."""
-
+        """Min-max normalise to [0, 1]; returns (normalised, (x_min, x_range), (y_min, y_range))."""
         if keypoints_np.ndim == 2:
             keypoints_np = keypoints_np[None, ...]  # shape: (1, N, 2)
 
@@ -99,7 +87,6 @@ class AugmentationSpatial:
         x_range = max(x_max - x_min, 1e-5)
         y_range = max(y_max - y_min, 1e-5)
 
-        # Normalize
         x_norm = (x - x_min) / x_range
         y_norm = (y - y_min) / y_range
 
@@ -112,8 +99,6 @@ class AugmentationSpatial:
     ) -> torch.Tensor:
         src = np.array([[0, 1], [1, 1], [0, 0], [1, 0]], dtype=np.float32)
         keypoints_np = keypoints.cpu().numpy().astype(np.float32)
-        mini_ = np.min(keypoints_np)
-        maxi_ = np.max(keypoints_np)
 
         if shear_type == "squeeze":
             move_l = random.uniform(*squeeze_ratio)
@@ -144,7 +129,7 @@ class AugmentationSpatial:
             mini_ = np.min(keypoints_np)
             maxi_ = np.max(keypoints_np)
             if mini_ < 0 or maxi_ > 1:
-                keypoints_np, kp_min, kp_range = self.normalize_keypoints(keypoints_np)
+                keypoints_np = self.normalize_keypoints(keypoints_np)[0]
 
             dest = np.array(
                 [
@@ -180,15 +165,14 @@ class AugmentationSpatial:
             MIN_SIZE = 0.3
             MAX_SIZE = 1
 
-            # Avoids zoom-in if already too large
+            # no zoom-in if already too large, no zoom-out if already too small
             if size >= MAX_SIZE and move_xy > 0:
                 move_xy = 0.0
 
-            # Avoids zoom-out if already too small
             if size <= MIN_SIZE and move_xy < 0:
                 move_xy = 0.0
 
-            # Also protects against overflow outside of [0, 1]
+            # keep the result within [0, 1] up to a margin
             safe_margin = 0.175
             if ((y_max) * (1 + move_xy)) > (1 + safe_margin):
                 move_xy = (1 + safe_margin) / (y_max) - 1
@@ -212,15 +196,12 @@ class AugmentationSpatial:
 
         mini = np.min(transformed)
         maxi = np.max(transformed)
-        mini_ = np.min(keypoints_np)
-        maxi_ = np.max(keypoints_np)
-
         if mini < -2 or maxi > 2:
-            # Skipping unstable perspective transform (possible collinearity in random dest points).
+            # near-degenerate destination quad: keep the input
             print(f"Skipping unstable perspective transform: min {mini}, max {maxi}")
             transformed = keypoints_np
 
-        return torch.from_numpy(transformed)  # .to(device=self.device)
+        return torch.from_numpy(transformed)
 
     def augment_arm_joint_rotate(
         self, keypoints: torch.Tensor, prob: float, angle_range: tuple

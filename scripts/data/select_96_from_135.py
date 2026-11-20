@@ -1,10 +1,9 @@
 """Make the 96-keypoint splits of WLASL100 / MSASL100 / LSA64 from the public 135-point pose release.
 
-We do not redistribute those corpora. Their RTMPose keypoints are published (by the dataset owners' terms) as
-Hugging Face dataset CristianLazoQuispe/pose-action-recognition, `ISLR/<DS>/<name>_135-{Train,Val,Test}.hdf5`
-(groups: data [T, 2, 135], label, video_name, width, height). The paper's 96-point files are a bit-exact column
-subset of them (`pocketsign.keypoints.POSE135_TO_96`; checked with np.array_equal on every LSA64 clip). This
-script writes `<prefix>-{Train,Val,Test}.hdf5` with data [T, 2, 96], label and video_name, in the same group
+Their RTMPose keypoints are on the Hugging Face dataset CristianLazoQuispe/pose-action-recognition,
+`ISLR/<DS>/<name>_135-{Train,Val,Test}.hdf5` (groups: data [T, 2, 135], label, video_name, width, height). The
+paper's 96-point files are an exact column subset of them (`pocketsign.keypoints.POSE135_TO_96`). This script
+writes `<prefix>-{Train,Val,Test}.hdf5` with data [T, 2, 96], label and video_name, in the same group
 order, which is what configs/corpora.yaml expects.
 
     python scripts/data/select_96_from_135.py --corpus LSA64            # reads ${PS_DATA_ROOT}/pose-action-recognition

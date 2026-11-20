@@ -1,7 +1,7 @@
-"""Evaluation pass and the paper's accuracy metrics (the paper's `Src/signert/training/evaluate_util.py`).
+"""Evaluation pass and the accuracy metrics.
 
-The four numbers: per-instance top-1 / top-5 (the accuracy reported in every table) and per-class
-(macro) top-1 / top-5. `evaluate` accepts a list of models and averages their logits.
+Per-instance top-1 / top-5 (the accuracy reported in every table) and per-class (macro) top-1 / top-5.
+`evaluate` accepts a list of models and averages their logits.
 """
 
 import pandas as pd
@@ -34,24 +34,19 @@ def get_df_stats(data_set, stats, num_classes):
     return df_stats.sort_values(by="gloss")
 
 
-def process_instance(list_slrt_model, criterion, inputs, masks, labels, weights=None):
-    """Forward one batch through every model, average (or weight) the logits, return outputs and loss."""
+def process_instance(list_slrt_model, criterion, inputs, masks, labels):
+    """Forward one batch through every model, average the logits, return outputs and loss."""
     with torch.autocast(device_type="cuda", enabled=torch.cuda.is_available()):
         ensemble_outputs = []
-        outputs_total = 0
-        for idx, model in enumerate(list_slrt_model):
+        for model in list_slrt_model:
             model.eval()
-            outputs = model(inputs, masks)
-            if weights is not None:
-                outputs_total += outputs * weights[idx]
-            else:
-                ensemble_outputs.append(outputs)
-        outputs = outputs_total if weights is not None else torch.stack(ensemble_outputs).mean(dim=0)
+            ensemble_outputs.append(model(inputs, masks))
+        outputs = torch.stack(ensemble_outputs).mean(dim=0)
         loss = criterion(outputs, labels)
     return outputs, loss
 
 
-def evaluate(list_slrt_model, dataloader, criterion, device, epoch=0, args=None, prefix="val", weights=None,
+def evaluate(list_slrt_model, dataloader, criterion, device, epoch=0, args=None, prefix="val",
              return_predictions=False):
     """One evaluation pass; returns (acc, loss, top-5 acc, per-class stats, first-batch clips, names).
 
@@ -80,9 +75,7 @@ def evaluate(list_slrt_model, dataloader, criterion, device, epoch=0, args=None,
             masks_total = masks_total.to(device).to(torch.bool)
             labels_total = labels_total.to(device)
 
-            outputs, loss = process_instance(
-                list_slrt_model, criterion, inputs_total, masks_total, labels_total, weights=weights
-            )
+            outputs, loss = process_instance(list_slrt_model, criterion, inputs_total, masks_total, labels_total)
             running_loss += loss.item()
 
             probs = torch.nn.functional.softmax(outputs, dim=1)

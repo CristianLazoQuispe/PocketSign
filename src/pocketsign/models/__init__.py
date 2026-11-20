@@ -1,9 +1,7 @@
 """Model zoo: PocketSign, its gate ablations and the four baselines trained from scratch.
 
-`build_model(name, num_classes, **hp)` builds any of them with the hyper-parameters the paper's
-`--model_name` / argparse flags pass; `build_model_from_args(args)` is the training-code entry point
-(the paper's `loaders.load_model.get_slr_model`). `base` (the argparse default) means PocketSign, as in the
-original code.
+`build_model(name, num_classes, **hp)` builds any of them; `build_model_from_args(args)` builds one from the
+training flags. `base` (the `--model_name` default) and `pocketsign` are aliases of `signert` (PocketSign).
 """
 
 from .ablations import CLSOnlyPos, EncoderOnlyPos, EncoderOnlyPosAttmap
@@ -58,7 +56,7 @@ def build_model(
     legacy_pad_pooling=0,
     gate_mode="mlp",
 ):
-    """Build a model exactly as the paper's training code does for `--model_name=name`."""
+    """Build the model `--model_name=name` with the given hyper-parameters."""
     if name not in MODEL_NAMES and name != "base":
         raise ValueError(f"unknown model {name!r}; known: {', '.join(MODEL_NAMES)}")
     mask_padding = not legacy_pad_pooling
@@ -113,13 +111,11 @@ def build_model(
 
 
 def build_model_from_args(args):
-    """The training-code entry point: returns `(model, args)` like the original `get_slr_model`."""
+    """Build the model described by the training flags; returns `(model, args)` with `model_name` resolved."""
     if args.model_name in ("base", "pocketsign", ""):
         args.model_name = "signert"
     if args.model_name not in MODEL_NAMES:
         raise ValueError(f"unknown --model_name {args.model_name!r}; known: {', '.join(MODEL_NAMES)}")
-    if args.model_name in GRAPH_MODELS:
-        args.norm_first = 0
     model = build_model(
         args.model_name,
         num_classes=args.num_classes,
@@ -133,7 +129,6 @@ def build_model_from_args(args):
         legacy_pad_pooling=getattr(args, "legacy_pad_pooling", 0),
         gate_mode=getattr(args, "gate_mode", "mlp"),
     )
-    args.script_run_model = f"{type(model).__name__}(num_classes={args.num_classes})"
     return model, args
 
 

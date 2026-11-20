@@ -1,7 +1,5 @@
 """Section 4.4 / Figures 3-4: does the gate know which signs are two-handed? (ASL-LEX check on WLASL100)
 
-This is the paper's analysis (make_handedness_logit.py of the paper sources), on the released code:
-
 1. Score the WLASL100 test split (258 clips, no augmentation) with a trained PocketSign and record the gate of
    every clip (Eq. 1, `[192]`, one weight per coordinate).
 2. Per clip, the RAW mean gate weight of each region (body, left = non-dominant hand, right = dominant hand,

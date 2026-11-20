@@ -1,26 +1,14 @@
+"""Length-bucketing batch sampler (`--bucket_by_length=1`)."""
+
 import torch
 from torch.utils.data import Sampler
 
 
 class LengthBucketBatchSampler(Sampler):
-    """
-    Batch clips of similar length together.
+    """Batch clips of similar raw length together to reduce padding.
 
-    collate_fn pads every clip in a batch up to the batch's longest clip, so a
-    batch of 15-frame clips that happens to contain one 69-frame clip is more
-    than two thirds padding. Grouping similar lengths cuts that: the batch is
-    only as long as it needs to be.
-
-    Randomness is kept in two places so this is not a fixed curriculum:
-      * the epoch is shuffled first, then cut into pools of pool_batches
-        batches; only inside a pool are clips sorted by length, so which clips
-        meet each other still changes every epoch;
-      * the finished batches are emitted in random order.
-
-    Lengths are the raw frame counts from the HDF5. Temporal filters and
-    augmentations can change a clip's length afterwards, so this is a good
-    grouping rather than an exact one -- which is all it needs to be, since
-    correctness comes from masked_mean(), not from here.
+    Each epoch is shuffled and cut into pools of `pool_batches` batches; clips are sorted by length only
+    inside a pool, and the resulting batches are emitted in random order.
     """
 
     def __init__(self, lengths, batch_size, pool_batches=50, generator=None,

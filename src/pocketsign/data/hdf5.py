@@ -1,4 +1,4 @@
-"""HDF5 access and label encoding (the paper's `Src/datasets/data_utils.py`).
+"""HDF5 access and label encoding.
 
 Each split file holds one group per clip with `data` `[T, 2, K]` (x/y rows, keypoints in the order of the
 landmarks CSV), `label` (bytes) and `video_name` (bytes). Labels are encoded by sorting the training
@@ -40,8 +40,6 @@ def get_dataset_from_hdf5(
     landmarks_ref,
     dict_labels_dataset=None,
     inv_dict_labels_dataset=None,
-    use_filter_frames=False,
-    min_frames_possible=6,
 ):
     print(f"path                  : {path}")
     print(f"landmarks_ref         : {landmarks_ref}")
@@ -58,13 +56,8 @@ def get_dataset_from_hdf5(
 
     for key in tqdm.tqdm(keys):
         entry = data[key]
-        data_video = entry["data"]
         data_label = entry["label"][()].decode("utf-8")
         data_video_name = entry["video_name"][()].decode("utf-8")
-
-        if use_filter_frames and data_video.shape[0] < min_frames_possible:
-            continue
-
         labels_dataset.append(data_label)
         video_name_dataset.append(data_video_name.encode("utf-8"))
         valid_keys.append(key)

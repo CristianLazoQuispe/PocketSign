@@ -14,14 +14,14 @@ models share the same data, augmentation and checkpoint rule; their files keep a
 | GCN-BERT* | `src/pocketsign/models/gcn_bert.py` | Tunga, Nuthalapati and Wachs, "Pose-based Sign Language Recognition using GCN and BERT", WACVW 2021 | re-implemented in our pipeline |
 | Pose-TGCN* | `src/pocketsign/models/pose_tgcn.py` | Li et al., "Word-level Deep Sign Language Recognition from Video", WACV 2020. https://github.com/dxli94/WLASL (`code/TGCN`) | adapted from the WLASL repository; check its terms before redistribution (see note) |
 
-Note: we did not find a license file for the WLASL repository's code at the time of release; the authors of
-PocketSign do not claim ownership of the TGCN architecture. Please refer to the upstream repository.
+Note: the WLASL repository has no license file; the PocketSign authors do not claim ownership of the TGCN
+architecture.
 
 ## Code not included (used through scripts)
 
 | Component | Use | Source | License |
 |---|---|---|---|
-| Uni-Sign | Table 3 comparison (`scripts/unisign/`) | Li et al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025. https://github.com/ZechengLi19/Uni-Sign, commit `eed438bcb49e30405cd6ccdfcccca330c134e830`, plus `scripts/unisign/unisign_pocketsign.patch` | no license file in the repository at that commit; we distribute only our patch. The released Uni-Sign_CSL weights (https://huggingface.co/ZechengLi19/Uni-Sign) are CC BY-NC 4.0; our three fine-tunes of them are released under CC BY-NC-SA 4.0 (adding ShareAlike is allowed), crediting Uni-Sign |
+| Uni-Sign | Table 3 comparison (`scripts/unisign/`) | Li et al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025. https://github.com/ZechengLi19/Uni-Sign | patch against Uni-Sign commit `eed438b` (`scripts/unisign/unisign_pocketsign.patch`); Uni-Sign code is not redistributed; the Uni-Sign_CSL weights are CC BY-NC 4.0, our fine-tunes CC BY-NC-SA 4.0 |
 | RTMPose / RTMW (MMPose) | whole-body keypoints of every corpus (133 COCO-WholeBody points) | Jiang et al., "RTMPose", 2023. https://github.com/open-mmlab/mmpose | Apache-2.0 (code and released weights). Note: the RTMW / YOLOX-HumanArt weights were trained on non-commercial data (COCO-WholeBody CC BY-NC 4.0, Human-Art, ...), so commercial use of these weights is not guaranteed |
 | rtmlib | keypoint extraction in `inference/examples/video_to_prediction.py` | https://github.com/Tau-J/rtmlib | Apache-2.0 |
 | PyTorch, NumPy, h5py, pandas, scikit-learn, OpenCV, statsmodels, huggingface_hub, ONNX Runtime | dependencies | PyPI | BSD / Apache-2.0 / MIT (see each package) |
