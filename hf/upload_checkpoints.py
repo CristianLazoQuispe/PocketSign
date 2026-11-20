@@ -29,6 +29,8 @@ Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``):
     unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs)
     onnx      the folder with the browser-benchmark ONNX exports
     x18       the LSA64 baseline seeds 380 / 381 checkout's ``Results/checkpoints`` (lsa64_extra_seeds)
+    wandb     folder with ``<wandb_id>/checkpoint_best_loss_model_meanw.pth`` downloaded from the W&B artifacts
+              of the eight Table 4 WLASL100 / MSASL100 runs
 
 The HF token comes from ``$HF_TOKEN`` / ``$HUGGINGFACE_TOKEN`` or from ``HUGGINGFACE_TOKEN`` in
 ``--env-file`` (read with python-dotenv). It is never printed. The repo is always created private, and
@@ -78,6 +80,7 @@ ROOT_LABELS = {
     "unisign": "pocketsign_Results",
     "onnx": "wasmbench/models",
     "x18": "lsa64_extra_seeds/Results/checkpoints",
+    "wandb": "wandb:sign-language-processing/improvingISLR (model artifacts best-test_loss_model_<run>.pth:v4)",
 }
 SELECTED = "checkpoint_best_loss_model_meanw.pth"
 SELECTION_RULE = (
@@ -283,8 +286,11 @@ def _inventory() -> List[Run]:
 
 
 # Table 4 cells of WLASL100 / MSASL100: produced by an earlier code version (the CVPR SignERT record).
-# Their numbers are re-derived from that record's per-gloss CSV; the weight file saved next to it does not
-# reproduce the number with the released code, so only the metrics are released.
+# Their numbers are the per-gloss CSV of each run at its lowest-validation-loss checkpoint. That checkpoint
+# (checkpoint_best_loss_model_meanw.pth) was deleted from disk but survives as the W&B model artifact
+# best-test_loss_model_<wandb_id>.pth:v4 (final version, end of training); --root wandb=<dir with
+# <wandb_id>/checkpoint_best_loss_model_meanw.pth> releases it. Without it, the best-val-accuracy file saved
+# next to the CSV (checkpoint_best_model.pth) is released as an archive instead.
 METRICS_ONLY = [
     ("WLASL100", "ablation_meanpool_nogate", "legacy_13bfb873", "aug_spatial3+temporal3+mixup/WLASL100_96-Train/13bfb873-192-4-3-3-64-64", "encoder_only_pos", "73.26"),
     ("WLASL100", "ablation_meanpool_gate", "legacy_e5928936", "aug_spatial3+temporal3+mixup/WLASL100_96-Train/e5928936-192-4-3-3-64-64", "encoder_only_pos_attmap", "80.23"),
@@ -295,6 +301,15 @@ METRICS_ONLY = [
     ("MSASL100", "ablation_cls_nogate", "legacy_77aaa66a", "aug_spatial3+temporal3+mixup/MSASL100_96-Train/77aaa66a-192-64-6-3-1024-64", "cls_only_pos", "81.77"),
     ("MSASL100", "ablation_cls_gate", "legacy_5202e7a9", "aug_spatial3+temporal3+mixup/MSASL100_96-Train/5202e7a9-192-64-6-3-1024-64", "signert", "84.94"),
 ]
+# run -> (W&B run id, checkpoint epoch, top-1 re-scored with the original code and its unmasked padding,
+#         glosses whose test counts differ from the CSV). Exact for 4/8; the rest differ by 1-9 clips, most
+#         likely because the original unmasked padding makes the result depend on the evaluation batching.
+WANDB_T4 = {
+    "legacy_13bfb873": ("mry0f1p0", 2000, 72.87, 3), "legacy_e5928936": ("81gmanvh", 1890, 79.84, 1),
+    "legacy_75928b0a": ("uqqe0nfn", 2000, 74.42, 0), "legacy_707b2795": ("i1marm1h", 1757, 83.72, 0),
+    "legacy_a0673b25": ("y5qr4qsp", 1948, 77.81, 9), "legacy_25e9eb41": ("304tr2dt", 1832, 82.56, 0),
+    "legacy_77aaa66a": ("fkf03p4i", 2000, 81.77, 0), "legacy_5202e7a9": ("w17fdwrn", 1867, 84.81, 1),
+}
 LEGACY_EVAL = {  # top-1 of the saved checkpoint_best_model.pth re-scored with the original code (mask / legacy padding)
     "legacy_13bfb873": (64.73, 73.26), "legacy_e5928936": (74.42, 75.97), "legacy_75928b0a": (74.03, 74.03),
     "legacy_707b2795": (81.78, 82.95), "legacy_a0673b25": (77.28, 78.20), "legacy_25e9eb41": (80.18, 80.05),
@@ -633,12 +648,32 @@ def build(args) -> Dict:
         }
         if corpus == "MSASL100":
             cfg["note"] = "3.35M-parameter configuration (6 layers, 64 heads, FF 1024), as the Table 4 caption says."
-        # Archive the saved weights too (best-validation-accuracy checkpoint of that run), clearly labelled:
-        # they are NOT the checkpoint behind the printed number (see why_no_weights / archived_weights).
         d = roots["legacy"] / rel
-        ck, lab = d / "checkpoint_best_model.pth", d / "dict_labels_dataset.json"
-        has_ck = ck.exists() and lab.exists()
-        if has_ck:
+        lab = d / "dict_labels_dataset.json"
+        wid, wep, wtop1, wdiff = WANDB_T4[run]
+        wck = roots["wandb"] / wid / "checkpoint_best_loss_model_meanw.pth" if "wandb" in roots else None
+        if wck is not None and wck.exists():
+            ck, kind = wck, "wandb"
+            cfg.pop("why_no_weights")
+            cfg["weights_released"] = True
+            cfg["weights"] = {
+                "file": "model.pth (plain state_dict of checkpoint_best_loss_model_meanw.pth)",
+                "selection": "lowest validation loss (the checkpoint the Table 4 number comes from)",
+                "source": f"W&B sign-language-processing/improvingISLR run {wid}, artifact "
+                          f"best-test_loss_model_{wid}.pth:v4 (final version; deleted from disk 2026-10-09)",
+                "trained": "May 2025, earlier SignERT code version (not public)",
+                "test_top1_rescored_original_code": wtop1,
+                "glosses_differing_from_csv": wdiff,
+                "evaluation_note": "earlier code version: padding frames are not masked in the pooling "
+                                   "(legacy_pad_pooling=1), so results can move by a few clips with the batching; "
+                                   "re-training with the released code gives similar but not identical numbers",
+            }
+            top1_w = wtop1
+        else:
+            ck, kind = d / "checkpoint_best_model.pth", "archive"
+            if "wandb" in roots:
+                problems.append(f"{run}: W&B checkpoint missing ({wid}); falling back to the archive file")
+            top1_w = LEGACY_EVAL[run][0]
             cfg["weights_released"] = "archive"
             cfg["archived_weights"] = {
                 "file": "model.pth (plain state_dict of checkpoint_best_model.pth)",
@@ -646,22 +681,24 @@ def build(args) -> Dict:
                              "checkpoint the Table 4 number comes from",
                 "test_top1_rescored": {"released_code_padding_masked": LEGACY_EVAL[run][0],
                                        "earlier_code_unmasked_padding": LEGACY_EVAL[run][1]},
-                "per_gloss_record": "df_merged_best_test_loss.csv (the source of the Table 4 number)",
             }
+        has_ck = ck.exists() and lab.exists()
         if not dry:
             if has_ck:
                 info = _extract_state_dict(ck, staging / prefix / "model.pth")
-                cfg["archived_weights"].update(num_parameters=info["params"], checkpoint_epoch=info["epoch"])
+                (cfg["weights"] if kind == "wandb" else cfg["archived_weights"]).update(
+                    num_parameters=info["params"], checkpoint_epoch=info["epoch"])
                 cfg["id2label"] = _labels(d)
                 _stage_json(lab, staging / prefix / "dict_labels_dataset.json", notes)
                 _link(d / "df_merged_best_test_loss.csv", staging / prefix / "df_merged_best_test_loss.csv")
             _write(staging / prefix / "final_metrics.json", json.dumps(m, indent=1) + "\n")
             _write(staging / prefix / "config.json", json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
         if has_ck:
-            arch_kw = dict(common, metric_top1=f"{LEGACY_EVAL[run][0]:.2f}")
-            add(f"{prefix}/model.pth", ck if dry else staging / prefix / "model.pth",
-                source_path=f"{ROOT_LABELS['legacy']}/{rel}/checkpoint_best_model.pth (model_state_dict only; "
-                            "archive, best-val-acc, not the Table 4 checkpoint)", **arch_kw)
+            arch_kw = dict(common, metric_top1=f"{top1_w:.2f}")
+            src = (f"W&B improvingISLR/{wid} artifact best-test_loss_model_{wid}.pth:v4 (model_state_dict only)"
+                   if kind == "wandb" else f"{ROOT_LABELS['legacy']}/{rel}/checkpoint_best_model.pth "
+                   "(model_state_dict only; archive, best-val-acc, not the Table 4 checkpoint)")
+            add(f"{prefix}/model.pth", ck if dry else staging / prefix / "model.pth", source_path=src, **arch_kw)
             add(f"{prefix}/dict_labels_dataset.json", lab, source_path=f"{ROOT_LABELS['legacy']}/{rel}/{lab.name}", **common)
             add(f"{prefix}/df_merged_best_test_loss.csv", csv_path,
                 source_path=f"{ROOT_LABELS['legacy']}/{rel}/df_merged_best_test_loss.csv", **common)

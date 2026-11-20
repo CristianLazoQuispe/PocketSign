@@ -75,9 +75,9 @@ bash scripts/train/table4_gate_ablation.sh            # LSP-132 and LSA64, seed 
 
 The WLASL100 and MSASL100 rows were produced by an earlier version of the code (MSASL100 with a 3.35M
 configuration: 64 heads, 6 layers, feed-forward 1024). Their metrics and per-gloss CSVs are released (`legacy_*` runs)
-together with the weights saved by those runs, as an archive: those weights are the best-validation-accuracy
-checkpoint, not the one behind the printed number, so they do not reproduce it exactly (each `config.json` gives
-the re-scored top-1); the script can train those corpora with today's recipe,
+together with their lowest-validation-loss weights (recovered from the authors' W&B model artifacts). Scored with
+the earlier code's unmasked padding, 4 of the 8 reproduce the printed number exactly and the other 4 are within
+1-9 test clips (each `config.json` gives the re-scored top-1); the script can train those corpora with today's recipe,
 which is not the same experiment.
 
 Controls of Section 4.2.2 (WLASL100, same protocol):
