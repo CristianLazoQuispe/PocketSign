@@ -41,6 +41,8 @@ train = [
 # Inference from the released weights.
 hf = ["torch>=2.0", "huggingface_hub>=0.20"]
 onnx = ["onnx>=1.14", "onnxruntime>=1.16"]
+# Keypoint extraction from video (WholeBodyPose, ONNX Runtime only).
+video = ["wholebodypose[video] @ git+https://github.com/CristianLazoQuispe/WholebodyPoseEstimation.git@v2.0.0"]
 dev = ["pytest>=7", "ruff>=0.4"]
 
 [project.urls]

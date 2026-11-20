@@ -1,23 +1,24 @@
 """Video -> the 96-keypoint input PocketSign reads, for the demo.
 
-PocketSign keeps 96 of the 133 COCO-WholeBody keypoints of RTMPose: 12 body points (11 COCO body
+PocketSign keeps 96 of the 133 COCO-WholeBody keypoints of RTMW: 12 body points (11 COCO body
 points plus a chest point at the shoulder midpoint), 21 per hand and 42 face points (lips, eyes,
 eyebrows), in the row order of `points_96.csv`. Coordinates are divided by the frame width / height.
 
-The paper's corpora come from two extraction pipelines (Section 4.1), and the demo follows the one
-each model was trained on:
+Pose comes from the WholeBodyPose package (YOLOX + RTMW on ONNX Runtime, `build_pose_model`). The
+corpora come from two extraction pipelines (Section 4.1), and the demo follows the one each model was
+trained on:
 
-* `wholebodypose` (WLASL100, MSASL100, LSA64): the keypoints released with the WholeBodyPose framework
-  (Lazo-Quispe et al., ICMV 2025). rtmlib `Wholebody(mode='performance')`, score threshold 2.5 with
-  limb-chain noise filtering; every point below the threshold is set to (0, 0).
-* `unisign` (LSP-132): Uni-Sign's own extraction (`demo/pose_extraction.py`), rtmlib
-  `Wholebody(mode='lightweight')`; only hand points scoring below 0.44 are set to (0, 0).
+* `wholebodypose` (WLASL100, MSASL100, LSA64, ASL Citizen): the `icmv2025` keypoints of WholeBodyPose
+  (Lazo-Quispe et al., ICMV 2025): mode 'performance', RGB frames, score threshold 2.5 with limb-chain
+  noise filtering; every point below the threshold is set to (0, 0).
+* `unisign` (LSP-132): Uni-Sign's extraction (`demo/pose_extraction.py`): mode 'lightweight', BGR
+  frames; only hand points scoring below 0.44 are set to (0, 0).
 
 Then the evaluation loader's preprocessing (`preprocess`): drop frames without a visible hand (0.25),
 frames with >= 75% missing points and frames without motion (0.0005); subtract 0.5; flatten to
 `[T, 192]` interleaved (x0, y0, x1, y1, ...); keep at most 300 frames.
 
-NumPy only at import time: rtmlib / onnxruntime / OpenCV are imported inside `estimate_video`.
+NumPy only at import time: WholeBodyPose / onnxruntime / OpenCV are imported inside the functions.
 """
 
 from __future__ import annotations
@@ -93,7 +94,7 @@ def coco_to_96(kp133):
 
 # --- pipeline 1: WholeBodyPose (WLASL100, MSASL100, LSA64) -------------------------------------------
 
-# Score threshold per rtmlib mode: 2.5 is the training threshold (performance); the others approximate its mask.
+# Score threshold per pose mode: 2.5 is the training threshold (performance); the others approximate its mask.
 KPT_THR_BY_MODE = {"performance": 2.5, "balanced": 0.5, "lightweight": 0.4}
 _FOOT_LEFT = ([11, 13, 15], range(17, 20), [15])
 _FOOT_RIGHT = ([12, 14, 16], range(20, 23), [16])
@@ -161,10 +162,37 @@ def preprocess(points96, max_frames: int = MAX_FRAMES):
 
 # --- video -> 96 points ---------------------------------------------------------------------------------
 
-def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
-    """Run a prebuilt rtmlib `Wholebody` on every frame of `path`.
+POSE_MODES = ("performance", "balanced", "lightweight")
+# WholeBodyPose weight keys (detector, pose) of each mode.
+POSE_WEIGHTS = {"performance": ("yolox_m", "rtmw_x_384"), "balanced": ("yolox_m", "rtmw_x_256"),
+                "lightweight": ("yolox_tiny", "rtmw_l_256")}
 
-    `pipeline` is 'wholebodypose' or 'unisign'; `mode` names the rtmlib mode of `model` (it selects the
+
+def build_pose_model(mode: str = "performance", device: str = "cpu"):
+    """WholeBodyPose YOLOX + RTMW of `mode`, returning raw `(keypoints [N, 133, 2], scores [N, 133])`.
+
+    `legacy_rgb_input=True` feeds each frame to RTMW unchanged, so `estimate_video` controls the colour
+    order (RGB for `wholebodypose`, as in the `icmv2025` preset; BGR for `unisign`).
+    """
+    from wholebodypose.models.rtmpose.model import RTMPoseModel
+
+    if mode not in POSE_MODES:
+        raise ValueError(f"mode must be one of {POSE_MODES}, got {mode!r}")
+    return RTMPoseModel(device=device, mode=mode, legacy_rgb_input=True, verbose=False)
+
+
+def download_pose_weights(modes=POSE_MODES):
+    """Fetch the weights of `modes` into the WholeBodyPose cache (a no-op when present)."""
+    from wholebodypose.weights import get_weight
+
+    for key in sorted({k for m in modes for k in POSE_WEIGHTS[m]}):
+        get_weight(key, verbose=False)
+
+
+def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
+    """Run a pose model (`build_pose_model`) on every frame of `path`.
+
+    `pipeline` is 'wholebodypose' or 'unisign'; `mode` names the pose mode of `model` (it selects the
     WholeBodyPose score threshold). The first detected person is used; a frame without a person gives
     all-zero keypoints. Returns `(points96 [T, 96, 2], meta)`.
     """
@@ -181,10 +209,9 @@ def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
             break
         height, width = frame.shape[:2]
         if pipeline == "wholebodypose":
-            # WholeBodyPose feeds RGB frames to rtmlib.
-            kps, scs = model(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            kps, scs = model(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))  # WholeBodyPose fed RGB frames
         else:
-            kps, scs = model(frame)  # Uni-Sign feeds BGR frames
+            kps, scs = model(frame)  # Uni-Sign fed BGR frames
         kps, scs = np.asarray(kps), np.asarray(scs)
         if kps.ndim == 3 and kps.shape[0] > 0:
             kp, sc = kps[0, :133].astype(np.float64), scs[0, :133].astype(np.float64)

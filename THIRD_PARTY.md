@@ -23,7 +23,7 @@ architecture.
 |---|---|---|---|
 | Uni-Sign | Table 3 comparison (`scripts/unisign/`) | Li et al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025. https://github.com/ZechengLi19/Uni-Sign | patch against Uni-Sign commit `eed438b` (`scripts/unisign/unisign_pocketsign.patch`); Uni-Sign code is not redistributed; the Uni-Sign_CSL weights are CC BY-NC 4.0, our fine-tunes CC BY-NC-SA 4.0 |
 | RTMPose / RTMW (MMPose) | whole-body keypoints of every corpus (133 COCO-WholeBody points) | Jiang et al., "RTMPose", 2023. https://github.com/open-mmlab/mmpose | Apache-2.0 (code and released weights). Note: the RTMW / YOLOX-HumanArt weights were trained on non-commercial data (COCO-WholeBody CC BY-NC 4.0, Human-Art, ...), so commercial use of these weights is not guaranteed |
-| rtmlib | keypoint extraction in `inference/examples/video_to_prediction.py` | https://github.com/Tau-J/rtmlib | Apache-2.0 |
+| WholeBodyPose (v2.0.0) | keypoint extraction in the demo (`hf/space/`) and `inference/` (YOLOX + RTMW on ONNX Runtime; vendors rtmlib's pre/post-processing) | https://github.com/CristianLazoQuispe/WholebodyPoseEstimation | Apache-2.0 (rtmlib parts Apache-2.0) |
 | PyTorch, NumPy, h5py, pandas, scikit-learn, OpenCV, statsmodels, huggingface_hub, ONNX Runtime | dependencies | PyPI | BSD / Apache-2.0 / MIT (see each package) |
 
 ## Data

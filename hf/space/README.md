@@ -13,6 +13,7 @@ short_description: Lightweight, interpretable sign recognition (0.61M params)
 suggested_hardware: cpu-basic
 models:
   - CristianLazoQuispe/PocketSign-models
+  - CristianLazoQuispe/PocketSign-demo-models
 datasets:
   - CristianLazoQuispe/LSP-132-pose
   - CristianLazoQuispe/pose-action-recognition
@@ -32,53 +33,53 @@ Languages* (VISAPP 2027, under review).
 | Paper | coming soon |
 | Code | https://github.com/CristianLazoQuispe/PocketSign |
 | Project page | https://cristianlazoquispe.github.io/PocketSign/ |
-| Models | https://huggingface.co/CristianLazoQuispe/PocketSign-models |
+| Models (paper) | https://huggingface.co/CristianLazoQuispe/PocketSign-models |
+| Models (demo extras, skeletons) | https://huggingface.co/CristianLazoQuispe/PocketSign-demo-models |
 | Dataset (LSP-132) | https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose |
-| Pose (WLASL100, MSASL100, LSA64) | https://huggingface.co/datasets/CristianLazoQuispe/pose-action-recognition |
+| Pose | https://github.com/CristianLazoQuispe/WholebodyPoseEstimation (v2.0.0) |
 
 ## What it does
 
-1. Takes a video of one sign (upload or webcam) and the corpus whose vocabulary it belongs to (WLASL100,
-   MSASL100, LSA64 or LSP-132).
-2. Runs RTMPose whole-body estimation with [rtmlib](https://github.com/Tau-J/rtmlib) (onnxruntime, CPU) on
-   the first detected person and keeps PocketSign's 96 keypoints (12 body, 21 per hand, 42 face), divided by
-   the frame size.
+1. Takes a video of one sign (upload or webcam) and a model, which fixes the vocabulary.
+2. Runs YOLOX + RTMW whole-body estimation with WholeBodyPose (ONNX Runtime, CPU) on the first detected
+   person and keeps PocketSign's 96 keypoints (12 body, 21 per hand, 42 face), divided by the frame size.
 3. Applies the evaluation preprocessing (frame filters, centring) to get the `[T, 192]` input.
 4. Returns the **top-5 signs** and the **keypoint gate** (one weight in [0, 1] per input coordinate),
    drawn on the clip's mean skeleton and averaged per region (body, non-dominant hand, dominant hand, face).
-
-### Pose modes
-
-- `performance` (default): the extractor the WLASL100, MSASL100 and LSA64 models were trained on (score
-  threshold 2.5, limb-chain filtering). Reads at most 150 frames.
-- `balanced`, `lightweight`: faster, with recalibrated thresholds (0.5, 0.4); predictions are approximate.
-- LSP-132 always uses its training extractor (Uni-Sign's pipeline, `lightweight` mode, hand points below
-  0.44 removed).
-
-Clips are capped at 240 frames.
+5. *Signs to imitate*: an animated skeleton of each sign, drawn from our keypoints of one training clip,
+   with a dictionary search link for ASL signs.
 
 ## Models
 
-Each corpus uses its Table 2 PocketSign model from `CristianLazoQuispe/PocketSign-models` (`CHECKPOINTS` in
-`app.py`):
+| Model | Weights | Test top-1 |
+| --- | --- | --- |
+| WLASL100 (paper, default) | `PocketSign-models/WLASL100/pocketsign/v2_wlasl100_bucket_s380` | 79.46 |
+| MSASL100 (paper) | `PocketSign-models/MSASL100/pocketsign/v2_msasl100_bucket` | 77.94 |
+| LSA64 (paper) | `PocketSign-models/LSA64/pocketsign/fo_lsa64_pocket_s382` | 99.69 |
+| LSP-132 (paper) | `PocketSign-models/LSP-132/pocketsign/fo_p132_pocket_s381` | 81.28 |
+| ASL Citizen 100 (extended) | `PocketSign-demo-models/ASLCitizen100/signert_91b9db88` | 88.78 |
+| WLASL100 (extended) | `PocketSign-demo-models/WLASL100/signert_bc51fc8c` | 81.01 |
+| MSASL100 (extended) | `PocketSign-demo-models/MSASL100/signert_8bdb56bb` | 85.20 |
 
-| Corpus | Run | Seed | Table 2 top-1 / top-5 |
-| --- | --- | ---: | --- |
-| WLASL100 (default) | `WLASL100/pocketsign/v2_wlasl100_bucket_s380` | 380 | 79.46 / 94.96 |
-| MSASL100 | `MSASL100/pocketsign/v2_msasl100_bucket` | 379 | 77.94 / 91.02 |
-| LSA64 | `LSA64/pocketsign/fo_lsa64_pocket_s382` | 382 | 99.69 / 100.00 |
-| LSP-132 | `LSP-132/pocketsign/fo_p132_pocket_s381` | 381 | 81.28 / 86.91 |
+Paper models: Table 2. Extended models: earlier SignERT version of the code, not in the paper (up to 3.4M
+parameters). Every `model.pth` is checked against its repo's `MANIFEST.csv` (sha256).
 
-`app.py` downloads `MANIFEST.csv`, the run's `model.pth` (sha256-checked) and `config.json` (its `id2label`
-must equal `labels/<corpus>.json`). Set an `HF_TOKEN` secret with read access if the models repo is private;
-`PS_CKPT_DIR` points to a local copy of the models repo instead of the Hub.
+## Pose modes
+
+- `performance` (default): the extractor of WLASL100, MSASL100, LSA64 and ASL Citizen (WholeBodyPose
+  `icmv2025`: RGB frames, threshold 2.5, limb-chain filter). Reads at most 150 frames.
+- `balanced`, `lightweight`: faster, recalibrated thresholds (0.5, 0.4); predictions are approximate.
+- LSP-132 always uses its training extractor (Uni-Sign's pipeline: `lightweight`, BGR frames, hand points
+  below 0.44 removed).
+
+Clips are capped at 240 frames.
 
 ## Files
 
 - `app.py`: the Gradio app.
 - `pose96.py`: video to 96 keypoints (both extraction pipelines) and the preprocessing.
 - `pocketsign_model.py`: inference copy of the PocketSign model, plus `forward_with_gate`.
-- `labels/<corpus>.json`: the glosses in model column order.
+- `labels/<corpus>.json`: glosses of the paper models in column order.
 - `points_96.csv`, `connections_96.csv`: the 96-point layout and the skeleton edges.
 - `examples/`: optional example clips, see `examples/README.md`.
 
@@ -86,10 +87,11 @@ must equal `labels/<corpus>.json`). Set an `HF_TOKEN` secret with read access if
 
 ```bash
 pip install -r requirements.txt gradio==5.50.0
+wholebodypose download rtmw_x_384 yolox_m
 HF_TOKEN=<read token> python app.py
-# or, with a local copy of the models repo:
-PS_CKPT_DIR=/path/to/PocketSign-models python app.py
 ```
+
+`PS_CKPT_DIR` / `PS_DEMO_CKPT_DIR` point to local copies of the two model repos instead of the Hub.
 
 ## Privacy and disclaimer
 
@@ -99,8 +101,8 @@ view) and for signs outside the chosen vocabulary.
 
 ## Licence
 
-Demo code: Apache-2.0. PocketSign weights: CC BY-NC-SA 4.0 (non-commercial; see the models repo). RTMPose /
-RTMW weights (via rtmlib): upstream Apache-2.0, trained on non-commercial data (e.g. COCO-WholeBody).
+Demo code: Apache-2.0. PocketSign weights and skeletons: CC BY-NC-SA 4.0 (non-commercial; source dataset terms
+also apply). RTMW / YOLOX weights: upstream Apache-2.0, trained on non-commercial data (e.g. COCO-WholeBody).
 
 ## Citation
 

@@ -1,5 +1,5 @@
 """The demo Space (hf/space/) vendors its own copy of the keypoint mapping, the clip preprocessing and the
-model; these tests keep the copies identical to the package. No rtmlib, gradio or network needed."""
+model; these tests keep the copies identical to the package. No pose model, gradio or network needed."""
 
 import json
 import sys

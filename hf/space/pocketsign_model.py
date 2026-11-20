@@ -1,5 +1,5 @@
 """PocketSign, inference path only: keypoint gate + sinusoidal positional encoding + CLS token +
-3-layer pre-norm transformer encoder.
+pre-norm transformer encoder (3 layers in the paper).
 
 Minimal copy of `src/pocketsign/models/pocketsign.py` and `src/pocketsign/models/layers.py` of the code
 repository. Parameter names (`importance_predictor` for the gate,
@@ -69,9 +69,10 @@ class PocketSign(nn.Module):
         return self.forward_with_gate(x)[0]
 
 
-def build_pocketsign(num_classes: int) -> PocketSign:
-    """The paper's configuration: d_model 192, 4 heads, 3 layers, feed-forward 64, dropout 0.3."""
-    return PocketSign(num_classes=num_classes)
+def build_pocketsign(num_classes: int, **arch) -> PocketSign:
+    """The paper's configuration (d_model 192, 4 heads, 3 layers, feed-forward 64, dropout 0.3) unless `arch`
+    overrides it (`hidden_dim`, `num_heads`, `num_layers`, `dim_feedforward`)."""
+    return PocketSign(num_classes=num_classes, **arch)
 
 
 def load_state_dict(path, map_location="cpu"):

@@ -59,7 +59,7 @@ python scripts/data/select_96_from_135.py --corpus LSA64 --download
 
 **Your own videos.** `inference/examples/video_to_prediction.py` (or `extract_video` in
 `inference/pocketsign_inference.py`) extracts the 96 keypoints with the same pipeline as the chosen model's
-corpus: WholeBodyPose (rtmlib `performance`, threshold 2.5) for WLASL100 / MSASL100 / LSA64, Uni-Sign
+corpus: WholeBodyPose (`performance`, threshold 2.5) for WLASL100 / MSASL100 / LSA64, Uni-Sign
 (`lightweight`, hand points below 0.44 zeroed) for LSP-132.
 
 ## What the pipeline does with a clip

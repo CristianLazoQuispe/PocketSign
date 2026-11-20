@@ -3,7 +3,7 @@
     from pocketsign_inference import PocketSignPredictor
 
     predictor = PocketSignPredictor.from_hub("LSP-132")          # the Table 2 model of that corpus
-    result = predictor.predict_video("sign.mp4")                  # needs rtmlib, onnxruntime, opencv-python
+    result = predictor.predict_video("sign.mp4")                  # needs wholebodypose (ONNX Runtime, OpenCV)
     result = predictor.predict(keypoints)                         # [T, 96, 2] in [0, 1], or [T, 133, 2]
     result["top_k"]        # [(gloss, probability), ...]
     result["gate_regions"] # mean gate weight of body / left hand / right hand / face for this clip
@@ -11,13 +11,13 @@
 Each corpus was extracted with its own pipeline, and video input reproduces it (`hf/space/pose96.py`, shared with
 the demo):
 
-* WLASL100, MSASL100, LSA64 (`wholebodypose`): rtmlib `Wholebody(mode='performance')` (YOLOX-m + RTMW-x
+* WLASL100, MSASL100, LSA64 (`wholebodypose`): WholeBodyPose RTMW mode 'performance' (YOLOX-m + RTMW-x
   384x288) on RGB frames, first detected person, limb-chain filter and score threshold 2.5 (points below it set
   to (0, 0)), coordinates divided by frame width / height, chest = mean of COCO points 5 and 6.
-* LSP-132 (`unisign`): Uni-Sign's extraction, rtmlib `Wholebody(mode='lightweight')` on BGR frames, first
+* LSP-132 (`unisign`): Uni-Sign's extraction, RTMW mode 'lightweight' on BGR frames, first
   detected person, only hand points scoring below 0.44 set to (0, 0), then the same normalisation and chest.
 
-A `[T, 133, 2]` array (COCO-WholeBody order, as rtmlib returns it) with its `scores` `[T, 133]` goes through the
+A `[T, 133, 2]` array (COCO-WholeBody order, as RTMW returns it) with its `scores` `[T, 133]` goes through the
 same per-corpus thresholding; pass `width` / `height` when the coordinates are in pixels. Without `scores` the
 133 points are only remapped, so they must already be thresholded. A `[T, 96, 2]` clip is used as given. The
 clip then goes through the evaluation preprocessing of training (frame filters, centring), so the prediction is
@@ -58,7 +58,7 @@ from pocketsign.keypoints import gate_by_region, normalize_by_frame  # noqa: E40
 
 HF_MODEL_REPO = "CristianLazoQuispe/PocketSign-models"
 CORPORA = ("WLASL100", "MSASL100", "LSP-132", "LSA64")
-# Keypoint extraction pipeline each corpus was built with, and the rtmlib mode of that pipeline.
+# Keypoint extraction pipeline each corpus was built with, and the pose mode of that pipeline.
 PIPELINES = {"WLASL100": "wholebodypose", "MSASL100": "wholebodypose", "LSA64": "wholebodypose",
              "LSP-132": "unisign"}
 POSE_MODES = {"wholebodypose": "performance", "unisign": "lightweight"}
@@ -149,7 +149,7 @@ def pose_to_96(keypoints: np.ndarray, scores: Optional[np.ndarray] = None, width
     """`[T, 133, 2]` (COCO-WholeBody) or `[T, 96, 2]` -> `[T, 96, 2]` with coordinates in [0, 1].
 
     With `scores` `[T, 133]`, the 133 points are thresholded as `pipeline` ('wholebodypose' or 'unisign') did;
-    `kpt_thr` overrides the WholeBodyPose threshold (2.5, the one of rtmlib mode 'performance').
+    `kpt_thr` overrides the WholeBodyPose threshold (2.5, the one of pose mode 'performance').
     """
     kp = np.asarray(keypoints, dtype=np.float64)
     if kp.ndim != 3 or kp.shape[-1] != 2:
@@ -181,10 +181,8 @@ def pose_to_96(keypoints: np.ndarray, scores: Optional[np.ndarray] = None, width
 
 
 def build_pose_model(pipeline: str, mode: Optional[str] = None, device: str = "cpu"):
-    """rtmlib `Wholebody` of `pipeline` (mode 'performance' or 'lightweight' unless `mode` overrides it)."""
-    from rtmlib import Wholebody
-
-    return Wholebody(mode=mode or POSE_MODES[pipeline], backend="onnxruntime", device=device, to_openpose=False)
+    """WholeBodyPose YOLOX + RTMW of `pipeline` (mode 'performance' or 'lightweight' unless `mode` overrides it)."""
+    return pose96.build_pose_model(mode or POSE_MODES[pipeline], device)
 
 
 def extract_video(video: Union[str, Path], corpus: str, mode: Optional[str] = None, device: str = "cpu",

@@ -1,5 +1,5 @@
 """Inference API: per-corpus keypoint extraction (against hf/space/pose96.py) and the graph / legacy baselines.
-No rtmlib or network needed: rtmlib is replaced by a fake model returning fixed keypoints."""
+No pose model or network needed: a fake model returns fixed keypoints."""
 
 import json
 import sys
@@ -32,7 +32,7 @@ def _rtm_output(n_frames, seed=0):
 
 
 def _space_reference(kp, sc, pipeline):
-    """The per-frame body of pose96.estimate_video, on given rtmlib outputs."""
+    """The per-frame body of pose96.estimate_video, on given pose-model outputs."""
     frames = []
     for k, s in zip(kp, sc):
         if pipeline == "wholebodypose":
@@ -73,7 +73,7 @@ def test_hand_rule_only_for_lsp132():
 
 
 class _FakeWholebody:
-    """Stands in for rtmlib.Wholebody: returns fixed outputs and records the colour order it was fed."""
+    """Stands in for the pose model: returns fixed outputs and records the colour order it was fed."""
 
     def __init__(self, kp, sc):
         self.kp, self.sc, self.i, self.frames = kp, sc, 0, []
