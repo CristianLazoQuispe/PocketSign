@@ -93,7 +93,7 @@ def coco_to_96(kp133):
 
 # --- pipeline 1: WholeBodyPose (WLASL100, MSASL100, LSA64) -------------------------------------------
 
-# rtmlib's scores are not on one scale across modes: 'performance' (RTMW-x 384x288) emits ~6-8 for
+# rtmlib's scores are not on one scale across modes: 'performance' (RTMW-l, rtmw-dw-x-l 384x288) emits ~6-8 for
 # confident points, 'balanced' / 'lightweight' ~1. 2.5 is the paper's threshold (performance); the two
 # others are thresholds calibrated to reproduce performance@2.5's detected/undetected mask (a demo-only
 # deviation, so CPU inference stays fast).

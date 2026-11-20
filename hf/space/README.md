@@ -53,9 +53,9 @@ Ingeniería), Mauricio Salazar-Espinosa (Pontificia Universidad Católica del Pe
      removed), exactly as the paper built LSP-132.
    - **WLASL100, MSASL100, LSA64**: the WholeBodyPose extraction (`performance` mode, threshold 2.5,
      limb-chain filtering). `performance` reproduces the released keypoints (see *Checks* below) but is
-     slow on the free CPU, so the demo defaults to `lightweight` with a recalibrated threshold (0.4;
-     `balanced` 0.5); predictions can differ slightly from the paper's. `performance` is capped at 120
-     frames.
+     the demo's default. `lightweight` (recalibrated threshold 0.4; `balanced` 0.5) is about twice as fast
+     on the free CPU but its predictions can differ slightly from the paper's. `performance` is capped at
+     150 frames.
 3. The evaluation loader's frame filters (hands 0.25, missing points 0.75, motion 0.0005) and
    centring give the `[T, 192]` input. Clips are capped at 240 frames.
 4. The PocketSign model trained on the chosen corpus returns the **top-5 signs** and its **keypoint

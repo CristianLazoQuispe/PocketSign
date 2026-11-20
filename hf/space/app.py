@@ -42,10 +42,11 @@ CORPORA = {
     "LSP-132": {"language": "Peruvian Sign Language (LSP), 132 signs", "pipeline": "unisign"},
 }
 DEFAULT_CORPUS = "WLASL100"
-# 'lightweight' is fast enough for the free CPU tier and is exactly what LSP-132 was extracted with.
-POSE_MODES = ["lightweight", "balanced", "performance"]
+# 'performance' is the extractor WLASL100 / MSASL100 / LSA64 were trained on (reproduces their keypoints to ~1e-8);
+# 'lightweight' is faster but approximate. LSP-132 always uses lightweight (Uni-Sign's extraction).
+POSE_MODES = ["performance", "balanced", "lightweight"]
 MAX_VIDEO_FRAMES = 240
-MAX_FRAMES_PERFORMANCE = 120
+MAX_FRAMES_PERFORMANCE = 150
 
 # For local runs: a local copy of the models repo (same layout) instead of the Hub.
 LOCAL_CKPT_DIR = os.environ.get("PS_CKPT_DIR") or None
@@ -221,7 +222,7 @@ def draw_gate(pose: np.ndarray, gate96: np.ndarray, title: str) -> np.ndarray:
 
 # --- inference ------------------------------------------------------------------------------------------
 
-def predict(video: str, corpus: str = DEFAULT_CORPUS, pose_mode: str = "lightweight") -> dict:
+def predict(video: str, corpus: str = DEFAULT_CORPUS, pose_mode: str = "performance") -> dict:
     """Video file -> top-5 signs, the 96-keypoint gate, its region means and the gate image."""
     import torch
 
@@ -286,7 +287,7 @@ def example_videos():
     for p in sorted(ex.glob("*.mp4")) if ex.is_dir() else []:
         # examples/<CORPUS>__<anything>.mp4 picks the corpus; anything else uses the default corpus.
         corpus = p.stem.split("__")[0] if "__" in p.stem else DEFAULT_CORPUS
-        rows.append([str(p), corpus if corpus in CORPORA else DEFAULT_CORPUS, "lightweight"])
+        rows.append([str(p), corpus if corpus in CORPORA else DEFAULT_CORPUS, "performance"])
     return rows
 
 
@@ -309,8 +310,8 @@ FOOTER = """
 Each corpus uses the PocketSign model of the paper's Table 2. Pose: RTMPose whole-body through
 [rtmlib](https://github.com/Tau-J/rtmlib) on CPU. LSP-132 uses Uni-Sign's extraction (lightweight mode,
 hand points below 0.44 removed), as in the paper. WLASL100, MSASL100 and LSA64 were trained on
-WholeBodyPose keypoints (performance mode, threshold 2.5); `performance` reproduces them, while the
-default `lightweight` mode is about twice as fast and uses a recalibrated threshold, so predictions can
+WholeBodyPose keypoints (performance mode, threshold 2.5); the default `performance` mode reproduces them,
+while `lightweight` is about twice as fast but uses a recalibrated threshold, so its predictions can
 differ slightly. Uploaded videos are processed in memory and not stored. This is a research demo, not an
 interpreter: expect errors outside the recording conditions of each corpus (one signer, upper body and
 both hands in view) and for signs outside the chosen vocabulary.
@@ -327,7 +328,7 @@ def build_demo():
                 video = gr.Video(label="Sign video", sources=["upload", "webcam"])
                 corpus = gr.Dropdown(list(CORPORA), value=DEFAULT_CORPUS, label="Corpus (vocabulary)",
                                      info=" - ".join(f"{c}: {v['language']}" for c, v in CORPORA.items()))
-                mode = gr.Dropdown(POSE_MODES, value="lightweight", label="Pose estimator mode",
+                mode = gr.Dropdown(POSE_MODES, value="performance", label="Pose estimator mode",
                                    info="WLASL100 / MSASL100 / LSA64 only; LSP-132 always uses lightweight. "
                                         f"performance reads at most {MAX_FRAMES_PERFORMANCE} frames.")
                 run = gr.Button("Recognise", variant="primary")
