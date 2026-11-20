@@ -24,7 +24,7 @@ from wholebodypose.video.converters import ensure_constant_fps
 
 HERE = Path(__file__).resolve().parent
 MODELS_REPO = "CristianLazoQuispe/PocketSign-models"
-DEMO_MODELS_REPO = "CristianLazoQuispe/PocketSign-demo-models"  # skeletons for "Signs to imitate"
+DEMO_MODELS_REPO = "CristianLazoQuispe/PocketSign-demo-models"  # PocketSign-L and the skeletons to imitate
 HF = "https://huggingface.co"
 
 # Table 2 PocketSign checkpoint of each corpus (path in MODELS_REPO); falls back to MANIFEST.csv's Table 2 row.
@@ -41,19 +41,24 @@ CORPORA = {
     "MSASL100": {"language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose"},
     "LSA64": {"language": "Argentinian Sign Language (LSA), 64 signs", "pipeline": "wholebodypose"},
     "LSP-132": {"language": "Peruvian Sign Language (LSP), 132 signs", "pipeline": "unisign"},
+    # Demo only, not in the paper: a larger PocketSign (6 layers, 3.4M parameters), in DEMO_MODELS_REPO.
+    "ASLCitizen100-L": {"language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose",
+                        "corpus": "ASLCitizen100", "folder": "ASLCitizen100/pocketsign_l"},
 }
-MODEL_CHOICES = [(f"PocketSign · {c}", c) for c in CORPORA]
+MODEL_CHOICES = [(f"PocketSign · {c}", c) for c in CORPORA if "folder" not in CORPORA[c]] + [
+    ("PocketSign-L · ASL Citizen 100 (not in the paper)", "ASLCitizen100-L")]
 DEFAULT_MODEL = "WLASL100"
 # Online dictionary search per language (None: no simple per-sign URL).
 DICTIONARY = {"ASL": ("Signing Savvy", "https://www.signingsavvy.com/search/{}")}
 
-# 'performance': training extractor of WLASL100 / MSASL100 / LSA64; others faster, approximate.
+# 'performance': training extractor of WLASL100 / MSASL100 / LSA64; 'lightweight' (default) is the fastest.
 POSE_MODES = list(pose96.POSE_MODES)
 MAX_VIDEO_FRAMES = 240
 MAX_FRAMES_PERFORMANCE = 150
-# WholeBodyPose models read about POSE_FPS frames per second (every round(fps / POSE_FPS)-th frame);
-# WLASL100 test top-1 is the same at 12.5 fps as at 25 fps (79.8 vs 79.5) and pose time halves.
-POSE_FPS = 15
+# Default pose estimator, as in the WholeBodyPose Space: RTMPose-lite (YOLOX-tiny + RTMW-m 256), ~10 fps.
+DEFAULT_POSE_MODE = "lightweight"
+# WholeBodyPose pipelines read every round(fps / POSE_FPS)-th frame.
+POSE_FPS = 10
 
 # For local runs: local copies of the model repos (same layout) instead of the Hub.
 LOCAL_DIRS = {MODELS_REPO: os.environ.get("PS_CKPT_DIR") or None,
@@ -105,6 +110,10 @@ def checkpoint_row(corpus: str) -> dict:
 
 def model_files(key: str) -> tuple[str, str, str]:
     """(repo, model.pth path, sha256 from the repo's MANIFEST.csv) of a model choice."""
+    folder = CORPORA[key].get("folder")
+    if folder:
+        path = f"{folder}/model.pth"
+        return DEMO_MODELS_REPO, path, {r["path"]: r.get("sha256", "") for r in manifest_rows(DEMO_MODELS_REPO)}[path]
     row = checkpoint_row(key)
     return MODELS_REPO, row["path"], row.get("sha256", "")
 
@@ -139,9 +148,10 @@ def load_model(key: str):
     cfg = json.loads(Path(_download(path.rsplit("/", 1)[0] + "/config.json", repo)).read_text(encoding="utf-8"))
     id2label = cfg.get("id2label") or {}
     labels = [id2label[str(i)] for i in range(len(id2label))]
-    vocab = load_vocab(key)  # the run's class order must match labels/
+    corpus = model_info(key)["corpus"]
+    vocab = load_vocab(corpus)  # the run's class order must match labels/
     if labels and labels != vocab:
-        raise ValueError(f"labels/{key}.json differs from the id2label of {path}")
+        raise ValueError(f"labels/{corpus}.json differs from the id2label of {path}")
     state = load_state_dict(local)
     n_cls = state["linear_class.weight"].shape[0]
     if n_cls != len(vocab):
@@ -159,6 +169,9 @@ def load_model(key: str):
 
 def class_list_url(key: str) -> str:
     """The file listing the classes of a model choice on the Hub."""
+    folder = CORPORA[key].get("folder")
+    if folder:
+        return f"{HF}/{DEMO_MODELS_REPO}/blob/main/{folder}/labels.json"
     return f"{HF}/{MODELS_REPO}/blob/main/{CHECKPOINTS[key].rsplit('/', 1)[0]}/config.json"
 
 
@@ -327,7 +340,7 @@ def video_fps(path: str) -> float:
     return fps if fps > 0 else POSE_FPS
 
 
-def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "performance") -> dict:
+def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = DEFAULT_POSE_MODE) -> dict:
     """Video file -> top-5 signs, the 96-keypoint gate, its region means and the gate image."""
     import torch
 
@@ -393,12 +406,13 @@ def recognise(video, model_key: str, pose_mode: str):
 
 def model_glosses(key: str) -> list[str]:
     """Glosses of a model choice in display order."""
-    return sorted(load_vocab(key))
+    return sorted(load_vocab(model_info(key)["corpus"]))
 
 
 def model_note(key: str) -> str:
     info = model_info(key)
-    return f"{info['language']} &middot; PocketSign, paper Table 2 &middot; [class list]({class_list_url(key)})"
+    kind = "PocketSign-L, 3.4M parameters, not in the paper" if "folder" in info else "PocketSign, paper Table 2"
+    return f"{info['language']} &middot; {kind} &middot; [class list]({class_list_url(key)})"
 
 
 def imitate(model_key: str, gloss: str):
@@ -426,7 +440,7 @@ def example_videos():
     for p in sorted(ex.glob("*.mp4")) if ex.is_dir() else []:
         # examples/<MODEL>__<anything>.mp4 picks the model; anything else uses the default model.
         key = p.stem.split("__")[0] if "__" in p.stem else DEFAULT_MODEL
-        rows.append([str(p), key if key in CORPORA else DEFAULT_MODEL, "performance"])
+        rows.append([str(p), key if key in CORPORA else DEFAULT_MODEL, DEFAULT_POSE_MODE])
     return rows
 
 
@@ -472,9 +486,9 @@ ABOUT_MD = f"""
 ## What this demo does
 
 1. **Pose.** YOLOX + RTMW whole-body keypoints through [WholeBodyPose]({WBP_URL}) (ONNX Runtime, CPU),
-   reduced to the 96 keypoints PocketSign reads. `performance` (default) is the extractor the WLASL100,
-   MSASL100 and LSA64 models were trained on; `balanced` / `lightweight` are faster and
-   approximate. LSP-132 always uses its training extractor (Uni-Sign's pipeline, lightweight mode).
+   reduced to the 96 keypoints PocketSign reads, at about 10 frames per second. `lightweight` (default) is
+   RTMPose-lite, as in the WholeBodyPose Space; `performance` is the slower extractor the WLASL100, MSASL100
+   and LSA64 models were trained on. LSP-132 always uses its training extractor (Uni-Sign's pipeline).
 2. **Recognition.** PocketSign returns the top-5 signs of the chosen vocabulary.
 3. **Keypoint gate.** One weight per input keypoint, computed for this clip, that scales the input before
    the encoder; drawn on the mean skeleton and averaged per region. The non-dominant hand weight is low for
@@ -487,6 +501,8 @@ ABOUT_MD = f"""
 | WLASL100, MSASL100 (paper) | ASL | 100 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSA64 (paper) | Argentinian SL | 64 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSP-132 (paper) | Peruvian SL | 132 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
+| PocketSign-L, ASL Citizen 100 | ASL | 100 | demo only, not in the paper (3.4M parameters, 88.8% test top-1); \
+[PocketSign-demo-models]({HF}/{DEMO_MODELS_REPO}) |
 
 **Signs to imitate** are skeletons drawn from our keypoints of one training clip; dictionary links go to an
 external site. Uploaded videos are processed in memory and not stored.
@@ -526,10 +542,10 @@ def build_demo():
                             model = gr.Dropdown(MODEL_CHOICES, value=DEFAULT_MODEL, label="Model (vocabulary)")
                             info = gr.Markdown(model_note(DEFAULT_MODEL), padding=True)
                         with gr.Accordion("Pose estimator", open=False):
-                            mode = gr.Dropdown(POSE_MODES, value="performance", label="Mode",
-                                               info="performance: the training extractor (at most "
-                                                    f"{MAX_FRAMES_PERFORMANCE} frames). LSP-132 always uses "
-                                                    "lightweight.")
+                            mode = gr.Dropdown(POSE_MODES, value=DEFAULT_POSE_MODE, label="Mode",
+                                               info="lightweight (default): RTMPose-lite, as in the WholeBodyPose "
+                                                    "Space, fastest on CPU. performance: the training extractor, "
+                                                    "slower. LSP-132 always uses lightweight.")
                         run = gr.Button("Recognise", variant="primary", size="lg")
                         ex = example_videos()
                         if ex:

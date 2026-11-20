@@ -95,7 +95,7 @@ def coco_to_96(kp133):
 # --- pipeline 1: WholeBodyPose (WLASL100, MSASL100, LSA64) -------------------------------------------
 
 # Score threshold per pose mode: 2.5 is the training threshold (performance); the others approximate its mask.
-KPT_THR_BY_MODE = {"performance": 2.5, "balanced": 0.5, "lightweight": 0.4}
+KPT_THR_BY_MODE = {"performance": 2.5, "balanced": 0.35, "lightweight": 0.35}  # 0.35: WholeBodyPose default
 _FOOT_LEFT = ([11, 13, 15], range(17, 20), [15])
 _FOOT_RIGHT = ([12, 14, 16], range(20, 23), [16])
 _HAND_RIGHT = ([6, 8, 10, 112], range(112, 133), [10])

@@ -61,7 +61,7 @@ def test_space_checkpoints_are_table2_runs():
     import app
 
     runs = yaml.safe_load((ROOT / "configs" / "paper_runs.yaml").read_text())["table2"]
-    assert set(app.CHECKPOINTS) == set(app.CORPORA) == set(runs)
+    assert set(app.CHECKPOINTS) == {k for k, v in app.CORPORA.items() if "folder" not in v} == set(runs)
     for corpus, path in app.CHECKPOINTS.items():
         assert path == f"{corpus}/pocketsign/{runs[corpus]['pocketsign']['run']}/model.pth"
 

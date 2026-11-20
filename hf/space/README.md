@@ -62,14 +62,16 @@ All models: PocketSign, paper Table 2. Every `model.pth` is checked against `MAN
 
 ## Pose modes
 
-- `performance` (default): the extractor of WLASL100, MSASL100 and LSA64 (WholeBodyPose
-  `icmv2025`: RGB frames, threshold 2.5, limb-chain filter). Reads at most 150 frames.
-- `balanced`, `lightweight`: faster, recalibrated thresholds (0.5, 0.4); predictions are approximate.
+- `lightweight` (default): RTMPose-lite (YOLOX-tiny + RTMW-m 256), threshold 0.35, the setting of the
+  WholeBodyPose Space; fastest on CPU.
+- `performance`: the extractor of WLASL100, MSASL100 and LSA64 (WholeBodyPose `icmv2025`: RTMW-l 384,
+  RGB frames, threshold 2.5, limb-chain filter); slower. Reads at most 150 frames.
+- `balanced`: in between (threshold 0.35).
 - LSP-132 always uses its training extractor (Uni-Sign's pipeline: `lightweight`, BGR frames, hand points
   below 0.44 removed).
 
-WholeBodyPose models read about 15 frames per second (every 2nd frame of a 25/30 fps video); WLASL100
-test top-1 is the same as at the full frame rate. Clips are capped at 240 frames.
+WholeBodyPose models read about 10 frames per second (every 3rd frame of a 30 fps video). Clips are
+capped at 240 frames.
 
 ## Files
 
