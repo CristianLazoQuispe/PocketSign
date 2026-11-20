@@ -57,8 +57,12 @@ Languages* (VISAPP 2027, under review).
 | MSASL100 (paper) | `PocketSign-models/MSASL100/pocketsign/v2_msasl100_bucket` | 77.94 |
 | LSA64 (paper) | `PocketSign-models/LSA64/pocketsign/fo_lsa64_pocket_s382` | 99.69 |
 | LSP-132 (paper) | `PocketSign-models/LSP-132/pocketsign/fo_p132_pocket_s381` | 81.28 |
+| ASL Citizen 100 (not in the paper) | `PocketSign-demo-models/ASLCitizen100/pocketsign` | 74.65 |
+| ASL Citizen 100, PocketSign-L (not in the paper) | `PocketSign-demo-models/ASLCitizen100/pocketsign_l` | 88.78 |
 
-All models: PocketSign, paper Table 2. Every `model.pth` is checked against `MANIFEST.csv` (sha256).
+Paper models: Table 2. ASL Citizen 100 models: demo only. PocketSign-L is the same model with more layers
+(6 encoder layers instead of 3, feed-forward width 1,024; 3.4M parameters), more accurate.
+Every `model.pth` is checked against `MANIFEST.csv` (sha256).
 
 ## Pose modes
 

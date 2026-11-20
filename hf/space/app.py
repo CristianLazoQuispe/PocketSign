@@ -41,11 +41,15 @@ CORPORA = {
     "MSASL100": {"language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose"},
     "LSA64": {"language": "Argentinian Sign Language (LSA), 64 signs", "pipeline": "wholebodypose"},
     "LSP-132": {"language": "Peruvian Sign Language (LSP), 132 signs", "pipeline": "unisign"},
-    # Demo only, not in the paper: a larger PocketSign (6 layers, 3.4M parameters), in DEMO_MODELS_REPO.
+    # Demo only, not in the paper (DEMO_MODELS_REPO): PocketSign on ASL Citizen 100, and PocketSign-L, the same
+    # model with 6 encoder layers and a 1024-wide feed-forward (3.4M parameters).
+    "ASLCitizen100": {"language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose",
+                      "folder": "ASLCitizen100/pocketsign"},
     "ASLCitizen100-L": {"language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose",
                         "corpus": "ASLCitizen100", "folder": "ASLCitizen100/pocketsign_l"},
 }
 MODEL_CHOICES = [(f"PocketSign · {c}", c) for c in CORPORA if "folder" not in CORPORA[c]] + [
+    ("PocketSign · ASL Citizen 100 (not in the paper)", "ASLCitizen100"),
     ("PocketSign-L · ASL Citizen 100 (not in the paper)", "ASLCitizen100-L")]
 DEFAULT_MODEL = "WLASL100"
 # Online dictionary search per language (None: no simple per-sign URL).
@@ -411,7 +415,13 @@ def model_glosses(key: str) -> list[str]:
 
 def model_note(key: str) -> str:
     info = model_info(key)
-    kind = "PocketSign-L, 3.4M parameters, not in the paper" if "folder" in info else "PocketSign, paper Table 2"
+    if "folder" not in info:
+        kind = "PocketSign, paper Table 2"
+    elif key.endswith("-L"):
+        kind = ("PocketSign-L: the same model with more layers (6 instead of 3, 3.4M parameters), more accurate; "
+                "not in the paper")
+    else:
+        kind = "PocketSign (0.61M parameters), not in the paper"
     return f"{info['language']} &middot; {kind} &middot; [class list]({class_list_url(key)})"
 
 
@@ -501,8 +511,11 @@ ABOUT_MD = f"""
 | WLASL100, MSASL100 (paper) | ASL | 100 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSA64 (paper) | Argentinian SL | 64 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSP-132 (paper) | Peruvian SL | 132 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
-| PocketSign-L, ASL Citizen 100 | ASL | 100 | demo only, not in the paper (3.4M parameters, 88.8% test top-1); \
+| ASL Citizen 100: PocketSign (0.61M) and PocketSign-L | ASL | 100 | demo only, not in the paper; \
 [PocketSign-demo-models]({HF}/{DEMO_MODELS_REPO}) |
+
+**PocketSign-L** is the same model with more layers (6 encoder layers instead of 3, feed-forward width 1,024;
+3.4M parameters): slower to train, more accurate on ASL Citizen 100.
 
 **Signs to imitate** are skeletons drawn from our keypoints of one training clip; dictionary links go to an
 external site. Uploaded videos are processed in memory and not stored.
