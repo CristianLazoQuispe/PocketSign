@@ -34,7 +34,7 @@ Languages* (VISAPP 2027, under review).
 | Code | https://github.com/CristianLazoQuispe/PocketSign |
 | Project page | https://cristianlazoquispe.github.io/PocketSign/ |
 | Models (paper) | https://huggingface.co/CristianLazoQuispe/PocketSign-models |
-| Models (demo extras, skeletons) | https://huggingface.co/CristianLazoQuispe/PocketSign-demo-models |
+| Skeletons for "Signs to imitate" | https://huggingface.co/CristianLazoQuispe/PocketSign-demo-models |
 | Dataset (LSP-132) | https://huggingface.co/datasets/CristianLazoQuispe/LSP-132-pose |
 | Pose | https://github.com/CristianLazoQuispe/WholebodyPoseEstimation (v2.0.0) |
 
@@ -57,22 +57,19 @@ Languages* (VISAPP 2027, under review).
 | MSASL100 (paper) | `PocketSign-models/MSASL100/pocketsign/v2_msasl100_bucket` | 77.94 |
 | LSA64 (paper) | `PocketSign-models/LSA64/pocketsign/fo_lsa64_pocket_s382` | 99.69 |
 | LSP-132 (paper) | `PocketSign-models/LSP-132/pocketsign/fo_p132_pocket_s381` | 81.28 |
-| ASL Citizen 100 (extended) | `PocketSign-demo-models/ASLCitizen100/signert_91b9db88` | 88.78 |
-| WLASL100 (extended) | `PocketSign-demo-models/WLASL100/signert_bc51fc8c` | 81.01 |
-| MSASL100 (extended) | `PocketSign-demo-models/MSASL100/signert_8bdb56bb` | 85.20 |
 
-Paper models: Table 2. Extended models: earlier SignERT version of the code, not in the paper (up to 3.4M
-parameters). Every `model.pth` is checked against its repo's `MANIFEST.csv` (sha256).
+All models: PocketSign, paper Table 2. Every `model.pth` is checked against `MANIFEST.csv` (sha256).
 
 ## Pose modes
 
-- `performance` (default): the extractor of WLASL100, MSASL100, LSA64 and ASL Citizen (WholeBodyPose
+- `performance` (default): the extractor of WLASL100, MSASL100 and LSA64 (WholeBodyPose
   `icmv2025`: RGB frames, threshold 2.5, limb-chain filter). Reads at most 150 frames.
 - `balanced`, `lightweight`: faster, recalibrated thresholds (0.5, 0.4); predictions are approximate.
 - LSP-132 always uses its training extractor (Uni-Sign's pipeline: `lightweight`, BGR frames, hand points
   below 0.44 removed).
 
-Clips are capped at 240 frames.
+WholeBodyPose models read about 15 frames per second (every 2nd frame of a 25/30 fps video); WLASL100
+test top-1 is the same as at the full frame rate. Clips are capped at 240 frames.
 
 ## Files
 

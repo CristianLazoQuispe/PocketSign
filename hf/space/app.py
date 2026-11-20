@@ -20,10 +20,11 @@ from pathlib import Path
 
 import numpy as np
 import pose96
+from wholebodypose.video.converters import ensure_constant_fps
 
 HERE = Path(__file__).resolve().parent
 MODELS_REPO = "CristianLazoQuispe/PocketSign-models"
-DEMO_MODELS_REPO = "CristianLazoQuispe/PocketSign-demo-models"
+DEMO_MODELS_REPO = "CristianLazoQuispe/PocketSign-demo-models"  # skeletons for "Signs to imitate"
 HF = "https://huggingface.co"
 
 # Table 2 PocketSign checkpoint of each corpus (path in MODELS_REPO); falls back to MANIFEST.csv's Table 2 row.
@@ -41,27 +42,18 @@ CORPORA = {
     "LSA64": {"language": "Argentinian Sign Language (LSA), 64 signs", "pipeline": "wholebodypose"},
     "LSP-132": {"language": "Peruvian Sign Language (LSP), 132 signs", "pipeline": "unisign"},
 }
-# Larger models of the earlier SignERT code (not in the paper), in DEMO_MODELS_REPO.
-EXTENDED = {
-    "ASLCitizen100-ext": {"corpus": "ASLCitizen100", "folder": "ASLCitizen100/signert_91b9db88",
-                          "language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose"},
-    "WLASL100-ext": {"corpus": "WLASL100", "folder": "WLASL100/signert_bc51fc8c",
-                     "language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose"},
-    "MSASL100-ext": {"corpus": "MSASL100", "folder": "MSASL100/signert_8bdb56bb",
-                     "language": "American Sign Language (ASL), 100 signs", "pipeline": "wholebodypose"},
-}
-CORPUS_NAMES = {"ASLCitizen100": "ASL Citizen 100"}
-MODEL_CHOICES = ([(f"{c} (paper)", c) for c in CORPORA]
-                 + [(f"{CORPUS_NAMES.get(v['corpus'], v['corpus'])}: extended (earlier SignERT version)", k)
-                    for k, v in EXTENDED.items()])
+MODEL_CHOICES = [(f"PocketSign · {c}", c) for c in CORPORA]
 DEFAULT_MODEL = "WLASL100"
 # Online dictionary search per language (None: no simple per-sign URL).
 DICTIONARY = {"ASL": ("Signing Savvy", "https://www.signingsavvy.com/search/{}")}
 
-# 'performance': training extractor of WLASL100 / MSASL100 / LSA64 / ASL Citizen; others faster, approximate.
+# 'performance': training extractor of WLASL100 / MSASL100 / LSA64; others faster, approximate.
 POSE_MODES = list(pose96.POSE_MODES)
 MAX_VIDEO_FRAMES = 240
 MAX_FRAMES_PERFORMANCE = 150
+# WholeBodyPose models read about POSE_FPS frames per second (every round(fps / POSE_FPS)-th frame);
+# WLASL100 test top-1 is the same at 12.5 fps as at 25 fps (79.8 vs 79.5) and pose time halves.
+POSE_FPS = 15
 
 # For local runs: local copies of the model repos (same layout) instead of the Hub.
 LOCAL_DIRS = {MODELS_REPO: os.environ.get("PS_CKPT_DIR") or None,
@@ -113,19 +105,13 @@ def checkpoint_row(corpus: str) -> dict:
 
 def model_files(key: str) -> tuple[str, str, str]:
     """(repo, model.pth path, sha256 from the repo's MANIFEST.csv) of a model choice."""
-    if key in CORPORA:
-        row = checkpoint_row(key)
-        return MODELS_REPO, row["path"], row.get("sha256", "")
-    path = f"{EXTENDED[key]['folder']}/model.pth"
-    sha = {r["path"]: r.get("sha256", "") for r in manifest_rows(DEMO_MODELS_REPO)}.get(path, "")
-    return DEMO_MODELS_REPO, path, sha
+    row = checkpoint_row(key)
+    return MODELS_REPO, row["path"], row.get("sha256", "")
 
 
 def model_info(key: str) -> dict:
     """Corpus, language and extraction pipeline of a model choice."""
-    if key in CORPORA:
-        return {"corpus": key, **CORPORA[key]}
-    return EXTENDED[key]
+    return {"corpus": key, **CORPORA[key]}
 
 
 def _sha256(path: str) -> str:
@@ -140,7 +126,7 @@ def load_vocab(corpus: str) -> list[str]:
     return json.loads((HERE / "labels" / f"{corpus}.json").read_text(encoding="utf-8"))["glosses"]
 
 
-@lru_cache(maxsize=len(CORPORA) + len(EXTENDED))
+@lru_cache(maxsize=len(CORPORA))
 def load_model(key: str):
     """(model, glosses in column order, repo, model.pth path) of a model choice."""
     import torch
@@ -153,12 +139,9 @@ def load_model(key: str):
     cfg = json.loads(Path(_download(path.rsplit("/", 1)[0] + "/config.json", repo)).read_text(encoding="utf-8"))
     id2label = cfg.get("id2label") or {}
     labels = [id2label[str(i)] for i in range(len(id2label))]
-    if key in CORPORA:  # the run's class order must match labels/
-        vocab = load_vocab(key)
-        if labels and labels != vocab:
-            raise ValueError(f"labels/{key}.json differs from the id2label of {path}")
-    else:
-        vocab = labels
+    vocab = load_vocab(key)  # the run's class order must match labels/
+    if labels and labels != vocab:
+        raise ValueError(f"labels/{key}.json differs from the id2label of {path}")
     state = load_state_dict(local)
     n_cls = state["linear_class.weight"].shape[0]
     if n_cls != len(vocab):
@@ -176,9 +159,7 @@ def load_model(key: str):
 
 def class_list_url(key: str) -> str:
     """The file listing the classes of a model choice on the Hub."""
-    if key in CORPORA:
-        return f"{HF}/{MODELS_REPO}/blob/main/{CHECKPOINTS[key].rsplit('/', 1)[0]}/config.json"
-    return f"{HF}/{DEMO_MODELS_REPO}/blob/main/{EXTENDED[key]['folder']}/labels.json"
+    return f"{HF}/{MODELS_REPO}/blob/main/{CHECKPOINTS[key].rsplit('/', 1)[0]}/config.json"
 
 
 @lru_cache(maxsize=len(POSE_MODES))
@@ -337,11 +318,20 @@ def dictionary_link(language: str, gloss: str) -> str:
 
 # --- inference ------------------------------------------------------------------------------------------
 
+def video_fps(path: str) -> float:
+    import cv2
+
+    cap = cv2.VideoCapture(str(path))
+    fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+    cap.release()
+    return fps if fps > 0 else POSE_FPS
+
+
 def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "performance") -> dict:
     """Video file -> top-5 signs, the 96-keypoint gate, its region means and the gate image."""
     import torch
 
-    if model_key not in CORPORA and model_key not in EXTENDED:
+    if model_key not in CORPORA:
         raise ValueError(f"unknown model {model_key!r}; choose one of {[k for _, k in MODEL_CHOICES]}")
     if pose_mode not in POSE_MODES:
         raise ValueError(f"unknown pose mode {pose_mode!r}; choose one of {POSE_MODES}")
@@ -352,7 +342,9 @@ def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "perfor
     model, vocab, repo, path = load_model(model_key)
 
     t0 = time.perf_counter()
-    points96, meta = pose96.estimate_video(video, pipeline, load_pose_model(mode), mode, max_frames=cap)
+    video, _ = ensure_constant_fps(video, tempfile.mkdtemp(prefix="ps_cfr_"))  # webcam WebM is variable-rate
+    step = max(1, round(video_fps(video) / POSE_FPS)) if pipeline == "wholebodypose" else 1
+    points96, meta = pose96.estimate_video(video, pipeline, load_pose_model(mode), mode, max_frames=cap, step=step)
     t_pose = time.perf_counter() - t0
     x, kept = pose96.preprocess(points96)
 
@@ -367,7 +359,8 @@ def predict(video: str, model_key: str = DEFAULT_MODEL, pose_mode: str = "perfor
         "model": model_key, "corpus": info["corpus"], "checkpoint": f"{repo}/{path}", "pipeline": pipeline,
         "pose_mode": mode, "top5": [(vocab[i], float(prob[i])) for i in top],
         "gate96": g96, "gate_regions": region_means(g96),
-        "frames_decoded": meta["n_frames"], "frames_read": int(len(kept)), "frame_cap": cap,
+        "frames_decoded": meta["n_frames"], "video_fps": meta["fps"], "frame_step": step,
+        "frames_read": int(len(kept)), "frame_cap": cap,
         "pose_seconds": t_pose, "model_ms": t_model,
         "image": draw_gate(mean_pose(points96, kept), g96, meta["width"] / max(meta["height"], 1)),
     }
@@ -387,7 +380,8 @@ def recognise(video, model_key: str, pose_mode: str):
     left = out["gate_regions"]["non-dominant (left) hand"]
     summary = (f"**{best}** {p:.0%} &middot; {out['frames_read']} frames &middot; model {out['model_ms']:.1f} ms (CPU)"
                f" &middot; non-dominant hand gate **{left:.2f}**")
-    details = (f"- Frames: {out['frames_decoded']} decoded, {out['frames_read']} read by the model"
+    details = (f"- Frames: {out['frames_decoded']} at {out['video_fps'] / out['frame_step']:.0f} fps"
+               f", 1 of every {out['frame_step']}, {out['frames_read']} read by the model"
                + (f" (only the first {out['frame_cap']} are read)" if out["frames_decoded"] >= out["frame_cap"] else "")
                + f"\n- Pose: {out['pipeline']}, {out['pose_mode']} mode, {out['pose_seconds']:.1f} s"
                f"\n- Non-dominant hand gate: low for one-handed signs, higher for two-handed ones (paper, Section 4.4)"
@@ -398,17 +392,13 @@ def recognise(video, model_key: str, pose_mode: str):
 
 
 def model_glosses(key: str) -> list[str]:
-    """Glosses of a model choice in display order (no download for the paper models)."""
-    if key in CORPORA:
-        return sorted(load_vocab(key))
-    path = _download(f"{EXTENDED[key]['folder']}/labels.json", DEMO_MODELS_REPO)
-    return sorted(json.loads(Path(path).read_text(encoding="utf-8"))["glosses"])
+    """Glosses of a model choice in display order."""
+    return sorted(load_vocab(key))
 
 
 def model_note(key: str) -> str:
     info = model_info(key)
-    kind = "paper model (Table 2)" if key in CORPORA else "extended model (earlier SignERT version, not in the paper)"
-    return f"{info['language']} &middot; {kind} &middot; [class list]({class_list_url(key)})"
+    return f"{info['language']} &middot; PocketSign, paper Table 2 &middot; [class list]({class_list_url(key)})"
 
 
 def imitate(model_key: str, gloss: str):
@@ -423,7 +413,7 @@ def imitate(model_key: str, gloss: str):
     except Exception as e:
         raise gr.Error(f"{type(e).__name__}: {e}") from e
     link = dictionary_link(info["language"], gloss)
-    note = (f"**{gloss}**: our keypoints of one training clip of {CORPUS_NAMES.get(info['corpus'], info['corpus'])}."
+    note = (f"**{gloss}**: our keypoints of one training clip of {info['corpus']}."
             + (f" Reference: {link}." if link else ""))
     return gif, note
 
@@ -436,7 +426,7 @@ def example_videos():
     for p in sorted(ex.glob("*.mp4")) if ex.is_dir() else []:
         # examples/<MODEL>__<anything>.mp4 picks the model; anything else uses the default model.
         key = p.stem.split("__")[0] if "__" in p.stem else DEFAULT_MODEL
-        rows.append([str(p), key if key in CORPORA or key in EXTENDED else DEFAULT_MODEL, "performance"])
+        rows.append([str(p), key if key in CORPORA else DEFAULT_MODEL, "performance"])
     return rows
 
 
@@ -483,7 +473,7 @@ ABOUT_MD = f"""
 
 1. **Pose.** YOLOX + RTMW whole-body keypoints through [WholeBodyPose]({WBP_URL}) (ONNX Runtime, CPU),
    reduced to the 96 keypoints PocketSign reads. `performance` (default) is the extractor the WLASL100,
-   MSASL100, LSA64 and ASL Citizen models were trained on; `balanced` / `lightweight` are faster and
+   MSASL100 and LSA64 models were trained on; `balanced` / `lightweight` are faster and
    approximate. LSP-132 always uses its training extractor (Uni-Sign's pipeline, lightweight mode).
 2. **Recognition.** PocketSign returns the top-5 signs of the chosen vocabulary.
 3. **Keypoint gate.** One weight per input keypoint, computed for this clip, that scales the input before
@@ -497,7 +487,6 @@ ABOUT_MD = f"""
 | WLASL100, MSASL100 (paper) | ASL | 100 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSA64 (paper) | Argentinian SL | 64 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
 | LSP-132 (paper) | Peruvian SL | 132 | Table 2, [PocketSign-models]({HF}/{MODELS_REPO}) |
-| ASL Citizen 100, WLASL100, MSASL100 (extended) | ASL | 100 | earlier SignERT code, up to 3.4M parameters, not in the paper; [PocketSign-demo-models]({HF}/{DEMO_MODELS_REPO}) |
 
 **Signs to imitate** are skeletons drawn from our keypoints of one training clip; dictionary links go to an
 external site. Uploaded videos are processed in memory and not stored.

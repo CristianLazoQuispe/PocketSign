@@ -8,7 +8,7 @@ Pose comes from the WholeBodyPose package (YOLOX + RTMW on ONNX Runtime, `build_
 corpora come from two extraction pipelines (Section 4.1), and the demo follows the one each model was
 trained on:
 
-* `wholebodypose` (WLASL100, MSASL100, LSA64, ASL Citizen): the `icmv2025` keypoints of WholeBodyPose
+* `wholebodypose` (WLASL100, MSASL100, LSA64): the `icmv2025` keypoints of WholeBodyPose
   (Lazo-Quispe et al., ICMV 2025): mode 'performance', RGB frames, score threshold 2.5 with limb-chain
   noise filtering; every point below the threshold is set to (0, 0).
 * `unisign` (LSP-132): Uni-Sign's extraction (`demo/pose_extraction.py`): mode 'lightweight', BGR
@@ -189,12 +189,12 @@ def download_pose_weights(modes=POSE_MODES):
         get_weight(key, verbose=False)
 
 
-def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
+def estimate_video(path, pipeline: str, model, mode: str, max_frames=None, step: int = 1):
     """Run a pose model (`build_pose_model`) on every frame of `path`.
 
     `pipeline` is 'wholebodypose' or 'unisign'; `mode` names the pose mode of `model` (it selects the
     WholeBodyPose score threshold). The first detected person is used; a frame without a person gives
-    all-zero keypoints. Returns `(points96 [T, 96, 2], meta)`.
+    all-zero keypoints. `step` > 1 keeps every `step`-th frame. Returns `(points96 [T, 96, 2], meta)`.
     """
     import cv2
 
@@ -202,11 +202,14 @@ def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
     if not cap.isOpened():
         raise OSError(f"cannot open video {path}")
     fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
-    frames, width, height = [], 0, 0
+    frames, width, height, index = [], 0, 0, -1
     while True:
         ok, frame = cap.read()
         if not ok or frame is None:
             break
+        index += 1
+        if index % step:
+            continue
         height, width = frame.shape[:2]
         if pipeline == "wholebodypose":
             kps, scs = model(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))  # WholeBodyPose fed RGB frames
@@ -231,6 +234,6 @@ def estimate_video(path, pipeline: str, model, mode: str, max_frames=None):
     cap.release()
     if not frames:
         raise ValueError(f"no frames decoded from {path}")
-    meta = {"width": width, "height": height, "fps": fps, "n_frames": len(frames),
+    meta = {"width": width, "height": height, "fps": fps, "n_frames": len(frames), "step": step,
             "pipeline": pipeline, "mode": mode}
     return coco_to_96(np.stack(frames)), meta
