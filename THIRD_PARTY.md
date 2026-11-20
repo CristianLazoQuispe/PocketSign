@@ -1,6 +1,7 @@
 # Third-party code, models and data
 
-PocketSign is released under the Apache License 2.0 (see `LICENSE`). It builds on the work below. The four
+The PocketSign code is released under the Apache License 2.0 (see `LICENSE`); the released weights
+(Hugging Face model repo, ONNX exports included) and the LSP-132-pose dataset are CC BY-NC 4.0. It builds on the work below. The four
 baselines were re-implemented or adapted inside our own training pipeline (marked * in the paper) so that all
 models share the same data, augmentation and checkpoint rule; their files keep a header naming the source.
 
@@ -20,7 +21,7 @@ PocketSign do not claim ownership of the TGCN architecture. Please refer to the 
 
 | Component | Use | Source | License |
 |---|---|---|---|
-| Uni-Sign | Table 3 comparison (`scripts/unisign/`) | Li et al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025. https://github.com/ZechengLi19/Uni-Sign, commit `eed438bcb49e30405cd6ccdfcccca330c134e830`, plus `scripts/unisign/unisign_pocketsign.patch` | no license file in the repository at that commit; we distribute only our patch |
+| Uni-Sign | Table 3 comparison (`scripts/unisign/`) | Li et al., "Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025. https://github.com/ZechengLi19/Uni-Sign, commit `eed438bcb49e30405cd6ccdfcccca330c134e830`, plus `scripts/unisign/unisign_pocketsign.patch` | no license file in the repository at that commit; we distribute only our patch. The released Uni-Sign_CSL weights (https://huggingface.co/ZechengLi19/Uni-Sign) are CC BY-NC 4.0; our three fine-tunes of them are released under CC BY-NC 4.0 with attribution |
 | RTMPose / RTMW (MMPose) | whole-body keypoints of every corpus (133 COCO-WholeBody points) | Jiang et al., "RTMPose", 2023. https://github.com/open-mmlab/mmpose | Apache-2.0 |
 | rtmlib | keypoint extraction in `inference/examples/video_to_prediction.py` | https://github.com/Tau-J/rtmlib | Apache-2.0 |
 | PyTorch, NumPy, h5py, pandas, scikit-learn, OpenCV, statsmodels, huggingface_hub, ONNX Runtime | dependencies | PyPI | BSD / Apache-2.0 / MIT (see each package) |

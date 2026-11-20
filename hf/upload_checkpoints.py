@@ -6,13 +6,13 @@ controls of Section 4.2.2 and the interpretability analysis (Section 4.4, Figure
 matched to its number. Repo layout::
 
     <corpus>/<model>/<run>/model.pth            plain state_dict (torch.load(..., weights_only=True));
-                                                unisign_csl: {"model": state_dict}, Uni-Sign's layout (CC BY-NC 4.0)
+                                                unisign_csl: {"model": state_dict}, Uni-Sign's layout
     <corpus>/<model>/<run>/final_metrics.json   test metrics of the selected checkpoint (training output)
     <corpus>/<model>/<run>/config.json          architecture, recipe, selection rule, labels, paper cells
     onnx/pocketsign_<corpus>.onnx
     MANIFEST.csv                                path,sha256,size,corpus,model,seed,paper_table,paper_cell,
                                                 metric_top1,source_path
-    README.md                                   the model card (hf/model_card.md)
+    README.md                                   the model card (hf/model_card.md); all weights cc-by-nc-4.0
 
 ``corpus`` is one of WLASL100, MSASL100, LSP-132, LSA64 and ``<run>`` is the run's experiment name in the
 authors' original results. Only the checkpoint the paper's selection rule picked is released (lowest
@@ -335,7 +335,8 @@ INTERPRETABILITY = [
 # released as <corpus>/unisign_csl/<run>/model.pth in Uni-Sign's own layout ({"model": state_dict}, the key its
 # fine_tuning.py --finetune reads), with their metrics and per-epoch logs. ``ckpt`` is relative to --root unisign.
 # The LSA64 "our criterion" checkpoint (epoch 100 of a 2,000-epoch run) was never saved: only its log exists.
-# Licence: the base Uni-Sign_CSL weights are CC BY-NC 4.0, so these fine-tunes are CC BY-NC 4.0 (UNISIGN_LICENSE).
+# Licence: every released weight is cc-by-nc-4.0; these fine-tunes also derive from Uni-Sign_CSL's CC BY-NC 4.0
+# weights, so their config.json carries the attribution (UNISIGN_LICENSE).
 UNISIGN = [
     dict(corpus="LSP-132", run="our_criterion_s42", table_cell="LSP-132 Uni-Sign_CSL, our criterion", value="82.87",
          top1=82.87, top1_per_class=80.90, epoch=199, epochs_scored=200, schedule_epochs=2000, seed=42,
@@ -368,11 +369,13 @@ UNISIGN = [
 ]
 
 UNISIGN_LICENSE = {
-    "license": "CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/)",
+    "license": "cc-by-nc-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
     "derived_from": "Uni-Sign_CSL (Li et al., 'Uni-Sign: Toward Unified Sign Language Understanding at Scale', "
                     "ICLR 2025), stage-1 CSL weights from https://huggingface.co/ZechengLi19/Uni-Sign (CC BY-NC 4.0)",
     "changes": "fine-tuned end to end for isolated sign recognition on this corpus (pose only), see training",
-    "terms": "attribution to Uni-Sign and to this work; non-commercial use only. Uni-Sign's code "
+    "terms": "attribution to Uni-Sign and to this work; non-commercial (research) use only, the licence of every "
+             "weight in this repository. Uni-Sign's code "
              "(https://github.com/ZechengLi19/Uni-Sign) has no licence file and is not redistributed here; "
              "only our patch (scripts/unisign/unisign_pocketsign.patch) is in the PocketSign repository",
 }

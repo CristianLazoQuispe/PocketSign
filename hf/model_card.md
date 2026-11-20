@@ -1,5 +1,5 @@
 ---
-license: apache-2.0
+license: cc-by-nc-4.0
 library_name: pytorch
 pipeline_tag: video-classification
 tags:
@@ -87,8 +87,8 @@ MANIFEST.csv                                one row per file: path, sha256, size
 - `corpus`: `WLASL100`, `MSASL100`, `LSP-132`, `LSA64`.
 - `model`: `pocketsign`, the reproduced baselines `spoter`, `silt`, `gcn_bert`, `pose_tgcn`, the Table 4
   gate-ablation variants `ablation_{meanpool,cls}_{nogate,gate}`, the Section 4.2.2 controls
-  `control_static_gate` and `control_nogate_ffn128`, and `unisign_csl` (Table 3, Uni-Sign's own layout and
-  licence, see below).
+  `control_static_gate` and `control_nogate_ffn128`, and `unisign_csl` (Table 3, Uni-Sign's own layout,
+  derived from Uni-Sign's weights, see the licence below).
 - `run`: the experiment name of the run in the authors' results (the seed is its `_s<seed>` suffix, 379
   when there is none), so every file can be traced back to its training log.
 - `paper_table` / `paper_cell` in `MANIFEST.csv` say which printed number each run backs; a run can back
@@ -179,11 +179,16 @@ cut from continuous corpora) shares signers with training. The right hand is ass
 
 ## Licence
 
-Weights: Apache-2.0, like the code, except `*/unisign_csl/*/model.pth`: those are fine-tunes of
-Uni-Sign_CSL (Li et al., ICLR 2025), whose released weights are CC BY-NC 4.0, so they are under
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (attribution, non-commercial use only;
-change: fine-tuned for isolated sign recognition on LSP-132 / LSA64). The corpora keep their own terms (WLASL, MS-ASL, LSA64, PUCP-305,
-Aprendo en Casa); see the dataset card of LSP-132-pose for the Peruvian data.
+All weights in this repository (every `model.pth`, the ONNX exports in `onnx/`, and the Uni-Sign_CSL
+fine-tunes in `*/unisign_csl/*/model.pth`) are released under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution, non-commercial (research)
+use only. The Uni-Sign_CSL fine-tunes are derived from the released Uni-Sign_CSL weights (Li et al.,
+"Uni-Sign: Toward Unified Sign Language Understanding at Scale", ICLR 2025,
+https://huggingface.co/ZechengLi19/Uni-Sign), which are themselves CC BY-NC 4.0; please credit Uni-Sign
+as well as this work when you use them (change: fine-tuned for isolated sign recognition on LSP-132 /
+LSA64). The code is Apache 2.0, in the [GitHub repository](https://github.com/CristianLazoQuispe/PocketSign).
+The corpora keep their own terms (WLASL, MS-ASL, LSA64, PUCP-305, Aprendo en Casa); see the dataset card
+of LSP-132-pose for the Peruvian data.
 
 ## Citation
 

@@ -1,7 +1,5 @@
 ---
-license: other
-license_name: lsp-132-pose
-license_link: LICENSE
+license: cc-by-nc-4.0
 pretty_name: "LSP-132-pose: RTMPose keypoints of 132 Peruvian Sign Language signs"
 language:
 - es
@@ -47,7 +45,8 @@ No video is distributed.
 > **Status: private, release on acceptance.** The studio recording behind most of this corpus is
 > unpublished. All of its signers gave informed consent. It will be released together with the code,
 > the weights and the ONNX export of the model once the paper is accepted.
-> TODO (authors): confirm the licence of the studio recording and of the derived keypoints (see `LICENSE`).
+> This dataset is not public yet: its release is pending confirmation from the data owners.
+> Licence: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial, research use; see `LICENSE`).
 
 ## Composition
 
@@ -127,8 +126,11 @@ Research on isolated sign language recognition for low-resource sign languages, 
 
 ## Licence and data terms
 
-See [`LICENSE`](LICENSE). TODO (authors): the licence of this dataset is not decided yet. PUCP-305 and
-Aprendo en Casa keep their own terms; please cite them (below) when using their part.
+The keypoints, labels, layout files and metadata of this repository are licensed under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution, non-commercial (research)
+use only. See [`LICENSE`](LICENSE). The dataset is not public yet: its release is pending confirmation
+from the data owners. The clips taken from PUCP-305 and Aprendo en Casa also keep their own terms; please
+cite them (below) when using their part.
 
 ## Citation
 
