@@ -68,15 +68,16 @@ Table 6 (mean ± sd over seeds): PocketSign 81.06 ± 0.28 on LSP-132 (3 seeds), 
 | `spoter`, `silt`, `gcn_bert`, `pose_tgcn` | Tables 2, 6 | all four |
 | `ablation_{meanpool,cls}_{nogate,gate}` | Table 4 (gate ablation) | all four |
 | `control_static_gate`, `control_nogate_ffn128` | Section 4.2.2 | WLASL100 |
-| `unisign_csl` | Table 3 (LSA64 "our criterion": metrics and log only) | LSP-132, LSA64 |
-| `onnx/pocketsign_WLASL100.onnx` | Table 5 (browser latency), WLASL100 seed 379 | WLASL100 |
+| `unisign_csl` | Table 3 (LSA64 "our criterion": metrics only, no checkpoint or log) | LSP-132, LSA64 |
+| `onnx/pocketsign_WLASL100.onnx` | Table 5 (browser latency), WLASL100 seed 379 (latency does not depend on the weights) | WLASL100 |
 
 Layout:
 
 ```
 <corpus>/<model>/<run>/model.pth            plain state_dict, loads with torch.load(..., weights_only=True)
 <corpus>/<model>/<run>/final_metrics.json   test metrics of the released checkpoint
-<corpus>/<model>/<run>/config.json          build_model arguments, recipe, checkpoint epoch, id2label, paper cells
+<corpus>/<model>/<run>/config.json          build_model arguments, num_parameters, recipe, checkpoint epoch,
+                                            id2label, paper cells
 onnx/pocketsign_WLASL100.onnx               fixed input x [1, 55, 192], output logits [1, 100]
 MANIFEST.csv                                one row per file: path, sha256, size, corpus, model, seed,
                                             paper_table, paper_cell, metric_top1, source_path
@@ -84,7 +85,8 @@ MANIFEST.csv                                one row per file: path, sha256, size
 
 `corpus` is `WLASL100`, `MSASL100`, `LSP-132` or `LSA64`; `run` ends in `_s<seed>` (seed 379 when absent).
 `paper_table` / `paper_cell` in `MANIFEST.csv` give the printed number(s) each run backs. Each run releases
-the checkpoint with the lowest 80-epoch moving average of validation loss. Parameter names:
+the checkpoint with the lowest 80-epoch moving average of validation loss. The LSA64 baselines of seeds 380
+and 381 were trained with flip augmentation and length bucketing (`training` in their `config.json`). Parameter names:
 `importance_predictor` is the keypoint gate, `linear_class` the classifier.
 
 Input: float tensor `[B, T, 192]`, the 96 keypoints in the order of `points_96.csv` (code repository), each
@@ -160,11 +162,12 @@ data (e.g. COCO-WholeBody). Provided as is, without warranty. The code is Apache
 
 ```bibtex
 @inproceedings{hanampa2027pocketsign,
-  title     = {PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
-  author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and
-               Martinez, Harvy and Bejarano, Gissella},
+  title     = {{PocketSign}: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
+  author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
   note      = {Under review}
 }
 ```
+
+\* Viviana Selenia Hanampa Castillo and Cristian Lazo Quispe contributed equally.

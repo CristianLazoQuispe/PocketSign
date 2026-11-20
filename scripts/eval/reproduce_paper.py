@@ -10,8 +10,9 @@ run and per paper cell, the published number next to the reproduced one.
 
 What is compared:
 
-* every run: reproduced test top-1 against `metric_top1` of `MANIFEST.csv` (the run's own test score, read
-  from its `final_metrics.json`) and, where the paper prints that run's number, against the paper;
+* every run: reproduced test top-1 against the paper value (`metric_top1` of `MANIFEST.csv` where the paper
+  prints no number for that run);
+* Table 3 Uni-Sign_CSL rows: not re-scored here (scripts/unisign/eval.sh); their released metric vs the paper;
 * Table 6: mean +- sd over the released seeds against the printed mean +- sd;
 * Table 5: parameter counts, and the released ONNX export against the PyTorch weights it was made from
   (logits on every WLASL100 test clip, cropped or zero-padded to the export's 55 frames);
@@ -26,6 +27,7 @@ Two kinds of run need more than a plain re-score, and both are handled from the 
   global RNG at the end of training, so the crop of the training-time test pass cannot be replayed: they are scored
   with `--crop-seeds` seeds (379, 380, ...) and the released value is checked to lie within that range.
 
+Table 5 needs onnxruntime (`pip install -e '.[onnx]'`).
 Paths: `$PS_OUTPUT_ROOT` / `$PS_DATA_ROOT` (environment or `.env`), or `--output-root` / `--data-root`.
 Set `HF_TOKEN` to access private Hugging Face repositories.
 """
@@ -60,6 +62,7 @@ TABLES = {
     "4.4": "Fig3-4, Sec4.4",
 }
 ONNX_FILE = "onnx/pocketsign_WLASL100.onnx"
+UNISIGN = "unisign_csl"  # Uni-Sign fine-tunes: scored with scripts/unisign/eval.sh, not here
 PAPER_PARAMS_M = {"pocketsign": 0.61, "silt": 1.07, "spoter": 1.07, "gcn_bert": 1.88, "pose_tgcn": 3.60}  # Table 5
 TOL = 0.01
 warnings.filterwarnings("ignore", message="enable_nested_tensor")
@@ -82,6 +85,25 @@ def read_manifest(repo_id, revision, token):
 
 def row_tables(row):
     return {t.strip() for t in row["paper_table"].split(";")}
+
+
+def select_rows(rows, wanted):
+    """(PocketSign-pipeline model.pth rows to score, one row per Uni-Sign run) of the wanted tables."""
+    picked = [r for r in rows if row_tables(r) & wanted]
+    pths = [r for r in picked if r["path"].endswith("model.pth") and r["model"] != UNISIGN]
+    unisign = {}
+    for r in picked:
+        if r["model"] == UNISIGN:
+            unisign.setdefault(r["path"].rsplit("/", 1)[0], r)
+    return pths, [unisign[k] for k in sorted(unisign)]
+
+
+def unisign_record(row):
+    """Released metric of a Uni-Sign run next to the paper value from its manifest `paper_cell`."""
+    m = re.search(r"Table 3:[^;]*=\s*([\d.]+)", row["paper_cell"])
+    return {"path": row["path"].rsplit("/", 1)[0], "corpus": row["corpus"], "model": row["model"],
+            "run": row["path"].split("/")[-2], "paper": float(m.group(1)) if m else None,
+            "released": float(row["metric_top1"]) if row["metric_top1"] else None}
 
 
 def ensure_test_split(corpus, token):
@@ -163,16 +185,17 @@ def score_run(run_dir, split, cfg, a):
 
 
 def status(rec):
-    ref = rec["reference"]
-    if rec["graph"]:
-        if abs(rec["top1"] - ref) <= TOL:
-            return "exact"
-        return "in crop range" if rec["crop_min"] - TOL <= ref <= rec["crop_max"] + TOL else "DIFFERS"
-    if abs(rec["top1"] - ref) <= TOL:
+    """exact / in crop range / differs by N clips, against the paper value (else the manifest metric)."""
+    ref = rec["paper"] if rec.get("paper") is not None else rec["reference"]
+    gap = abs(rec["top1"] - ref)
+    if gap <= TOL:
         return "exact"
-    if rec.get("paper") is not None and abs(rec["top1"] - rec["paper"]) <= TOL:
-        return "= paper (manifest differs)"
-    return "DIFFERS"
+    if rec["graph"]:
+        if rec["crop_min"] - TOL <= ref <= rec["crop_max"] + TOL:
+            return "in crop range"
+        gap = min(abs(rec["crop_min"] - ref), abs(rec["crop_max"] - ref))
+    n = max(1, round(gap * rec["n_clips"] / 100)) if rec.get("n_clips") else None
+    return "differs" if n is None else f"differs by {n} clip{'s' if n > 1 else ''}"
 
 
 # ---------------------------------------------------------------------------------------- ONNX / Sec 4.4
@@ -272,17 +295,21 @@ def build_report(records, wanted, extra):
             p = rec["paper_cells"].get("Table 2") or (None, None)
             rows.append([rec["corpus"], rec["model"], rec["run"], f"{_f(p[0])} / {_f(p[1])}",
                          f"{_f(rec['top1'])} / {_f(rec['top5'])}", graph_note(rec), rec["status"]])
-        parts.append("### Table 2 (top-1 / top-5)\n\n" + md_table(
+        parts.append("## Table 2 (top-1 / top-5)\n\n" + md_table(
             ["Corpus", "Model", "Run", "Paper", "Reproduced", "Graph crops: mean [min, max]", "Status"], rows))
     for t in ("Table 3", "Table 4", "Section 4.2.2"):
         if t in wanted and by_table.get(t):
             rows = []
             for rec in sorted(by_table[t], key=lambda r: (r["corpus"], r["model"])):
                 p = rec["paper_cells"].get(t) or (rec["paper"], None)
-                rows.append([rec["corpus"], rec["model"], rec["run"], _f(p[0]), _f(rec["reference"]),
-                             _f(rec["top1"]), "yes" if rec["legacy_pad_pooling"] else "", rec["status"]])
-            parts.append(f"### {t} (top-1)\n\n" + md_table(
-                ["Corpus", "Model", "Run", "Paper", "Manifest", "Reproduced", "Legacy padding", "Status"], rows))
+                rows.append([rec["corpus"], rec["model"], rec["run"], _f(p[0]), _f(rec["top1"]), rec["status"]])
+            parts.append(f"## {t} (top-1)\n\n" + md_table(
+                ["Corpus", "Model", "Run", "Paper", "Reproduced", "Status"], rows))
+        if t == "Table 3" and t in wanted and extra.get("unisign"):
+            rows = [[u["corpus"], u["model"], u["run"], _f(u["paper"]), _f(u["released"])]
+                    for u in extra["unisign"]]
+            parts.append("## Table 3: Uni-Sign_CSL (released metric, not re-scored; see scripts/unisign/eval.sh)"
+                         "\n\n" + md_table(["Corpus", "Model", "Run", "Paper", "Released"], rows))
     if "Table 6" in wanted and by_table.get("Table 6"):
         groups = {}
         for rec in by_table["Table 6"]:
@@ -291,29 +318,27 @@ def build_report(records, wanted, extra):
         for (corpus, model), recs in sorted(groups.items()):
             m = re.search(r"Table 6:[^;]*?=\s*([\d.]+)\s*\+-\s*([\d.]+)", recs[0]["paper_cell"])
             vals = [r["top1"] for r in recs]
-            refs = [r["reference"] for r in recs]
             sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
-            rows.append([corpus, model, len(recs), f"{m.group(1)} +- {m.group(2)}" if m else "-",
-                         f"{statistics.mean(refs):.2f} +- {statistics.stdev(refs):.2f}",
-                         f"{statistics.mean(vals):.2f} +- {sd:.2f}",
-                         "graph: crop 379" if recs[0]["graph"] else ""])
-        parts.append("### Table 6 (mean +- sd of top-1 over seeds)\n\n" + md_table(
-            ["Corpus", "Model", "Seeds", "Paper", "Manifest runs", "Reproduced", "Note"], rows))
+            rows.append([corpus, model, len(recs), f"{m.group(1)} ± {m.group(2)}" if m else "-",
+                         f"{statistics.mean(vals):.2f} ± {sd:.2f}", "graph: crop 379" if recs[0]["graph"] else ""])
+        parts.append("## Table 6 (mean ± sd of top-1 over seeds)\n\n" + md_table(
+            ["Corpus", "Model", "Seeds", "Paper", "Reproduced", "Note"], rows))
     if "Table 5" in wanted:
         rows = [[rec["model"], rec["run"], f"{PAPER_PARAMS_M[rec['model']]:.2f}M", f"{rec['params']:,}",
-                 f"{rec['params_config']:,}" if rec["params_config"] else "-",
                  "within 0.01M" if abs(rec["params"] / 1e6 - PAPER_PARAMS_M[rec["model"]]) <= 0.01 + 1e-9
-                 else "DIFFERS"]
+                 else "differs"]
                 for rec in sorted(records, key=lambda r: (r["model"], r["run"]))
                 if rec["corpus"] == "WLASL100" and rec["model"] in PAPER_PARAMS_M
                 and ("Table 5" in rec["tables"] or "Table 2" in rec["tables"])]
         if rows:
-            parts.append("### Table 5: parameters (WLASL100, 100-sign head)\n\n" + md_table(
-                ["Model", "Run", "Paper", "Rebuilt (trainable)", "config.json num_parameters", "Status"], rows))
+            parts.append("## Table 5: parameters (WLASL100, 100-sign head)\n\n" + md_table(
+                ["Model", "Run", "Paper", "Reproduced (trainable)", "Status"], rows))
         if extra.get("onnx"):
             o = extra["onnx"]
             parts.append(
-                "### Table 5: released ONNX export\n\n" + md_table(
+                "## Table 5: released ONNX export\n\n"
+                f"The released export (fixed `{o['input_shape']}` input) against the PyTorch weights of `{o['run']}`; "
+                "the fixed-length top-1 is a consistency check, not a paper number.\n\n" + md_table(
                     ["Check", "Result"],
                     [["input", "x " + str(o["input_shape"])],
                      ["WLASL100 test clips (cropped / zero-padded to the input length)", o["clips"]],
@@ -322,14 +347,8 @@ def build_report(records, wanted, extra):
                      ["top-1 at fixed length, ONNX / PyTorch",
                       f"{o['top1_onnx_fixed_len']:.2f} / {o['top1_torch_fixed_len']:.2f}"]]))
     if extra.get("asllex"):
-        parts.append("### Section 4.4, Figures 3-4 (ASL-LEX handedness)\n\n" + md_table(
+        parts.append("## Section 4.4, Figures 3-4 (ASL-LEX handedness)\n\n" + md_table(
             ["Quantity", "Paper", "Reproduced"], asllex_rows(extra["asllex"])))
-    rows = [[rec["path"], "; ".join(sorted(rec["tables"])), _f(rec["paper"]), _f(rec["reference"]),
-             _f(rec["top1"]), _f(rec["top5"]), graph_note(rec), rec["params"], rec["status"]]
-            for rec in records]
-    parts.append("### Every released model\n\n" + md_table(
-        ["Run", "Tables", "Paper", "Manifest", "Reproduced", "Top-5", "Graph crops: mean [min, max]", "Params",
-         "Status"], rows))
     return "\n\n".join(parts) + "\n"
 
 
@@ -361,6 +380,13 @@ def main(argv=None):
     if bad:
         p.error(f"unknown table {bad}; choose from {list(TABLES)} or all")
     wanted = {TABLES[k] for k in keys}
+    need_onnx = "Table 5" in wanted
+    if need_onnx:
+        try:
+            import onnxruntime  # noqa: F401
+        except ImportError:
+            raise SystemExit("Table 5 checks the released ONNX export and needs onnxruntime: "
+                             "pip install -e '.[onnx]' (or leave out table 5)") from None
     token = download_checkpoints._token()
     if token:
         os.environ.setdefault("HF_TOKEN", token)
@@ -368,10 +394,10 @@ def main(argv=None):
     ckroot = root / "checkpoints"
 
     rows = read_manifest(a.repo_id, a.revision, token)
-    pths = [r for r in rows if r["path"].endswith("model.pth") and row_tables(r) & wanted]
+    pths, unisign_rows = select_rows(rows, wanted)
     run_prefixes = sorted({r["path"].rsplit("/", 1)[0] for r in pths})
-    need_onnx = "Table 5" in wanted
-    print(f"{len(pths)} released models in {sorted(wanted)}")
+    print(f"{len(pths)} released models in {sorted(wanted)}"
+          + (f" (+{len(unisign_rows)} Uni-Sign runs: released metric only)" if unisign_rows else ""))
     dl = ["--repo-id", a.repo_id, "--output-root", str(root), "--run", *[x.split("/")[-1] for x in run_prefixes]]
     if a.revision:
         dl += ["--revision", a.revision]
@@ -401,10 +427,22 @@ def main(argv=None):
         rec["status"] = status(rec)
         records.append(rec)
         crop = f"  crops {rec['crop_mean']:.2f} [{rec['crop_min']:.2f}, {rec['crop_max']:.2f}]" if rec["graph"] else ""
-        print(f"[{i}/{len(pths)}] {rec['path']:<58} paper {_f(rec['paper']):>6}  manifest {rec['reference']:6.2f}  "
+        print(f"[{i}/{len(pths)}] {rec['path']:<58} paper {_f(rec['paper']):>6}  "
               f"reproduced {rec['top1']:6.2f}{crop}  {rec['status']}", flush=True)
 
-    extra = {}
+    extra = {"unisign": [unisign_record(r) for r in unisign_rows]} if unisign_rows else {}
+    out_json = Path(a.json) if a.json else root / "eval" / f"reproduce_{'_'.join(keys)}.json"
+
+    def write_outputs():
+        report = build_report(records, wanted, extra)
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps({"records": records, **extra}, indent=1))
+        if a.report:
+            Path(a.report).parent.mkdir(parents=True, exist_ok=True)
+            Path(a.report).write_text(report)
+        return report
+
+    write_outputs()  # scores are kept even if a later step fails
     if need_onnx:
         onnx_row = next(r for r in rows if r["path"] == ONNX_FILE)
         # the export of the WLASL100 seed-379 PocketSign weights (Table 5 latency model)
@@ -412,24 +450,19 @@ def main(argv=None):
                    and x["model"] == "pocketsign" and x["seed"] == onnx_row["seed"] and "Table 5" in row_tables(x))
         extra["onnx"] = check_onnx(ckroot / ONNX_FILE, ckroot / src["path"].rsplit("/", 1)[0],
                                    ensure_test_split(onnx_row["corpus"], token))
+        extra["onnx"]["run"] = src["path"].split("/")[-2]
         print("ONNX:", json.dumps(extra["onnx"]))
     if "Fig3-4, Sec4.4" in wanted:
         run = next(r for r in pths if "Fig3-4, Sec4.4" in row_tables(r))
         extra["asllex"] = run_asllex(ckroot / run["path"].rsplit("/", 1)[0], split_path("WLASL100", "test"),
                                      root / "eval" / "asllex.json")
 
-    report = build_report(records, wanted, extra)
+    report = write_outputs()
     print()
     print(report)
-    n_bad = sum(rec["status"] == "DIFFERS" for rec in records)
-    print(f"{len(records)} models scored in {time.time() - t0:.0f} s; {n_bad} differ beyond {TOL} points "
-          f"from both the manifest and the paper")
-    out_json = Path(a.json) if a.json else root / "eval" / f"reproduce_{'_'.join(keys)}.json"
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps({"records": records, **extra}, indent=1))
-    if a.report:
-        Path(a.report).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.report).write_text(report)
+    n_bad = sum(rec["status"].startswith("differs") for rec in records)
+    print(f"{len(records)} models scored in {time.time() - t0:.0f} s; {n_bad} differ from the paper by more than "
+          f"{TOL} points")
     return records, extra
 
 

@@ -133,9 +133,8 @@ Apache-2.0 but were trained on non-commercial data (e.g. COCO-WholeBody).
 
 ```bibtex
 @inproceedings{hanampa2027pocketsign,
-  title     = {PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
-  author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and
-               Martinez, Harvy and Bejarano, Gissella},
+  title     = {{PocketSign}: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
+  author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
   note      = {Under review}
@@ -160,3 +159,5 @@ Apache-2.0 but were trained on non-commercial data (e.g. COCO-WholeBody).
   year      = {2022}
 }
 ```
+
+\* Viviana Selenia Hanampa Castillo and Cristian Lazo Quispe contributed equally.

@@ -15,7 +15,7 @@ def _release(tmp_path, num_classes=5):
     torch.save(m.state_dict(), tmp_path / "model.pth")
     cfg = {"build_model": {"name": "signert", "num_classes": num_classes, "hidden_dim": 192, "num_heads": 4,
                            "num_layers_1": 3, "dim_feedforward_encoder": 64, "dropout": 0.3},
-           "id2label": {str(i): f"SIGN{i}" for i in range(num_classes)}}
+           "corpus": "LSP-132", "id2label": {str(i): f"SIGN{i}" for i in range(num_classes)}}
     (tmp_path / "config.json").write_text(json.dumps(cfg))
     return m
 

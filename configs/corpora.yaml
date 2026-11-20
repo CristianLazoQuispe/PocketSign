@@ -1,7 +1,8 @@
 # The four corpora of the paper (Table 1). `split_dir` holds <prefix>-{Train,Val,Test}.hdf5 in the 96-keypoint
 # layout (groups: data [T, 2, 96], label, video_name). See docs/data.md for how to obtain each corpus.
 #
-# is_right_dominant: 1 for every corpus in the paper (no horizontal flip; random non-dominant region drop).
+# is_right_dominant: 1 for every corpus in the paper (no horizontal flip; random non-dominant region drop), except
+#                    the LSA64 baseline seeds 380 / 381 (see configs/paper_runs.yaml).
 # source_135: where the 135-point file of the public pose release lives under ${PS_DATA_ROOT}/pose-action-recognition
 #             (scripts/data/select_96_from_135.py converts it, bit-exactly, into the 96-point files below).
 corpora:

@@ -28,15 +28,20 @@ files cut to 96 keypoints by `scripts/data/select_96_from_135.py`), re-scores ev
   weights it was exported from, on every WLASL100 test clip;
 - `4.4`: `asllex_handedness.py` on the released interpretability checkpoint (Section 4.4, Figures 3-4).
 
-`--table all` scores the 70 released models in under 10 minutes on one GPU (`--device cpu` works too). The output
-of a full run is in [reproduction_report.md](reproduction_report.md). Two kinds of run are scored with specific
-settings, chosen automatically from the run's `config.json`:
+`--table all` scores the 70 released PocketSign and baseline models in under 10 minutes on one GPU (`--device cpu`
+works too); the three released Uni-Sign_CSL fine-tunes are scored with `scripts/unisign/eval.sh` (Table 3 below).
+The output of a full run is in [reproduction_report.md](reproduction_report.md) (GPU, torch 2.2.1). On another
+device or torch version, SPOTER* and SiLT* on MSASL100 can move by one test clip, and the graph-baseline crop
+ranges change. Three kinds of run are scored with specific settings, chosen automatically from the run's
+`config.json`:
 
 - **Table 4 WLASL100 / MSASL100 (`legacy_*` runs)**: evaluated with `--legacy-pad-pooling 1 --batch-size 64`
   (gate and mean-pooling over the padded length, as in training).
 - **Graph baselines** (GCN-BERT*, Pose-TGCN*): they read a random 50-frame crop of every longer clip, so each is
   scored over `--crop-seeds` crops (default 30, seeds 379, 380, ...) and the released value is checked against
   that range.
+- **SPOTER\*, SiLT\***: their decoder attends to the padded frames, so their test scores depend on the test batch
+  size; the paper numbers are at batch 64, which `reproduce_paper.py` and `evaluate_checkpoint.py` use by default.
 
 ## The common recipe
 
@@ -126,7 +131,8 @@ The WLASL100 and MSASL100 rows are the released `legacy_*` runs (MSASL100 with a
 `evaluate_checkpoint.py --legacy-pad-pooling 1 --batch-size 64`; `reproduce_paper.py --table 4` does this
 automatically, and all eight give the printed numbers.
 
-Controls of Section 4.2.2 (WLASL100, same protocol):
+Controls of Section 4.2.2 (WLASL100, this code, 2,000 epochs, seed 379; they are compared with the WLASL100
+CLS-token pair of Table 4, 74.42 / 83.72, which are `legacy_*` runs):
 
 ```bash
 bash scripts/train/controls_gate.sh                   # static gate (77.91) and no gate with FF 128 (75.19)
@@ -140,10 +146,19 @@ python scripts/eval/latency_bench.py --out outputs/latency.json
 ```
 
 Batch 1, 55 frames (50 for the graph models), 30 warm-up and 300 timed runs, median, CPU on one thread (and the
-GPU with synchronisation, if present). Times depend on the machine; the ranking and the ratios carry over. The
-browser timing used an ONNX export (`scripts/eval/export_onnx.py`; the released `onnx/pocketsign_WLASL100.onnx`
-is the file that was timed, input `[1, 55, 192]`). Uni-Sign's time was measured with its own inference code (pose
-encoder + mT5 decoding) and is not reproduced by this script.
+GPU with synchronisation, if present). Trained weights do not change the time. Times depend on the machine; the
+ranking and the ratios carry over. The browser timing used the released `onnx/pocketsign_WLASL100.onnx`
+(PocketSign, WLASL100 seed 379): a single input `x` of fixed shape `[1, 55, 192]`, without a padding mask, so a
+shorter clip zero-padded to 55 frames is not scored as it is by the PyTorch model. This reproduces it exactly:
+
+```bash
+python scripts/download_checkpoints.py --run v2_wlasl100_bucket      # WLASL100 seed 379
+python scripts/eval/export_onnx.py --run-dir '${PS_OUTPUT_ROOT}/checkpoints/WLASL100/pocketsign/v2_wlasl100_bucket' \
+    --fixed-frames 55 --no-mask --out pocketsign_WLASL100.onnx
+```
+
+Without these two options the script exports a `[1, 300, 192]` input plus a `padding_mask` input. Uni-Sign's time was measured with its own
+inference code (pose encoder + mT5 decoding) and is not reproduced by this script.
 
 ## Table 6: variation over seeds
 

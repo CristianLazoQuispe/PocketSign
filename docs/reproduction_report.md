@@ -13,10 +13,16 @@ Status: **exact** = same value to 0.01. **in crop range** = GCN-BERT* and Pose-T
 longer clips; the paper value lies within the range over 30 crop seeds (379-408), and Table 6 graph rows are
 reported at crop seed 379.
 
-Known difference: MSASL100 SPOTER* (Table 2) gives 68.69 against the paper's 68.56 (1 of 757 test clips).
+Environment of this report: GPU, torch 2.2.1, test batch 64. SPOTER* and SiLT* scores depend on the test batch size
+(their decoder attends to the padded frames); the paper numbers are at batch 64.
 
-Not covered: the Uni-Sign rows of Table 3 (see `scripts/unisign/`) and the latency columns of Table 5, which
-depend on the machine (`scripts/eval/latency_bench.py`).
+Known difference: MSASL100 SPOTER* (Table 2) gives 68.69 against the paper's 68.56 (1 of 757 test clips). On
+another device or torch version, MSASL100 SPOTER* and SiLT* can move by one test clip and the graph-baseline crop
+ranges change.
+
+Not re-scored: the Uni-Sign_CSL rows of Table 3 (their released metric is compared with the paper; score them with
+`scripts/unisign/eval.sh`). Not covered: the latency columns of Table 5, which depend on the machine
+(`scripts/eval/latency_bench.py`).
 
 ## Table 2 (top-1 / top-5)
 
@@ -49,6 +55,15 @@ depend on the machine (`scripts/eval/latency_bench.py`).
 |---|---|---|---|---|---|
 | LSA64 | pocketsign | fo_lsa64_pocket_s382 | 99.69 | 99.69 | exact |
 | LSP-132 | pocketsign | fo_p132_pocket_s381 | 81.28 | 81.28 | exact |
+
+## Table 3: Uni-Sign_CSL (released metric, not re-scored; see scripts/unisign/eval.sh)
+
+| Corpus | Model | Run | Paper | Released |
+|---|---|---|---|---|
+| LSA64 | unisign_csl | original_protocol_20ep_s42 | 96.25 | 96.25 |
+| LSA64 | unisign_csl | our_criterion_2000ep | 96.25 | 96.25 |
+| LSP-132 | unisign_csl | original_protocol_20ep_s42 | 81.49 | 81.49 |
+| LSP-132 | unisign_csl | our_criterion_s42 | 82.87 | 82.87 |
 
 ## Table 4 (top-1)
 

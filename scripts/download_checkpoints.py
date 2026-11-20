@@ -16,8 +16,9 @@ several values (case-insensitive) and filters combine with AND.
 ``--table`` matches the ``paper_table`` column (``"Table 2"``, ``"Table 3"``, ``"Table 4"``, ``"Table 5"``,
 ``"Table 6"``, ``"Section 4.2.2"``, ``"Fig3-4, Sec4.4"``; a bare number such as ``2`` also works). By default the
 whole run folder (weights, metrics, config) of every matching row is fetched; ``--weights-only`` keeps only
-``model.pth`` and ONNX files. For a private repo, set ``HF_TOKEN`` (or ``HUGGINGFACE_TOKEN``, also read from
-``<repo>/.env``) to a token with read access.
+``model.pth`` and ONNX files. ``--all`` and ``--table 3`` include the three Uni-Sign_CSL fine-tunes (about
+3.5 GB, 1.2 GB each); ``--table 3 --model pocketsign`` skips them. For a private repo, set ``HF_TOKEN`` (or
+``HUGGINGFACE_TOKEN``, also read from ``<repo>/.env``) to a token with read access.
 """
 
 from __future__ import annotations
@@ -147,14 +148,16 @@ def main(argv=None) -> None:
         default=None,
         help="default: $PS_OUTPUT_ROOT (environment or .env), files go to <root>/checkpoints/",
     )
-    ap.add_argument("--table", nargs="+", help='"Table 2" ... "Table 6", "Section 4.2.2", or a number')
+    ap.add_argument(
+        "--table", nargs="+", help='"Table 2" ... "Table 6", "Section 4.2.2", or a number (3 includes ~3.5 GB Uni-Sign)'
+    )
     ap.add_argument("--corpus", nargs="+", help="WLASL100 MSASL100 LSP-132 LSA64")
     ap.add_argument(
         "--model", nargs="+", help="pocketsign spoter silt gcn_bert pose_tgcn ablation_* control_* unisign_csl"
     )
     ap.add_argument("--seed", nargs="+", type=int)
     ap.add_argument("--run", nargs="+", help="run (experiment) names, e.g. fo_p132_pocket_s381")
-    ap.add_argument("--all", action="store_true", help="every file of the manifest")
+    ap.add_argument("--all", action="store_true", help="every file of the manifest (includes ~3.5 GB Uni-Sign weights)")
     ap.add_argument("--weights-only", action="store_true", help="only model.pth / .onnx files")
     ap.add_argument("--list", action="store_true", help="print the selection and exit")
     ap.add_argument("--force", action="store_true", help="re-download files that already verify")

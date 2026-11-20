@@ -85,6 +85,14 @@ html[data-release="public"] .prerelease-only { display: none !important; }
 .btn small { font-size: 11.5px; font-weight: 500; opacity: .85; margin-left: 2px; }
 .btn.is-disabled { background: #6b7076; cursor: default; }
 .btn.is-disabled:hover { background: #6b7076; }
+/* Pre-release: links to the still-private code, models, dataset and demo look and act disabled. */
+html[data-release="pre"] .btn.gated, html[data-release="pre"] .btn.gated:hover { background: #6b7076; cursor: default; pointer-events: none; }
+html[data-release="pre"] a.gated:not(.btn) { color: var(--muted); pointer-events: none; }
+/* Phones: the hero figure keeps a readable width and scrolls sideways. */
+@media (max-width: 720px) {
+  #hero-fig { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #hero-fig img { width: 700px !important; max-width: none; }
+}
 .note-center { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
 .section { padding: 44px 0; }
 .section + .section { border-top: 1px solid #f0f1f3; }

@@ -42,13 +42,11 @@ preferred-citation:
       family-names: Martinez
     - given-names: Gissella
       family-names: Bejarano
-  collection-title: "Proceedings of the International Conference on Computer Vision Theory and Applications (VISAPP 2027)"
+  collection-title: "Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)"
   conference:
     name: "VISAPP 2027"
   publisher:
     name: SCITEPRESS
   year: 2027
-  # PLACEHOLDERS: replace doi, start and end (pages) once the proceedings are published
-  doi: "10.5220/0000000000"
-  start: 0
-  end: 0
+  notes: "Under review"
+  # TODO(camera-ready): add doi, start and end (pages) once the proceedings are published

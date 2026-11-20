@@ -42,7 +42,9 @@ No dataset video frame appears on the page. Figure 3 shows skeletons drawn from 
 Until the release, the page is public by URL but hidden from search engines and labelled as pre-release:
 
 - `<html data-release="pre">`: every element with class `prerelease-only` is shown (the "under review"
-  label next to the venue, the notes that code, models, dataset and demo are private);
+  label next to the venue, the notes and "private" labels on code, models, dataset and demo);
+- links with class `gated` (code, models, dataset, demo) are greyed out and not clickable (`style.css`,
+  `main.js`); they become normal links when `data-release="public"`;
 - `<meta name="robots" content="noindex, nofollow">` in `index.html`;
 - `robots.txt` with `Disallow: /`.
 

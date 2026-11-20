@@ -1,79 +1,73 @@
-# Which training run produced each number of the paper (VISAPP 2027 submission #310).
-# run: the run's --experiment_name in the authors' original results (two snapshots: `fc` = the main code
-#      base, `ps` = its Pocket-sign extension, where the LSP-132 PocketSign runs were trained, `x18` = a later
-#      checkout that ran the LSA64 baseline seeds 380 / 381 with flip on and length grouping);
-#      the released weights (Hugging Face CristianLazoQuispe/PocketSign-models) keep this name as <run>.
-# top1/top5: per-instance test accuracy (%) read from the run's final_metrics.json; every value below was
-#      checked against the paper's tables. The recipe of each table is in scripts/train/.
-# null run: the number is in the paper but its run is not in the snapshots (see open_issues).
+# Which training run produced each number of the paper (VISAPP 2027 submission).
+# run: the run's --experiment_name; the released weights (Hugging Face CristianLazoQuispe/PocketSign-models) keep
+#      this name as <corpus>/<model>/<run>/.
+# top1/top5: per-instance test accuracy (%) from the run's final_metrics.json, equal to the paper's tables.
+# The recipe of each table is in scripts/train/.
 
 table2:  # top-1 / top-5, best run per cell
   WLASL100:
-    pocketsign: {run: v2_wlasl100_bucket_s380, snapshot: fc, seed: 380, top1: 79.46, top5: 94.96}
-    spoter:     {run: v5_wlasl100_spoter, snapshot: fc, seed: 379, top1: 70.54, top5: 89.92}
-    silt:       {run: b_wlasl100_silt, snapshot: fc, seed: 379, top1: 72.09, top5: 91.09}
-    gcn_bert:   {run: b_wlasl100_gcn_bert_s381, snapshot: fc, seed: 381, top1: 74.42, top5: 91.47}
-    pose_tgcn:  {run: b_wlasl100_pose_tgcn_s380, snapshot: fc, seed: 380, top1: 78.29, top5: 90.70}
+    pocketsign: {run: v2_wlasl100_bucket_s380, seed: 380, top1: 79.46, top5: 94.96}
+    spoter:     {run: v5_wlasl100_spoter, seed: 379, top1: 70.54, top5: 89.92}
+    silt:       {run: b_wlasl100_silt, seed: 379, top1: 72.09, top5: 91.09}
+    gcn_bert:   {run: b_wlasl100_gcn_bert_s381, seed: 381, top1: 74.42, top5: 91.47}
+    pose_tgcn:  {run: b_wlasl100_pose_tgcn_s380, seed: 380, top1: 78.29, top5: 90.70}
   MSASL100:
-    pocketsign: {run: v2_msasl100_bucket, snapshot: fc, seed: 379, top1: 77.94, top5: 91.02}
-    spoter:     {run: b_msasl100_spoter, snapshot: fc, seed: 379, top1: 68.56, top5: 86.00}
-    silt:       {run: b_msasl100_silt, snapshot: fc, seed: 379, top1: 68.96, top5: 84.41}
-    gcn_bert:   {run: b_msasl100_gcn_bert, snapshot: fc, seed: 379, top1: 66.45, top5: 83.88}
-    pose_tgcn:  {run: b_msasl100_pose_tgcn, snapshot: fc, seed: 379, top1: 68.96, top5: 86.00}
+    pocketsign: {run: v2_msasl100_bucket, seed: 379, top1: 77.94, top5: 91.02}
+    spoter:     {run: b_msasl100_spoter, seed: 379, top1: 68.56, top5: 86.00}
+    silt:       {run: b_msasl100_silt, seed: 379, top1: 68.96, top5: 84.41}
+    gcn_bert:   {run: b_msasl100_gcn_bert, seed: 379, top1: 66.45, top5: 83.88}
+    pose_tgcn:  {run: b_msasl100_pose_tgcn, seed: 379, top1: 68.96, top5: 86.00}
   LSP-132:
-    pocketsign: {run: fo_p132_pocket_s381, snapshot: ps, seed: 381, top1: 81.28, top5: 86.91}
-    spoter:     {run: fo_p132_base_spoter_s380, snapshot: fc, seed: 380, top1: 77.02, top5: 84.79}
-    silt:       {run: fo_p132_base_silt_s380, snapshot: fc, seed: 380, top1: 74.89, top5: 84.79}
-    gcn_bert:   {run: fo_p132_base_gcn_bert_s380, snapshot: fc, seed: 380, top1: 71.49, top5: 85.11}
-    pose_tgcn:  {run: fo_p132_base_pose_tgcn_s381, snapshot: fc, seed: 381, top1: 80.32, top5: 85.64}
+    pocketsign: {run: fo_p132_pocket_s381, seed: 381, top1: 81.28, top5: 86.91}
+    spoter:     {run: fo_p132_base_spoter_s380, seed: 380, top1: 77.02, top5: 84.79}
+    silt:       {run: fo_p132_base_silt_s380, seed: 380, top1: 74.89, top5: 84.79}
+    gcn_bert:   {run: fo_p132_base_gcn_bert_s380, seed: 380, top1: 71.49, top5: 85.11}
+    pose_tgcn:  {run: fo_p132_base_pose_tgcn_s381, seed: 381, top1: 80.32, top5: 85.64}
   LSA64:
-    pocketsign: {run: fo_lsa64_pocket_s382, snapshot: ps, seed: 382, top1: 99.69, top5: 100.00}
-    spoter:     {run: fo_lsa64_base_spoter_s379, snapshot: fc, seed: 379, top1: 96.88, top5: 99.38}
-    silt:       {run: fo_lsa64_base_silt_s379, snapshot: fc, seed: 379, top1: 99.38, top5: 100.00}
-    gcn_bert:   {run: lsa64_base_gcn_bert_s381, snapshot: x18, seed: 381, top1: 97.81, top5: 99.38}
-    pose_tgcn:  {run: fo_lsa64_base_pose_tgcn_s379, snapshot: fc, seed: 379, top1: 99.38, top5: 100.00}
+    pocketsign: {run: fo_lsa64_pocket_s382, seed: 382, top1: 99.69, top5: 100.00}
+    spoter:     {run: fo_lsa64_base_spoter_s379, seed: 379, top1: 96.88, top5: 99.38}
+    silt:       {run: fo_lsa64_base_silt_s379, seed: 379, top1: 99.38, top5: 100.00}
+    gcn_bert:   {run: lsa64_base_gcn_bert_s381, seed: 381, top1: 97.81, top5: 99.38}  # flip on, length grouping
+    pose_tgcn:  {run: fo_lsa64_base_pose_tgcn_s379, seed: 379, top1: 99.38, top5: 100.00}
 
 table4:  # gate ablation, top-1; LSP-132 / LSA64: 2,000-epoch protocol, seed 379
   LSP-132:
-    meanpool_nogate: {run: fo_p132_t6_meanpool, snapshot: fc, model: encoder_only_pos, top1: 75.53}
-    meanpool_gate:   {run: fo_p132_t6_meanpool_gate, snapshot: fc, model: encoder_only_pos_attmap, top1: 79.47}
-    cls_nogate:      {run: fo_p132_t6_cls, snapshot: fc, model: cls_only_pos, top1: 80.53}
-    cls_gate:        {run: fo_p132_t6_cls_gate, snapshot: fc, model: signert, top1: 80.74}
+    meanpool_nogate: {run: fo_p132_t6_meanpool, model: encoder_only_pos, top1: 75.53}
+    meanpool_gate:   {run: fo_p132_t6_meanpool_gate, model: encoder_only_pos_attmap, top1: 79.47}
+    cls_nogate:      {run: fo_p132_t6_cls, model: cls_only_pos, top1: 80.53}
+    cls_gate:        {run: fo_p132_t6_cls_gate, model: signert, top1: 80.74}
   LSA64:
-    meanpool_nogate: {run: fo_lsa64_t6_meanpool, snapshot: fc, model: encoder_only_pos, top1: 98.75}
-    meanpool_gate:   {run: fo_lsa64_t6_meanpool_gate, snapshot: fc, model: encoder_only_pos_attmap, top1: 99.38}
-    cls_nogate:      {run: fo_lsa64_t6_cls, snapshot: fc, model: cls_only_pos, top1: 100.00}
-    cls_gate:        {run: fo_lsa64_t6_cls_gate, snapshot: fc, model: signert, top1: 100.00}
-  # WLASL100 / MSASL100 rows: an earlier code version (2025 record, hash-named runs), released as legacy_<hash>
-  # (lowest-val-loss weights from W&B); scored with --legacy-pad-pooling 1 --batch-size 64 all 8 give these numbers.
+    meanpool_nogate: {run: fo_lsa64_t6_meanpool, model: encoder_only_pos, top1: 98.75}
+    meanpool_gate:   {run: fo_lsa64_t6_meanpool_gate, model: encoder_only_pos_attmap, top1: 99.38}
+    cls_nogate:      {run: fo_lsa64_t6_cls, model: cls_only_pos, top1: 100.00}
+    cls_gate:        {run: fo_lsa64_t6_cls_gate, model: signert, top1: 100.00}
+  # WLASL100 / MSASL100 rows: legacy_<hash> runs, whose gate and mean pooling average over the padded length;
+  # scored with --legacy-pad-pooling 1 --batch-size 64 they give these numbers.
   WLASL100: {runs: [legacy_13bfb873, legacy_e5928936, legacy_75928b0a, legacy_707b2795], top1: [73.26, 80.23, 74.42, 83.72]}
   MSASL100: {runs: [legacy_a0673b25, legacy_25e9eb41, legacy_77aaa66a, legacy_5202e7a9], top1: [78.47, 82.56, 81.77, 84.94],
              note: "3.35M configuration: 64 heads, 6 layers, FF 1024"}
-  controls_WLASL100:  # Section 4.2.2, 2,000-epoch protocol, seed 379
-    static_gate:   {run: v5_ctl_wlasl100_staticgate, snapshot: fc, top1: 77.91}
-    nogate_ffn128: {run: v5_ctl_wlasl100_nogate_ffn128, snapshot: fc, top1: 75.19}
+  controls_WLASL100:  # Section 4.2.2, 2,000-epoch protocol, seed 379; reference: the WLASL100 CLS pair above
+    static_gate:   {run: v5_ctl_wlasl100_staticgate, top1: 77.91}
+    nogate_ffn128: {run: v5_ctl_wlasl100_nogate_ffn128, top1: 75.19}
 
-table3:  # Uni-Sign_CSL (seed 42); weights not released (1.18 GB each), metrics and logs are
+table3:  # Uni-Sign_CSL (seed 42), released as <corpus>/unisign_csl/<run>/; LSA64 our_criterion_2000ep: metrics only
   LSP-132:
     pocketsign: fo_p132_pocket_s381                     # 81.28
-    unisign_our_criterion: {top1: 82.87, protocol: "2,000-epoch schedule, first 200 epochs, min 80-epoch MA dev loss"}
-    unisign_original_protocol: {top1: 81.49, protocol: "20 epochs, best dev accuracy"}
+    unisign_our_criterion: {run: our_criterion_s42, top1: 82.87,
+                            protocol: "2,000-epoch schedule, first 200 epochs, min 80-epoch MA dev loss"}
+    unisign_original_protocol: {run: original_protocol_20ep_s42, top1: 81.49, protocol: "20 epochs, best dev accuracy"}
   LSA64:
     pocketsign: fo_lsa64_pocket_s382                    # 99.69
-    unisign_our_criterion: {top1: 96.25}
-    unisign_original_protocol: {top1: 96.25}
+    unisign_our_criterion: {run: our_criterion_2000ep, top1: 96.25}
+    unisign_original_protocol: {run: original_protocol_20ep_s42, top1: 96.25}
 
-table5:  # latency: the WLASL100 checkpoints (100-sign head) of these runs, timed by scripts/eval/latency_bench.py
-  pocketsign: v2_wlasl100_bucket
-  encoder_only: v2_wlasl100_bucket   # architecture only (cls_only_pos), weights irrelevant for timing
-  spoter: b_wlasl100_spoter
-  silt: b_wlasl100_silt
-  gcn_bert: b_wlasl100_gcn_bert
-  pose_tgcn: b_wlasl100_pose_tgcn
+table5:  # latency: scripts/eval/latency_bench.py builds each architecture with a 100-sign head; weights do not change
+         # the time. Browser: onnx/pocketsign_WLASL100.onnx, exported from this run (seed 379, a Table 6 seed):
+  onnx_export: v2_wlasl100_bucket
 
 table6:  # mean +- sd of top-1 over seeds
   LSP-132:
-    pocketsign: [fo_p132_pocket_s379, fo_p132_pocket_s380, fo_p132_pocket_s381]            # 81.06 +- 0.28 (ps)
+    pocketsign: [fo_p132_pocket_s379, fo_p132_pocket_s380, fo_p132_pocket_s381]            # 81.06 +- 0.28
     pose_tgcn: [fo_p132_base_pose_tgcn_s379, fo_p132_base_pose_tgcn_s380, fo_p132_base_pose_tgcn_s381]  # 78.76
     spoter: [fo_p132_base_spoter_s379, fo_p132_base_spoter_s380, fo_p132_base_spoter_s381]  # 75.04
     silt: [fo_p132_base_silt_s379, fo_p132_base_silt_s380, fo_p132_base_silt_s381]           # 74.33
@@ -85,21 +79,15 @@ table6:  # mean +- sd of top-1 over seeds
     silt: [b_wlasl100_silt, b_wlasl100_silt_s380, b_wlasl100_silt_s381]                      # 70.28
     gcn_bert: [v5_wlasl100_gcn_bert, b_wlasl100_gcn_bert_s380, b_wlasl100_gcn_bert_s381]     # 70.28
   LSA64:
-    pocketsign: [fo_lsa64_pocket_s379, fo_lsa64_pocket_s380, fo_lsa64_pocket_s381, fo_lsa64_pocket_s382]  # 98.75 +- 0.77 (ps)
+    pocketsign: [fo_lsa64_pocket_s379, fo_lsa64_pocket_s380, fo_lsa64_pocket_s381, fo_lsa64_pocket_s382]  # 98.75 +- 0.77
     pose_tgcn: [fo_lsa64_base_pose_tgcn_s379, lsa64_base_pose_tgcn_s380, lsa64_base_pose_tgcn_s381]  # 98.85 +- 0.48
     spoter: [fo_lsa64_base_spoter_s379, lsa64_base_spoter_s380, lsa64_base_spoter_s381]              # 95.62 +- 1.43
     silt: [fo_lsa64_base_silt_s379, lsa64_base_silt_s380, lsa64_base_silt_s381]                      # 97.81 +- 1.36
     gcn_bert: [fo_lsa64_base_gcn_bert_s379, lsa64_base_gcn_bert_s380, lsa64_base_gcn_bert_s381]      # 97.40 +- 0.48
-    # seed 379: fc, flip off; seeds 380 / 381: x18, flip on (--is_right_dominant=0) and --bucket_by_length=1
+    # baselines: seed 379 flip off; seeds 380 / 381 flip on (--is_right_dominant=0) and --bucket_by_length=1
 
 figures_3_4:  # Section 4.4: gate vs ASL-LEX handedness, scripts/eval/asllex_handedness.py
-  WLASL100: {run: interpretability_029b3184, snapshot: legacy, top1: 81.40,
-             source: "FinalOriginal+Flip:aug_spatial3+aug_temporal3+mixup/WLASL100_96-Train/029b3184-192-4-3-3-64-64/checkpoint_best_model.pth",
+  WLASL100: {run: interpretability_029b3184, top1: 81.40,
              reproduces: {n_signs: 84, one_two: [43, 41], p_nondominant: 0.0048, p_others_min: 0.141,
                           lr_test_vs_left_only_p: 0.057, means_one_two: [0.193, 0.452], auc_left: 0.908,
                           loo_accuracy: 0.798, majority: 0.512, figure3_left_share_candy_paint: [0.006, 0.407]}}
-
-open_issues:
-  - "LSA64 baseline seeds 380/381 (Table 6, and the Table 2 GCN-BERT* cell) were trained with flip on and length grouping; seed 379 with flip off."
-  - "Table 4 WLASL100 / MSASL100 rows and the ASL-LEX analysis (Section 4.4, Figures 3-4) used checkpoints of an earlier code version; the ASL-LEX checkpoint is released (interpretability_029b3184) and reproduces every number."
-  - "Released ONNX onnx/pocketsign_WLASL100.onnx is the browser-benchmark export (input [1, 55, 192]); scripts/eval/export_onnx.py exports [1, 300, 192] + padding_mask instead."

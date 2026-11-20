@@ -4,6 +4,10 @@ Input: a `.npy` of `[T, 133, 2]` pixel coordinates (plus `--scores` `[T, 133]`),
 pickle (`keypoints` / `scores`, already divided by width and height). Output: a `.npy` of `[T, 96, 2]` in [0, 1],
 ready for `inference/pocketsign_inference.py` or `pocketsign.data.prepare_clip`.
 
+This is the LSP-132 (Uni-Sign pipeline) conversion: hand points scored below 0.44 are zeroed. For WLASL100,
+MSASL100 and LSA64 use `inference/pocketsign_inference.py` (`extract_video` / `pose_to_96`), which applies the
+WholeBodyPose filter those corpora were extracted with.
+
 To extract the keypoints from a video, rtmlib's `Wholebody` (RTMPose, 133 COCO-WholeBody points) gives, per
 frame, `keypoints [n_people, 133, 2]` and `scores [n_people, 133]`; keep the first person and stack the frames
 (see inference/examples/video_to_prediction.py).
@@ -31,7 +35,8 @@ def main(argv=None):
     p.add_argument("--scores", default=None, help=".npy [T,133] RTMPose scores (for a .npy input)")
     p.add_argument("--width", type=float, default=None, help="frame width, to normalise pixel coordinates")
     p.add_argument("--height", type=float, default=None)
-    p.add_argument("--hand-threshold", type=float, default=0.44, help="hand points below this score -> (0, 0)")
+    p.add_argument("--hand-threshold", type=float, default=0.44,
+                   help="LSP-132 pipeline: hand points below this score -> (0, 0)")
     a = p.parse_args(argv)
 
     if a.input.endswith(".pkl"):

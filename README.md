@@ -17,7 +17,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
 [![Weights and data: CC BY-NC-SA 4.0](https://img.shields.io/badge/Weights%20%26%20data-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-<img src="docs/assets/accuracy_vs_size.svg" alt="Top-1 accuracy against parameter count (log scale) on WLASL100 and LSP-132. PocketSign, 0.61M parameters, is close to Uni-Sign, 587.75M parameters and pretrained, with 956 times fewer parameters; the reproduced baselines lie in between." width="900">
+<img src="docs/assets/accuracy_vs_size.svg" alt="Top-1 accuracy against parameter count (log scale) on WLASL100 and LSP-132. On LSP-132, PocketSign (0.61M parameters) is within 1.6 points of the pretrained Uni-Sign_CSL (587.75M); on WLASL100, Uni-Sign_ASL, pretrained on ASL, is 12.8 points ahead. The reproduced baselines lie below PocketSign." width="900">
 
 </div>
 
@@ -27,8 +27,9 @@ Most sign languages have no large corpus to pretrain on. **PocketSign** is a **0
 transformer trained from scratch on the target language alone.
 
 - On **Peruvian (LSP-132)** and **Argentinian (LSA64)** Sign Language it is comparable to Uni-Sign, a
-  **956× larger** model pretrained on 1,985 hours of Chinese Sign Language (81.28 vs 81.49 top-1 under
-  Uni-Sign's own protocol; 99.69 vs 96.25 on LSA64).
+  **956× larger** model pretrained on 1,985 hours of Chinese Sign Language: on LSP-132, 81.28 vs 82.87 top-1
+  under our checkpoint rule (not significant, p = 0.13) and vs 81.49 under Uni-Sign's own protocol; on LSA64,
+  99.69 vs 96.25.
 - It recognises a sign in **about 1–4 ms on a CPU or in a web browser** (2.46 MB model).
 - A per-clip **keypoint gate** weights each of its 96 input keypoints, so every prediction can be drawn
   back onto the body; on ASL it separates one- from two-handed signs (AUC 0.91).
@@ -45,6 +46,9 @@ Per-instance top-1 (%) on the test splits. `*` reproduced in our pipeline with t
 | Pose-TGCN* | 3.60M | 78.29 | 68.96 | 80.32 | 99.38 |
 | **PocketSign** | **0.61M** | **79.46** | **77.94** | **81.28** | **99.69** |
 
+LSA64 GCN-BERT*: best of three seeds, from a run trained with horizontal flip and length grouping (the other
+baseline cells: no flip, no length grouping; see `configs/paper_runs.yaml`).
+
 Uni-Sign comparison (Table 3), latency (Table 5), the gate ablation (Table 4), seed means (Table 6) and
 the interpretability analysis (Section 4.4) are in [docs/reproduce.md](docs/reproduce.md); every
 checkpoint behind them is listed in the models repo's `MANIFEST.csv`.
@@ -58,7 +62,7 @@ sign video and see the top-5 signs and the gate on the skeleton.
 
 ```bash
 git clone https://github.com/CristianLazoQuispe/PocketSign.git && cd PocketSign
-pip install -e '.[train,hf,dev]'
+pip install -e '.[train,hf,onnx,dev]'
 cp .env.example .env                                         # set PS_DATA_ROOT and PS_OUTPUT_ROOT
 pytest -q                                                    # no GPU needed
 python scripts/download_checkpoints.py --table 2 --model pocketsign   # the four Table 2 models
@@ -68,6 +72,7 @@ python scripts/download_checkpoints.py --table 2 --model pocketsign   # the four
 from pocketsign_inference import PocketSignPredictor   # run from inference/
 predictor = PocketSignPredictor.from_hub("LSP-132")    # sha256-checked download
 result = predictor.predict(keypoints)                  # [T, 96, 2] or [T, 133, 2], in [0, 1]
+result = predictor.predict_video("clip.mp4")            # same keypoint extraction as the training corpus
 result["top_k"], result["gate_regions"]
 ```
 
@@ -115,9 +120,9 @@ Details: [docs/LICENSING.md](docs/LICENSING.md); third-party code and data: [THI
 @inproceedings{hanampa2027pocketsign,
   title     = {{PocketSign}: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages},
   author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
-  booktitle = {Proceedings of the International Conference on Computer Vision Theory and Applications (VISAPP)},
+  booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
-  publisher = {SCITEPRESS}
+  note      = {Under review}
 }
 ```
 

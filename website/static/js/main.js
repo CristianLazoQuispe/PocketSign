@@ -7,6 +7,11 @@
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  /* ---------- Pre-release: private resources are not focusable links ---------- */
+  if (document.documentElement.getAttribute('data-release') === 'pre') {
+    $all('a.gated').forEach(function (a) { a.setAttribute('aria-disabled', 'true'); a.setAttribute('tabindex', '-1'); });
+  }
+
   /* ---------- Figure 2: hover / focus tooltip ---------- */
   var tip = $('#paTip');
   function showTip(g, x, y) {
