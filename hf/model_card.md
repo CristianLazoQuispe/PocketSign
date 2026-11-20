@@ -187,8 +187,13 @@ use only. The Uni-Sign_CSL fine-tunes are derived from the released Uni-Sign_CSL
 https://huggingface.co/ZechengLi19/Uni-Sign), which are themselves CC BY-NC 4.0; please credit Uni-Sign
 as well as this work when you use them (change: fine-tuned for isolated sign recognition on LSP-132 /
 LSA64). The code is Apache 2.0, in the [GitHub repository](https://github.com/CristianLazoQuispe/PocketSign).
-The corpora keep their own terms (WLASL, MS-ASL, LSA64, PUCP-305, Aprendo en Casa); see the dataset card
-of LSP-132-pose for the Peruvian data.
+The required attribution is citing this paper (BibTeX below) and the dataset each model was trained on.
+**The terms of each original dataset also apply** (WLASL C-UDA, MS-ASL terms, LSA64 CC BY-NC-SA 4.0,
+PUCP-305, Aprendo en Casa; see the dataset card of LSP-132-pose for the Peruvian data): where they are more
+restrictive than CC BY-NC 4.0, they prevail. The weights are provided as is, without warranty or liability
+(CC BY-NC 4.0, section 5). Keypoints were extracted with RTMPose / RTMW (Apache-2.0 code); those pose weights
+were trained on non-commercial data (e.g. COCO-WholeBody, CC BY-NC 4.0), so commercial use of them is not
+guaranteed either.
 
 ## Citation
 

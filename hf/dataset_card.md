@@ -129,8 +129,10 @@ Research on isolated sign language recognition for low-resource sign languages, 
 The keypoints, labels, layout files and metadata of this repository are licensed under
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution, non-commercial (research)
 use only. See [`LICENSE`](LICENSE). The dataset is not public yet: its release is pending confirmation
-from the data owners. The clips taken from PUCP-305 and Aprendo en Casa also keep their own terms; please
-cite them (below) when using their part.
+from the data owners. The required attribution is citing the PocketSign paper (below) and, for their part, PUCP-305 and Aprendo en
+Casa. **The terms of each original source also apply** and prevail where they are more restrictive. The data
+are provided as is, without warranty or liability (CC BY-NC 4.0, section 5). Keypoints were extracted with
+RTMPose / RTMW, whose weights were trained on non-commercial data (e.g. COCO-WholeBody).
 
 ## Citation
 
