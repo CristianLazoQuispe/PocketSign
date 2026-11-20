@@ -27,9 +27,10 @@ size and flattened to 192 coordinates, which are the transformer's model dimensi
 embedding. The **keypoint gate** computes one weight in [0, 1] per coordinate from the clip's mean pose,
 `g = sigmoid(W2 relu(W1 mean_t(x)))`, and multiplies the input by it. Then a fixed sinusoidal positional
 encoding, a CLS token, 3 pre-norm encoder layers (4 heads, feed-forward 64, dropout 0.3) and a linear
-classifier on the CLS output. 615,076 parameters for 100 signs; 2.46 MB in fp32. The model's code name
-in the original training code and in run names is `SignERT` / `signert`, and the gate is
-`importance_predictor`.
+classifier on the CLS output. 615,076 parameters for 100 signs (608,128 for 64, 621,252 for 132); 2.46 MB in
+fp32. The model's code name in the original training code and in run names is `SignERT` / `signert`, and the
+gate is `importance_predictor`; [`docs/changes_from_signert.md`](docs/changes_from_signert.md) lists what the
+PocketSign work changed in that code.
 
 ## Key results
 

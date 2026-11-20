@@ -1,8 +1,8 @@
 """Stage, upload and verify the paper's checkpoints in the Hugging Face model repo.
 
-The inventory below (``RUNS``, ``METRICS_ONLY``, ``UNISIGN``, ``ONNX``) says which training run backs
-which cell of the PocketSign paper (VISAPP 2027 #310): Tables 2, 3, 4 and 6 and the two gate controls of
-Section 4.2.2. ``notes/PAPER_CHECKPOINT_MAP.md`` in the release workspace documents how every run was
+The inventory below (``RUNS``, ``METRICS_ONLY``, ``INTERPRETABILITY``, ``UNISIGN``, ``ONNX``) says which
+training run backs which cell of the PocketSign paper (VISAPP 2027 #310): Tables 2, 3, 4 and 6, the two gate
+controls of Section 4.2.2 and the interpretability analysis (Section 4.4, Figures 3-4). ``notes/PAPER_CHECKPOINT_MAP.md`` in the release workspace documents how every run was
 matched to its number. Repo layout::
 
     <corpus>/<model>/<run>/model.pth            plain state_dict (torch.load(..., weights_only=True))
@@ -28,6 +28,7 @@ Source trees are given as ``--root NAME=DIR`` (or ``$PS_SRC_<NAME>``):
     legacy    the earlier SignERT record ``Results/checkpoints``    (only CSVs are read)
     unisign   the Pocket-sign extension's ``Results`` (Uni-Sign logs)
     onnx      the folder with the browser-benchmark ONNX exports
+    x18       the LSA64 baseline seeds 380 / 381 checkout's ``Results/checkpoints`` (lsa64_extra_seeds)
 
 The HF token comes from ``$HF_TOKEN`` / ``$HUGGINGFACE_TOKEN`` or from ``HUGGINGFACE_TOKEN`` in
 ``--env-file`` (read with python-dotenv). It is never printed. The repo is always created private, and
@@ -76,6 +77,7 @@ ROOT_LABELS = {
     "legacy": "signert_legacy_Results/checkpoints",
     "unisign": "pocketsign_Results",
     "onnx": "wasmbench/models",
+    "x18": "lsa64_extra_seeds/Results/checkpoints",
 }
 SELECTED = "checkpoint_best_loss_model_meanw.pth"
 SELECTION_RULE = (
@@ -241,16 +243,22 @@ def _inventory() -> List[Run]:
             cells = [_t2("LSA64", "PocketSign", "99.69", "100.00"),
                      ("Table 3", "LSA64 PocketSign (both Uni-Sign rows)", "99.69")] + cells
         R.append(Run("LSA64", "pocketsign", f"fo_lsa64_pocket_s{s}", "ps", "signert", s, cells, pocket6))
-    R += [
-        Run("LSA64", "spoter", "fo_lsa64_base_spoter_s379", "fc", "spoter", 379,
-            [_t2("LSA64", "SPOTER*", "96.88", "99.38")], base6),
-        Run("LSA64", "silt", "fo_lsa64_base_silt_s379", "fc", "silt", 379, [_t2("LSA64", "SiLT*", "99.38", "100.00")], base6),
-        Run("LSA64", "pose_tgcn", "fo_lsa64_base_pose_tgcn_s379", "fc", "pose_tgcn", 379,
-            [_t2("LSA64", "Pose-TGCN*", "99.38", "100.00")], base6),
-        Run("LSA64", "gcn_bert", "fo_lsa64_base_gcn_bert_s379", "fc", "gcn_bert", 379, [], base6,
-            "Seed 379 of GCN-BERT* on LSA64 (97.50 / 100.00). NOT the Table 2 cell (97.81 / 99.38), whose run is "
-            "not in the results; released as the only LSA64 GCN-BERT* run."),
-    ]
+    # Baselines: seed 379 in the main code base (flip off); seeds 380 / 381 were run later in a separate
+    # checkout (root x18, `run_lsa64.sh`: same recipe but --is_right_dominant 0, i.e. flip on, and length bucketing).
+    t2_lsa = {"spoter": (379, "SPOTER*", "96.88", "99.38", "95.62 +- 1.43"),
+              "silt": (379, "SiLT*", "99.38", "100.00", "97.81 +- 1.36"),
+              "pose_tgcn": (379, "Pose-TGCN*", "99.38", "100.00", "98.85 +- 0.48"),
+              "gcn_bert": (381, "GCN-BERT*", "97.81", "99.38", "97.40 +- 0.48")}
+    x18 = {"epochs": 6000, "is_right_dominant": 0, "bucket_by_length": 1}
+    for m, (best, name, top1, top5, mean) in t2_lsa.items():
+        for s in (379, 380, 381):
+            cells = ([_t2("LSA64", name, top1, top5)] if s == best else []) + [_t6("LSA64", name, mean, "379/380/381")]
+            if s == 379:
+                R.append(Run("LSA64", m, f"fo_lsa64_base_{m}_s379", "fc", m, s, cells, base6))
+            else:
+                R.append(Run("LSA64", m, f"lsa64_base_{m}_s{s}", "x18", m, s, cells, x18,
+                             "Seeds 380/381 of the LSA64 baselines were trained in a separate checkout of the same "
+                             "code, with flip augmentation on (--is_right_dominant 0) and length bucketing."))
     # ---- Table 4 (gate ablation, 2,000-epoch protocol, seed 379) ---------------------------------------
     t4 = {
         "ablation_meanpool_nogate": ("encoder_only_pos", "mean-pooling readout, no gate"),
@@ -292,6 +300,19 @@ LEGACY_EVAL = {  # top-1 of the saved checkpoint_best_model.pth re-scored with t
     "legacy_707b2795": (81.78, 82.95), "legacy_a0673b25": (77.28, 78.20), "legacy_25e9eb41": (80.18, 80.05),
     "legacy_77aaa66a": (82.30, 82.30), "legacy_5202e7a9": (84.41, 84.02),
 }
+
+# Section 4.4 / Figures 3-4 (gate vs ASL-LEX handedness): the WLASL100 PocketSign checkpoint of the earlier code
+# version that the paper's interpretability figures read (paper sources: figures/make_handedness_logit.py,
+# make_skeleton_regions.py). Saved as checkpoint_best_model.pth only; re-scored with the released code it gives
+# 81.40 top-1 (210/258), the test_loss row of its df_merged_best_test_loss.csv, and its gates reproduce every
+# number of Section 4.4 (scripts/eval/asllex_handedness.py).
+INTERPRETABILITY = [
+    dict(corpus="WLASL100", model="pocketsign", run="interpretability_029b3184", root="legacy",
+         rel="FinalOriginal+Flip:aug_spatial3+aug_temporal3+mixup/WLASL100_96-Train/029b3184-192-4-3-3-64-64",
+         ckpt="checkpoint_best_model.pth", top1=81.40, paper_table="Fig3-4, Sec4.4",
+         paper_cell="Fig3-4, Sec4.4: gate vs ASL-LEX handedness (84 WLASL100 signs; non-dominant hand p = 0.005, "
+         "LR test p = 0.06, means 0.19 / 0.45, AUC 0.91, LOO 80% vs 51%; CANDY / PAINT 0.01 / 0.41)"),
+]
 
 # Uni-Sign_CSL fine-tuned on LSP-132 / LSA64 (Table 3). The three saved checkpoints are 1.18 GB each (3.5 GB,
 # over the 3 GB budget of this repo), so only their metrics and per-epoch logs are released.
@@ -617,6 +638,47 @@ def build(args) -> Dict:
             _write(staging / prefix / "config.json", json.dumps(cfg, indent=1) + "\n")
         add(f"{prefix}/final_metrics.json", None if dry else staging / prefix / "final_metrics.json",
             source_path=f"{ROOT_LABELS['legacy']}/{rel}/df_merged_best_test_loss.csv (recomputed)", **common)
+        add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
+            source_path="generated by hf/upload_checkpoints.py", **common)
+
+    # Section 4.4 / Figures 3-4: earlier-code-version checkpoint (weights + labels + config)
+    for it in INTERPRETABILITY:
+        prefix = f"{it['corpus']}/{it['model']}/{it['run']}"
+        common = dict(corpus=it["corpus"], model=it["model"], seed="", paper_table=it["paper_table"],
+                      paper_cell=it["paper_cell"], metric_top1=f"{it['top1']:.2f}")
+        if it["root"] not in roots or not (roots[it["root"]] / it["rel"] / it["ckpt"]).exists():
+            problems.append(f"{it['run']}: missing {it['root']}/{it['rel']}/{it['ckpt']}")
+            continue
+        d = roots[it["root"]] / it["rel"]
+        ck, lab = d / it["ckpt"], d / "dict_labels_dataset.json"
+        if not dry:
+            info = _extract_state_dict(ck, staging / prefix / "model.pth")
+            _stage_json(lab, staging / prefix / "dict_labels_dataset.json", notes)
+            cfg = {
+                "paper": PAPER, "corpus": it["corpus"], "model": it["model"], "paper_model": "PocketSign",
+                "description": ARCHS["signert"][1], "code_model_name": "signert", "run": it["run"],
+                "build_model": dict(name="signert", num_classes=len(_labels(d)), **_hp(d), dropout=0.3),
+                "num_parameters": info["params"], "checkpoint_epoch": info["epoch"],
+                "checkpoint_selection": "checkpoint_best_model.pth of the earlier code version (the SignERT record); "
+                                        "its test top-1 equals the record's lowest-validation-loss row",
+                "experiment_group": it["rel"].split("/")[0],
+                "data": DATA_FILES[it["corpus"]],
+                "test_top1": it["top1"],
+                "test_top1_evaluated": "re-scored with the released code (pocketsign.models, padding masked), 210/258",
+                "paper_cells": [{"table": it["paper_table"], "cell": it["paper_cell"].split(": ", 1)[1], "value": "-"}],
+                "note": "Not a Table 2 / Table 6 run: the WLASL100 checkpoint the paper's interpretability analysis "
+                        "(Section 4.4, Figures 3 and 4) used. Earlier code version: positional_encoder.pe holds 1,000 "
+                        "positions (pocketsign.checkpoint.adapt_state_dict accepts it). Reproduce with "
+                        "scripts/eval/asllex_handedness.py --run-dir <this folder>.",
+                "state_dict": "model.pth is a plain state_dict; parameter names follow the original code "
+                              "(importance_predictor = keypoint gate, linear_class = classifier)",
+                "id2label": _labels(d),
+            }
+            _write(staging / prefix / "config.json", json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
+        src = _rel(it["root"], roots[it["root"]], ck)
+        add(f"{prefix}/model.pth", ck if dry else staging / prefix / "model.pth",
+            source_path=f"{src} (model_state_dict only)", **common)
+        add(f"{prefix}/dict_labels_dataset.json", lab, source_path=_rel(it["root"], roots[it["root"]], lab), **common)
         add(f"{prefix}/config.json", None if dry else staging / prefix / "config.json",
             source_path="generated by hf/upload_checkpoints.py", **common)
 

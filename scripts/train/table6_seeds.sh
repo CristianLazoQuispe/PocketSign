@@ -8,7 +8,10 @@ for c in "${@:-LSP-132 WLASL100 LSA64}"; do
     seeds="379 380 381"; [ "$corpus" = "LSA64" ] && pseeds="379 380 381 382" || pseeds="$seeds"
     for s in $pseeds; do run "pocketsign_${corpus}_s${s}" "$corpus" signert "$s" $POCKET; done
     for model in spoter silt gcn_bert pose_tgcn; do
-      for s in $seeds; do run "${model}_${corpus}_s${s}" "$corpus" "$model" "$s" $BASELINE; done
+      for s in $seeds; do
+        recipe=$BASELINE; [ "$corpus" = "LSA64" ] && [ "$s" != 379 ] && recipe=$BASELINE_LSA64_X
+        run "${model}_${corpus}_s${s}" "$corpus" "$model" "$s" $recipe
+      done
     done
   done
 done

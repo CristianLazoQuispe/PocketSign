@@ -1,6 +1,7 @@
 # Which training run produced each number of the paper (VISAPP 2027 submission #310).
 # run: the run's --experiment_name in the authors' original results (two snapshots: `fc` = the main code
-#      base, `ps` = its Pocket-sign extension, where the LSP-132 PocketSign runs were trained);
+#      base, `ps` = its Pocket-sign extension, where the LSP-132 PocketSign runs were trained, `x18` = a later
+#      checkout that ran the LSA64 baseline seeds 380 / 381 with flip on and length grouping);
 #      the released weights (Hugging Face CristianLazoQuispe/PocketSign-models) keep this name as <run>.
 # top1/top5: per-instance test accuracy (%) read from the run's final_metrics.json; every value below was
 #      checked against the paper's tables. The recipe of each table is in scripts/train/.
@@ -29,7 +30,7 @@ table2:  # top-1 / top-5, best run per cell
     pocketsign: {run: fo_lsa64_pocket_s382, snapshot: ps, seed: 382, top1: 99.69, top5: 100.00}
     spoter:     {run: fo_lsa64_base_spoter_s379, snapshot: fc, seed: 379, top1: 96.88, top5: 99.38}
     silt:       {run: fo_lsa64_base_silt_s379, snapshot: fc, seed: 379, top1: 99.38, top5: 100.00}
-    gcn_bert:   {run: null, paper: [97.81, 99.38], note: "fo_lsa64_base_gcn_bert_s379 gives 97.50 / 100.00; the reported cell is another seed not in the snapshots"}
+    gcn_bert:   {run: lsa64_base_gcn_bert_s381, snapshot: x18, seed: 381, top1: 97.81, top5: 99.38}
     pose_tgcn:  {run: fo_lsa64_base_pose_tgcn_s379, snapshot: fc, seed: 379, top1: 99.38, top5: 100.00}
 
 table4:  # gate ablation, top-1; LSP-132 / LSA64: 2,000-epoch protocol, seed 379
@@ -85,9 +86,20 @@ table6:  # mean +- sd of top-1 over seeds
     gcn_bert: [v5_wlasl100_gcn_bert, b_wlasl100_gcn_bert_s380, b_wlasl100_gcn_bert_s381]     # 70.28
   LSA64:
     pocketsign: [fo_lsa64_pocket_s379, fo_lsa64_pocket_s380, fo_lsa64_pocket_s381, fo_lsa64_pocket_s382]  # 98.75 +- 0.77 (ps)
-    baselines: {run: null, note: "only seed 379 of each LSA64 baseline is in the snapshots; Table 6 needs seeds 380/381"}
+    pose_tgcn: [fo_lsa64_base_pose_tgcn_s379, lsa64_base_pose_tgcn_s380, lsa64_base_pose_tgcn_s381]  # 98.85 +- 0.48
+    spoter: [fo_lsa64_base_spoter_s379, lsa64_base_spoter_s380, lsa64_base_spoter_s381]              # 95.62 +- 1.43
+    silt: [fo_lsa64_base_silt_s379, lsa64_base_silt_s380, lsa64_base_silt_s381]                      # 97.81 +- 1.36
+    gcn_bert: [fo_lsa64_base_gcn_bert_s379, lsa64_base_gcn_bert_s380, lsa64_base_gcn_bert_s381]      # 97.40 +- 0.48
+    # seed 379: fc, flip off; seeds 380 / 381: x18, flip on (--is_right_dominant=0) and --bucket_by_length=1
+
+figures_3_4:  # Section 4.4: gate vs ASL-LEX handedness, scripts/eval/asllex_handedness.py
+  WLASL100: {run: interpretability_029b3184, snapshot: legacy, top1: 81.40,
+             source: "FinalOriginal+Flip:aug_spatial3+aug_temporal3+mixup/WLASL100_96-Train/029b3184-192-4-3-3-64-64/checkpoint_best_model.pth",
+             reproduces: {n_signs: 84, one_two: [43, 41], p_nondominant: 0.0048, p_others_min: 0.141,
+                          lr_test_vs_left_only_p: 0.057, means_one_two: [0.193, 0.452], auc_left: 0.908,
+                          loo_accuracy: 0.798, majority: 0.512, figure3_left_share_candy_paint: [0.006, 0.407]}}
 
 open_issues:
-  - "Table 2 LSA64 GCN-BERT* (97.81 / 99.38) and the LSA64 baseline seeds 380/381 of Table 6 are not in the results snapshots."
-  - "Table 4 WLASL100 / MSASL100 rows and the ASL-LEX analysis (Figure 4) used checkpoints of an earlier code version."
+  - "LSA64 baseline seeds 380/381 (Table 6, and the Table 2 GCN-BERT* cell) were trained with flip on and length grouping; seed 379 with flip off."
+  - "Table 4 WLASL100 / MSASL100 rows and the ASL-LEX analysis (Section 4.4, Figures 3-4) used checkpoints of an earlier code version; the ASL-LEX checkpoint is released (interpretability_029b3184) and reproduces every number."
   - "Released ONNX onnx/pocketsign_WLASL100.onnx is the browser-benchmark export (input [1, 55, 192]); scripts/eval/export_onnx.py exports [1, 300, 192] + padding_mask instead."

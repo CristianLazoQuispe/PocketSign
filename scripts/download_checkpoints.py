@@ -14,9 +14,9 @@ several values (case-insensitive) and filters combine with AND.
     python scripts/download_checkpoints.py --all
 
 ``--table`` matches the ``paper_table`` column (``"Table 2"``, ``"Table 3"``, ``"Table 4"``, ``"Table 5"``,
-``"Table 6"``, ``"Section 4.2.2"``; a bare number such as ``2`` also works). By default the whole run folder
-(weights, metrics, config) of every matching row is fetched; ``--weights-only`` keeps only ``model.pth`` and
-ONNX files. While the repo is private, set ``HF_TOKEN`` (or ``HUGGINGFACE_TOKEN``, also read from
+``"Table 6"``, ``"Section 4.2.2"``, ``"Fig3-4, Sec4.4"``; a bare number such as ``2`` also works). By default the
+whole run folder (weights, metrics, config) of every matching row is fetched; ``--weights-only`` keeps only
+``model.pth`` and ONNX files. While the repo is private, set ``HF_TOKEN`` (or ``HUGGINGFACE_TOKEN``, also read from
 ``<repo>/.env``) to a token with read access.
 """
 

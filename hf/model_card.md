@@ -49,7 +49,7 @@ Table 2 of the paper: the best run of each model trained from scratch in one sha
 | --- | --- | --- | --- | --- |
 | SPOTER* | 70.54 / 89.92 | 68.56 / 86.00 | 77.02 / 84.79 | 96.88 / 99.38 |
 | SiLT* | 72.09 / 91.09 | 68.96 / 84.41 | 74.89 / 84.79 | 99.38 / 100.00 |
-| GCN-BERT* | 74.42 / 91.47 | 66.45 / 83.88 | 71.49 / 85.11 | 97.81 / 99.38 † |
+| GCN-BERT* | 74.42 / 91.47 | 66.45 / 83.88 | 71.49 / 85.11 | 97.81 / 99.38 |
 | Pose-TGCN* | 78.29 / 90.70 | 68.96 / 86.00 | 80.32 / 85.64 | 99.38 / 100.00 |
 | **PocketSign (0.61M)** | **79.46 / 94.96** | **77.94 / 91.02** | **81.28 / 86.91** | **99.69 / 100.00** |
 
@@ -61,10 +61,14 @@ Table 3: against Uni-Sign_CSL (587.75M, pretrained on Chinese Sign Language, fin
 | LSA64 | 96.25 | 96.25 | 99.69 |
 
 Table 6 (mean ± sd over seeds): PocketSign 81.06 ± 0.28 on LSP-132 (3 seeds), 78.94 ± 0.89 on
-WLASL100 (3 seeds), 98.75 ± 0.77 on LSA64 (4 seeds).
+WLASL100 (3 seeds), 98.75 ± 0.77 on LSA64 (4 seeds); every baseline mean of Table 6 is released seed by seed
+(LSA64: seeds 379-381; seeds 380 / 381 were trained with flip augmentation on and length grouping, see their
+`config.json`).
 
-† The run behind this cell is not among the released checkpoints; the only LSA64 GCN-BERT* run here
-(seed 379) scores 97.50 / 100.00. See *What is not here*.
+Section 4.4 and Figures 3-4 (the gate against ASL-LEX handedness) used an earlier-code-version WLASL100
+checkpoint, released as `WLASL100/pocketsign/interpretability_029b3184/` (`model.pth`, `config.json`,
+`dict_labels_dataset.json`; test top-1 81.40). `scripts/eval/asllex_handedness.py --run-dir <that folder>`
+reproduces every number of the section (n = 84, p = 0.005 / LR test p = 0.06, 0.19 / 0.45, AUC 0.91, 80% vs 51%).
 
 ## Layout
 
@@ -117,6 +121,9 @@ model = build_model(**config["build_model"]).eval()
 model.load_state_dict(state, strict=True)
 ```
 
+(`interpretability_029b3184` comes from the earlier code version, whose positional-encoding table holds 1,000
+positions: pass `state` through `pocketsign.checkpoint.adapt_state_dict(model, state)` first.)
+
 The input is a float tensor `[B, T, 192]`: the 96 keypoints in the order of `points_96.csv` (code
 repository), each as (x, y) divided by the frame width and height, unreliable keypoints set to 0, and
 the right hand treated as dominant. The ONNX file has a fixed input `x` of shape `[1, 55, 192]` and
@@ -133,9 +140,6 @@ output `logits` `[1, 100]` (the WLASL100 glosses in the order of that run's `con
   record's per-gloss test counts at the lowest-validation-loss checkpoint, but the weight files saved with
   those runs do not reproduce them with the released code, so only metrics and configuration are released
   (`legacy_*` runs).
-- **Table 2 LSA64 GCN-BERT\* (97.81 / 99.38) and the LSA64 baselines of Table 6** (means over seeds 379-381).
-  Only seed 379 of each LSA64 baseline is in the authors' results; the released seed-379 runs are listed
-  in `MANIFEST.csv`.
 
 ## Training data
 

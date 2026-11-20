@@ -34,7 +34,7 @@ Each HDF5 file holds one group per clip (`"0"`, `"1"`, ...) with:
 |---|---|---|---|
 | WLASL100 | ASL | 100 | 1,442 / 338 / 258 |
 | MSASL100 | ASL | 100 | 3,774 / 1,190 / 757 |
-| LSA64 | Argentinian SL | 64 | 2,560 / 320 / 320 |
+| LSA64 | Argentinian SL | 64 | 2,560 / 320 / 320 (signers 1-8 / 9 / 10) |
 | LSP-132 | Peruvian SL | 132 | 4,048 / 939 / 940 |
 
 ## Getting the files

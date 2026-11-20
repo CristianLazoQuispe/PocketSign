@@ -29,8 +29,8 @@ PocketSign do not claim ownership of the TGCN architecture. Please refer to the 
 
 | Data | Use | Source | Terms |
 |---|---|---|---|
-| WLASL100 | Tables 2, 4, 5, 6 | Li et al., WACV 2020 | C-UDA; keypoints not redistributed by this repository |
-| MSASL100 | Tables 2, 4 | Joze and Koller, BMVC 2019 | MS-ASL terms; keypoints not redistributed by this repository |
-| LSA64 | Tables 2, 3, 4, 6 | Ronchetti et al., CACIC 2016 | CC BY-NC-SA 4.0; keypoints not redistributed by this repository |
+| WLASL100 | Tables 2, 4, 5, 6; Section 4.4 | Li et al., WACV 2020, https://github.com/dxli94/WLASL | C-UDA; keypoints not redistributed by this repository |
+| MSASL100 | Tables 2, 4 | Joze and Koller, BMVC 2019, https://www.microsoft.com/en-us/research/project/ms-asl/ | MS-ASL terms; keypoints not redistributed by this repository |
+| LSA64 | Tables 2, 3, 4, 6 | Ronchetti et al., CACIC 2016, https://facundoq.github.io/datasets/lsa64/ | CC BY-NC-SA 4.0; keypoints not redistributed by this repository |
 | LSP-132 (Peruvian Sign Language) | Tables 2, 3, 4, 6 | this work, from the Iconic and PUCP-DGI305 corpora | keypoints released as Hugging Face dataset `CristianLazoQuispe/LSP-132-pose` (see its card) |
-| ASL-LEX 2.0 | `configs/asllex_wlasl100_handedness.csv` (handedness of 100 WLASL glosses, Figure 4) | Sehyr et al., "The ASL-LEX 2.0 Project", JDSE 2021. https://asl-lex.org | CC BY-NC 4.0 |
+| ASL-LEX 2.0 | `configs/asllex_wlasl100_handedness.csv` (handedness of 100 WLASL glosses, Section 4.4 / Figures 3-4) | Sehyr et al., "The ASL-LEX 2.0 Project", JDSE 2021. https://asl-lex.org | CC BY-NC 4.0 |

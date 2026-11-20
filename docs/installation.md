@@ -1,6 +1,7 @@
 # Installation
 
-Python 3.9 or newer. The paper's runs used Python 3.9, PyTorch 2.2.1 with CUDA 12.1, on single GPUs.
+Python 3.9 or newer. The paper's runs used Python 3.9, PyTorch 2.2.1 with CUDA 12.1, h5py 3.11.0 and numpy 1.26.4,
+one NVIDIA A100 per run; Uni-Sign ran in its own environment (its repository's `requirements.txt`).
 
 ```bash
 git clone https://github.com/CristianLazoQuispe/PocketSign
@@ -33,4 +34,4 @@ python scripts/eval/count_params.py
 ```
 
 `count_params.py` prints the parameter counts of Table 2 / Table 5 (PocketSign: 615,076 with 100 classes, of
-which 74,112 belong to the keypoint gate).
+which 74,112 belong to the keypoint gate; 608,128 with 64 classes and 621,252 with 132).
