@@ -16,7 +16,7 @@
 [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Space-ffcc4d.svg)](https://huggingface.co/spaces/CristianLazoQuispe/PocketSign)
 [![License: Apache 2.0](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
 
-<img src="website/static/figures/fig3_gate_candy_paint.png" alt="The keypoint gate of PocketSign drawn on the body for two signs: CANDY, a one-handed sign, keeps almost nothing of the non-dominant hand; PAINT, a two-handed sign, keeps both hands." width="760">
+<img src="docs/assets/accuracy_vs_size.svg" alt="Top-1 accuracy against parameter count (log scale) on WLASL100 and LSP-132. PocketSign, 0.61M parameters, is close to Uni-Sign, 587.75M parameters and pretrained, with 956 times fewer parameters; the reproduced baselines lie in between." width="900">
 
 </div>
 
