@@ -10,22 +10,6 @@ pytest.importorskip("cv2")
 pytest.importorskip("sklearn")
 
 
-def _write_split(path, n_per_class=2, classes=("A", "B", "C", "D", "E", "F"), seed=0):
-    rng = np.random.default_rng(seed)
-    with h5py.File(path, "w") as f:
-        i = 0
-        for c in classes:
-            for _ in range(n_per_class):
-                T = int(rng.integers(20, 40))
-                base = rng.uniform(0.3, 0.7, (1, 2, 96))
-                data = base + np.cumsum(rng.normal(0, 0.01, (T, 2, 96)), 0)
-                g = f.create_group(str(i))
-                g.create_dataset("data", data=data)
-                g.create_dataset("label", data=np.bytes_(c.encode()))
-                g.create_dataset("video_name", data=np.bytes_(f"clip{i}.npy".encode()))
-                i += 1
-
-
 def test_args_defaults_are_the_papers():
     from pocketsign.training.args import get_default_args
 
@@ -43,7 +27,7 @@ def test_metric_moving_average():
     assert vals[0] == 0 and abs(vals[-1] - np.mean(range(20, 100))) < 1e-9
 
 
-def test_dataset_loader_and_one_epoch(tmp_path):
+def test_dataset_loader_and_one_epoch(toy_corpus):
     from pocketsign.data.loader import DataFactory
     from pocketsign.models import build_model_from_args
     from pocketsign.training import builders
@@ -52,8 +36,7 @@ def test_dataset_loader_and_one_epoch(tmp_path):
     from pocketsign.training.train_loop import train_epoch
     from pocketsign.training.utils import set_seed
 
-    for s, seed in (("Train", 0), ("Val", 1), ("Test", 2)):
-        _write_split(tmp_path / f"toy-{s}.hdf5", seed=seed)
+    tmp_path = toy_corpus
     a = get_default_args().parse_args([
         f"--training_set_path={tmp_path}/toy-Train.hdf5", f"--validation_set_path={tmp_path}/toy-Val.hdf5",
         f"--testing_set_path={tmp_path}/toy-Test.hdf5", "--num_classes=6", "--batch_size=4", "--num_workers=0",

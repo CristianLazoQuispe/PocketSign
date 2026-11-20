@@ -14,7 +14,7 @@ Outputs go to `$PS_OUTPUT_ROOT` (default `<repo>/outputs`):
 Example (PocketSign on LSP-132, Table 2 recipe; see scripts/train/common.sh for the full flag set):
 
     python scripts/train.py --experiment_name=lsp132_pocketsign_s381 --model_name=signert \
-        --training_set_path='${PS_DATA_ROOT}/LSP-132/combined132-96-Train.hdf5' ... --seed=381
+        --training_set_path='${PS_DATA_ROOT}/pose96/LSP-132/combined132-96-Train.hdf5' ... --seed=381
 """
 
 import argparse
