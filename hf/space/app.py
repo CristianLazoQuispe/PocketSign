@@ -447,14 +447,14 @@ WBP_URL = "https://github.com/CristianLazoQuispe/WholebodyPoseEstimation"
 CSS = """
 .gradio-container { width: 100% !important; max-width: 1280px !important; margin: auto !important; }
 #ps-header { text-align: center; padding: 8px 0 4px; }
-#ps-header h1 { font-size: 1.9rem; margin: 0 0 6px; }
+#ps-header h1 { font-size: 1.9rem; margin: 0 0 6px; color: #0c4a6e; }
 #ps-header p { margin: 0 auto 10px; max-width: 820px; color: var(--body-text-color); opacity: .8; }
 #ps-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-#ps-links a, #ps-links span { padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border-color-primary);
-                              color: var(--body-text-color); text-decoration: none; font-size: 0.875rem;
+#ps-links a, #ps-links span { padding: 5px 14px; border-radius: 999px; border: 1px solid #7dd3fc;
+                              background: #e0f2fe; color: #0369a1; text-decoration: none; font-size: 0.875rem;
                               font-weight: 600; }
-#ps-links a:hover { border-color: var(--color-accent); color: var(--color-accent); }
-#ps-links span { opacity: .55; cursor: default; }
+#ps-links a:hover { background: #bae6fd; border-color: #38bdf8; color: #075985; }
+#ps-links span { background: transparent; border-color: #bae6fd; color: #64748b; cursor: default; }
 #ps-links small { font-weight: 500; margin-left: 4px; }
 .summary { min-height: 1.5em; }
 .about { max-width: 980px; margin: 0 auto; min-width: 0; }
@@ -524,7 +524,7 @@ DEFAULT_GLOSS = "book"
 def build_demo():
     import gradio as gr
 
-    theme = gr.themes.Soft(primary_hue="blue", secondary_hue="indigo")
+    theme = gr.themes.Soft(primary_hue="sky", secondary_hue="blue")
     with gr.Blocks(title="PocketSign", theme=theme, css=CSS) as demo:
         gr.HTML(HEADER_HTML)
         with gr.Tabs():
