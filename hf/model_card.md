@@ -187,6 +187,9 @@ use only. The Uni-Sign_CSL fine-tunes are derived from the released Uni-Sign_CSL
 https://huggingface.co/ZechengLi19/Uni-Sign), which are themselves CC BY-NC 4.0; please credit Uni-Sign
 as well as this work when you use them (change: fine-tuned for isolated sign recognition on LSP-132 /
 LSA64). The code is Apache 2.0, in the [GitHub repository](https://github.com/CristianLazoQuispe/PocketSign).
+**Exception: every checkpoint trained on LSA64 (`LSA64/**`, including the LSA64 Uni-Sign_CSL fine-tune) is
+released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, because LSA64 is
+ShareAlike; material derived from those checkpoints must keep that license.
 The required attribution is citing this paper (BibTeX below) and the dataset each model was trained on.
 **The terms of each original dataset also apply** (WLASL C-UDA, MS-ASL terms, LSA64 CC BY-NC-SA 4.0,
 PUCP-305, Aprendo en Casa; see the dataset card of LSP-132-pose for the Peruvian data): where they are more

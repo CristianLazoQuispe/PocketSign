@@ -379,6 +379,15 @@ UNISIGN_LICENSE = {
              "(https://github.com/ZechengLi19/Uni-Sign) has no licence file and is not redistributed here; "
              "only our patch (scripts/unisign/unisign_pocketsign.patch) is in the PocketSign repository",
 }
+
+
+def _unisign_license(corpus):
+    """LSA64 is CC BY-NC-SA 4.0 (ShareAlike), so the LSA64 fine-tune keeps BY-NC-SA."""
+    if corpus != "LSA64":
+        return UNISIGN_LICENSE
+    return {**UNISIGN_LICENSE, "license": "cc-by-nc-sa-4.0",
+            "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+            "terms": UNISIGN_LICENSE["terms"] + ". Trained on LSA64 (CC BY-NC-SA 4.0): released under CC BY-NC-SA 4.0"}
 UNISIGN_LOAD = (
     "Uni-Sign code at commit eed438bcb49e30405cd6ccdfcccca330c134e830 with scripts/unisign/unisign_pocketsign.patch: "
     "`bash scripts/unisign/eval.sh model.pth <out_dir>` (runs fine_tuning.py --finetune model.pth --eval, which does "
@@ -811,7 +820,7 @@ def build(args) -> Dict:
                "released CSL weights)", "run": u["run"], "seed": u["seed"], "checkpoint_selection": u["rule"],
                "evaluated": u["evaluated"], "weights_released": False,
                "why_no_weights": u["saved_checkpoint"],
-               "saved_checkpoint": u["saved_checkpoint"], "license": UNISIGN_LICENSE,
+               "saved_checkpoint": u["saved_checkpoint"], "license": _unisign_license(u["corpus"]),
                "training": {"optimizer": "adamw", "lr": 3e-4, "batch_size": 8, "schedule": "cosine",
                             "epochs": u["schedule_epochs"]},
                "paper_cells": [{"table": "Table 3", "cell": u["table_cell"], "value": u["value"]}]}
