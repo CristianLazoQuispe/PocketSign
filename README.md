@@ -79,7 +79,8 @@ docs/
 ├── reproduce.md               every table and figure of the paper, from the HF downloads
 ├── data.md                    corpora, splits, 135 → 96 keypoints
 ├── reproduction_report.md     all 70 released models re-scored against the paper
-└── changes_from_signert.md    what changed from the original SignERT code
+├── changes_from_signert.md    what changed from the original SignERT code
+└── LICENSING.md               licences of code, data and weights
 ```
 
 `python scripts/eval/reproduce_paper.py --table all` downloads the released weights and test splits and prints
@@ -138,4 +139,4 @@ for releasing their code and weights, and the authors of [RTMPose](https://githu
 and [rtmlib](https://github.com/Tau-J/rtmlib). Third-party code and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
 Licence: the code is [Apache 2.0](LICENSE); the released weights (including the ONNX exports and the
 Uni-Sign_CSL fine-tunes, which also credit Uni-Sign) and the LSP-132-pose dataset are
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike).
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, research use, share alike). Summary: [docs/LICENSING.md](docs/LICENSING.md).
