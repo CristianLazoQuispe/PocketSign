@@ -1,7 +1,6 @@
 /* PocketSign: project page.
-   Derived from the Play It Backward page (academic project-page convention, Nerfies style): white page,
-   one centred column, large title, dark rounded link buttons, figures with captions, BibTeX in a grey block.
-   Light theme only. */
+   Academic project-page convention (Nerfies style): white page, one centred column, large title, dark rounded
+   link buttons, figures with captions, BibTeX in a grey block. Light theme only. Fonts: static/css/fonts.css. */
 
 :root {
   --ink: #1f2328;
@@ -16,20 +15,6 @@
   --link: #1d5fb4;
   --btn: #363636;
   --btn-hover: #1f1f1f;
-
-  /* the paper's palette: forward blue, reversed teal, shuffled purple */
-  --fwd: #3b6fa3;
-  --rev: #0f7f6a;
-  --shf: #6d5fa8;
-  --ce: #8b8f94;
-  --rn: #3fae9d;
-
-  /* pastel tints of the same three hues, for figure fills; frame shade = position in the recording */
-  --fwd-soft: #a9c4e2;
-  --rev-soft: #9fd6c6;
-  --shf-soft: #c5bce6;
-  --cell-lo: #f0f2f6;
-  --cell-hi: #9eadc6;
 
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Noto Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -83,7 +68,6 @@ html[data-release="public"] .prerelease-only { display: none !important; }
 .authors a { color: var(--link); }
 .affils { text-wrap: balance; font-size: 16px; color: var(--ink-2); margin: 0; line-height: 1.6; }
 .affils span { display: inline-block; margin: 0 .5em; }
-.corresp { font-size: 14.5px; color: var(--muted); margin: 6px 0 0; }
 .venue { font-size: 16px; font-weight: 600; color: var(--ink-2); margin: 10px 0 0; letter-spacing: .01em; }
 
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 8px; margin: 22px 0 0; }
@@ -101,8 +85,6 @@ html[data-release="public"] .prerelease-only { display: none !important; }
 .btn small { font-size: 11.5px; font-weight: 500; opacity: .85; margin-left: 2px; }
 .btn.is-disabled { background: #6b7076; cursor: default; }
 .btn.is-disabled:hover { background: #6b7076; }
-.btn-light { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-.btn-light:hover { background: var(--bg-soft); }
 .note-center { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
 .section { padding: 44px 0; }
 .section + .section { border-top: 1px solid #f0f1f3; }
@@ -128,67 +110,35 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 23px; margin: 36px 
 .fig img { display: block; margin: 0 auto; width: 100%; height: auto; }
 .fig > a { display: block; }
 .fig figcaption { text-align: left; max-width: var(--w-text); margin: 12px auto 0; }
-.fig-md img { max-width: 540px; }
-.fig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; margin: 28px 0; }
-.fig-row .fig { margin: 0; display: flex; flex-direction: column; }
-.fig-row .fig > a { display: block; }
-.fig-row .fig figcaption { margin-top: 12px; }
 
 .fig-src { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
 /* equations */
 .eq { position: relative; margin: 18px 0 20px; padding: 6px 44px; text-align: center; }
-.eq-tex { overflow-x: auto; overflow-y: hidden; font-size: 17px; }
-.eq-tex .katex-display { margin: .3em 0; }
+.eq-tex { overflow-x: auto; overflow-y: hidden; font-size: 19px; margin: .3em 0; }
+math { font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", math; font-size: 1.08em; }
+math[display="block"] { display: block math; }
 .eq-no { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
-.m .katex { font-size: 1.04em; }
 
 /* tables */
 .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tbl { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
 .tbl th, .tbl td { padding: 7px 10px; }
 .tbl thead th { font-weight: 600; border-bottom: 1px solid var(--ink); }
-.tbl.objectives { margin-top: 30px; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
-.tbl.objectives th, .tbl.objectives td { text-align: left; vertical-align: top; }
-.tbl.objectives tbody th { font-weight: 600; white-space: nowrap; }
-.tbl.objectives td:nth-child(2) { white-space: nowrap; color: var(--ink-2); }
-.tbl.objectives tbody tr + tr > * { border-top: 1px solid var(--line); }
 
 .tbl-fig { margin: 34px auto 10px; max-width: 900px; }
 .tbl-cap { margin: 0 0 12px; }
-.t3 { line-height: 1.35; font-size: 14.5px; font-variant-numeric: tabular-nums; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
-.t3 th, .t3 td { text-align: center; padding: 4px 9px; white-space: nowrap; }
-.t3 thead tr.span th { border-bottom: 0; padding-bottom: 2px; }
-.t3 thead tr.span th[colspan] { position: relative; }
-.t3 thead tr.span th[colspan]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; border-bottom: 1px solid var(--ink-2); }
-.t3 thead .l, .t3 tbody th { text-align: left; }
-.t3 thead tr:last-child th { font-weight: 500; font-size: 14px; }
-.t3 .gs { border-left: 0; }
-.t3 tbody th { font-weight: 400; padding-left: 26px; }
-.t3 tr.grp th { font-style: italic; color: var(--ink-2); padding: 12px 9px 2px; font-size: 14.5px; }
-.t3 tbody tr.grp:first-child th { padding-top: 8px; }
-.t3 tr.host th { font-weight: 600; padding: 4px 9px 1px; }
-.t3 td b { font-weight: 700; }
-.t3 tbody tr:not(.grp):not(.host):hover { background: var(--bg-soft); }
-@media (max-width: 860px) {
-  .t3 thead .l, .t3 tbody th[scope="row"] { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 var(--line); }
-  .t3 tr.grp th, .t3 tr.host th { position: sticky; left: 0; background: #fff; }
-}
 .tbl-hint { display: none; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 /* demo: a link to the Hugging Face Space (no embed, no inference on this page) */
 .demo-card {
   display: grid; grid-template-columns: 168px 1fr; gap: 28px; align-items: center;
   border: 1px solid var(--line); border-radius: 10px; padding: 20px 26px 20px 20px; margin-top: 22px;
 }
-.demo-fig { display: block; width: 168px; height: 168px; border-radius: 8px; background: var(--bg-soft); }
 .demo-body p { margin: 0 0 10px; font-size: 15.5px; color: var(--ink-2); }
 .demo-body .demo-lead { font-weight: 600; color: var(--ink); font-size: 16px; }
 .demo-body .btn { margin-top: 6px; }
 .demo-body p.small { margin: 12px 0 0; font-size: 13.5px; }
-.demo-body .demo-credit { margin: 10px 0 0; font-size: 12.5px; color: var(--faint); }
 @media (max-width: 600px) {
   .demo-card { grid-template-columns: 1fr; padding: 18px 16px; gap: 16px; }
-  .demo-fig { justify-self: center; }
-  .demo-fig { width: 140px; height: 140px; }
 }
 
 /* resources */
@@ -280,7 +230,6 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 23px; margin: 36px 
 .rt .down { color: var(--down); }
 .rt td.us { background: color-mix(in srgb, var(--pre-soft) 55%, #fff); }
 .rt td.ps { background: color-mix(in srgb, var(--ours-soft) 55%, #fff); }
-.rt .sep { border-left: 1px solid var(--line); }
 .tbl-note { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.55; }
 @media (max-width: 860px) {
   .rt thead .l, .rt tbody th[scope="row"] { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 var(--line); }
@@ -384,3 +333,12 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 23px; margin: 36px 
 .pa-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 @media (max-width: 720px) { .pa-grid2 { grid-template-columns: 1fr; gap: 18px; } .pa-wrap { max-width: 460px; } }
 .seg { border-radius: 20px; }
+
+/* ---------------- related work ---------------- */
+.rel-card { border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; background: var(--bg-soft); }
+.rel-card p { margin: 0 0 8px; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
+.rel-card p:last-child { margin-bottom: 0; }
+.rel-title { font-family: var(--serif); font-weight: 600; font-size: 18px !important; line-height: 1.4 !important; }
+.rel-meta { color: var(--muted) !important; font-size: 14.5px !important; }
+.bib-lead { margin: 22px 0 10px; }
+abbr[title] { text-decoration: none; }

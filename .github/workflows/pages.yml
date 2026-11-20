@@ -1,7 +1,9 @@
 # Deploys the PocketSign project page in website/ to GitHub Pages.
-# Pages "deploy from a branch" can only serve / or /docs, so the site is published with Actions.
-# Pages is enabled with build_type=workflow; every push to main that touches website/ redeploys it.
-# The page is public by URL but asks search engines not to index it (website/robots.txt, meta robots).
+# Pages "deploy from a branch" can only serve / or /docs, so the site is published with Actions
+# (repository Settings > Pages > Source: GitHub Actions). Every push to main that touches website/ redeploys it.
+# Before the upload, scripts/check_website.py checks local links and assets, in-page anchors, that the page makes
+# no external requests, that the release mode is consistent (data-release="pre" <=> noindex + robots.txt) and the
+# size limit. Pull requests run the same check without deploying.
 name: Deploy project page
 
 on:
@@ -9,21 +11,43 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "scripts/check_website.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "website/**"
+      - "scripts/check_website.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check website/
+        run: python scripts/check_website.py --root website
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
