@@ -306,10 +306,11 @@ METRICS_ONLY = [
 #         glosses whose test counts differ from the CSV). Exact for 4/8; the rest differ by 1-9 clips, most
 #         likely because the original unmasked padding makes the result depend on the evaluation batching.
 WANDB_T4 = {
-    "legacy_13bfb873": ("mry0f1p0", 2000, 72.87, 3), "legacy_e5928936": ("81gmanvh", 1890, 79.84, 1),
-    "legacy_75928b0a": ("uqqe0nfn", 2000, 74.42, 0), "legacy_707b2795": ("i1marm1h", 1757, 83.72, 0),
-    "legacy_a0673b25": ("y5qr4qsp", 1948, 77.81, 9), "legacy_25e9eb41": ("304tr2dt", 1832, 82.56, 0),
-    "legacy_77aaa66a": ("fkf03p4i", 2000, 81.77, 0), "legacy_5202e7a9": ("w17fdwrn", 1867, 84.81, 1),
+    # (W&B run, epoch, test top-1 with legacy_pad_pooling=1 at test batch 64 = the printed number, top-1 at batch 16)
+    "legacy_13bfb873": ("mry0f1p0", 2000, 73.26, 72.87), "legacy_e5928936": ("81gmanvh", 1890, 80.23, 79.84),
+    "legacy_75928b0a": ("uqqe0nfn", 2000, 74.42, 74.42), "legacy_707b2795": ("i1marm1h", 1757, 83.72, 83.72),
+    "legacy_a0673b25": ("y5qr4qsp", 1948, 78.47, 77.81), "legacy_25e9eb41": ("304tr2dt", 1832, 82.56, 82.56),
+    "legacy_77aaa66a": ("fkf03p4i", 2000, 81.77, 81.77), "legacy_5202e7a9": ("w17fdwrn", 1867, 84.94, 84.81),
 }
 LEGACY_EVAL = {  # top-1 of the saved checkpoint_best_model.pth re-scored with the original code (mask / legacy padding)
     "legacy_13bfb873": (64.73, 73.26), "legacy_e5928936": (74.42, 75.97), "legacy_75928b0a": (74.03, 74.03),
@@ -709,10 +710,12 @@ def build(args) -> Dict:
                           f"best-test_loss_model_{wid}.pth:v4 (final version; deleted from disk 2026-10-09)",
                 "trained": "May 2025, earlier SignERT code version (not public)",
                 "test_top1_rescored_original_code": wtop1,
-                "glosses_differing_from_csv": wdiff,
+                "test_eval_batch_size": 64,
+                "test_top1_at_batch_16": wdiff,
                 "evaluation_note": "earlier code version: padding frames are not masked in the pooling "
-                                   "(legacy_pad_pooling=1), so results can move by a few clips with the batching; "
-                                   "re-training with the released code gives similar but not identical numbers",
+                                   "(legacy_pad_pooling=1), so the score depends on the test batch size; with batch 64 "
+                                   "(the original test batch, evaluate_checkpoint.py's default) it equals the paper's "
+                                   "number. Re-training with the released code gives similar but not identical numbers",
             }
             top1_w = wtop1
         else:

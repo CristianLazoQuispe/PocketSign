@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="404" viewBox="0 0 1000 404" role="img" aria-labelledby="t d">
+<title id="t">PocketSign accuracy versus size</title><desc id="d">Top-1 accuracy against parameter count (log scale). WLASL100: PocketSign 0.61M 79.46; Pose-TGCN 3.60M 78.29; GCN-BERT 1.88M 74.42; SiLT 1.07M 72.09; SPOTER 1.07M 70.54; Uni-Sign ASL (pretrained, published) 587.75M 92.24. LSP-132: PocketSign 0.61M 81.28; Pose-TGCN 3.60M 80.32; SPOTER 1.07M 77.02; SiLT 1.07M 74.89; GCN-BERT 1.88M 71.49; Uni-Sign CSL (pretrained, fine-tuned) 587.75M 82.87.</desc>
+<rect x="0" y="0" width="1000" height="404" rx="12" fill="#ffffff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#9aa3ad" d="M0 0L10 5L0 10z"/></marker></defs>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f2328" x="24" y="36" text-anchor="start">Top-1 accuracy vs. model size</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#5c636b" x="24" y="56" text-anchor="start">* reproduced by us in one shared 96-keypoint pipeline · Uni-Sign pretrained on ASL (left) / CSL (right)</text>
+<circle cx="700" cy="40" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.2"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#3b4148" x="712" y="44.5" text-anchor="start">trained from scratch</text>
+<path d="M872 33l7 12h-14z" fill="#eb6834"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#3b4148" x="885" y="44.5" text-anchor="start">pretrained</text>
+<rect fill="#f6f7f8" stroke="#e3e5e8" stroke-width="1" x="24" y="80" width="464" height="290" rx="10"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328" x="40" y="106" text-anchor="start">WLASL100</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#5c636b" x="132" y="106" text-anchor="start">American SL · 100 signs</text>
+<rect x="76" y="122" width="394" height="204" fill="#ffffff" stroke="#c9ced4" stroke-width="1"/>
+<line x1="76" x2="470" y1="279.4" y2="279.4" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="69" y="283.371" text-anchor="end">70%</text>
+<line x1="76" x2="470" y1="221.1" y2="221.1" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="69" y="225.086" text-anchor="end">80%</text>
+<line x1="76" x2="470" y1="162.8" y2="162.8" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="69" y="166.8" text-anchor="end">90%</text>
+<line y1="122" y2="326" x1="84.9" x2="84.9" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="84.8775" y="343" text-anchor="middle">0.1M</text>
+<line y1="122" y2="326" x1="176.5" x2="176.5" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="176.483" y="343" text-anchor="middle">1M</text>
+<line y1="122" y2="326" x1="268.1" x2="268.1" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="268.089" y="343" text-anchor="middle">10M</text>
+<line y1="122" y2="326" x1="359.7" x2="359.7" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="359.695" y="343" text-anchor="middle">100M</text>
+<line y1="122" y2="326" x1="451.3" x2="451.3" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="451.301" y="343" text-anchor="middle">1000M</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#5c636b" x="273" y="362" text-anchor="middle">parameters (log scale)</text>
+<path d="M156.8 310.84571428571434H430.2" stroke="#9aa3ad" stroke-width="1.2" stroke-dasharray="3 3" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<rect x="219.5" y="300.84571428571434" width="148" height="20" fill="#ffffff"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#3b4148" x="293.488" y="315.346" text-anchor="middle">956× fewer parameters</text>
+<circle cx="201.6" cy="253.6" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="210.6" y="259.6" text-anchor="start">GCN-BERT* </text>
+<circle cx="227.4" cy="231.1" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="236.4" y="233.1" text-anchor="start">Pose-TGCN* </text>
+<circle cx="179.2" cy="267.2" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="169.2" y="269.2" text-anchor="end">SiLT* </text>
+<circle cx="179.2" cy="276.2" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="188.2" y="289.2" text-anchor="start">SPOTER* </text>
+<path d="M430.2 141.7l8 13.5h-16z" fill="#eb6834" stroke="#fff" stroke-width="1.2"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#3b4148" x="418.158" y="143.744" text-anchor="end">Uni-Sign<tspan baseline-shift="sub" font-size="9">ASL</tspan></text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#b8461a" x="418.158" y="163.744" text-anchor="end">587.75M · 92.24%</text>
+<circle cx="156.8" cy="224.2" r="8.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1f2328" x="156.818" y="198.233" text-anchor="middle">PocketSign (ours)</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1c5cab" x="156.818" y="213.233" text-anchor="middle">0.61M · 79.46%</text>
+<rect fill="#f6f7f8" stroke="#e3e5e8" stroke-width="1" x="512" y="80" width="464" height="290" rx="10"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328" x="528" y="106" text-anchor="start">LSP-132</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#5c636b" x="602" y="106" text-anchor="start">Peruvian SL · 132 signs</text>
+<rect x="564" y="122" width="394" height="204" fill="#ffffff" stroke="#c9ced4" stroke-width="1"/>
+<line x1="564" x2="958" y1="279.4" y2="279.4" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="557" y="283.371" text-anchor="end">70%</text>
+<line x1="564" x2="958" y1="221.1" y2="221.1" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="557" y="225.086" text-anchor="end">80%</text>
+<line x1="564" x2="958" y1="162.8" y2="162.8" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="557" y="166.8" text-anchor="end">90%</text>
+<line y1="122" y2="326" x1="572.9" x2="572.9" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="572.878" y="343" text-anchor="middle">0.1M</text>
+<line y1="122" y2="326" x1="664.5" x2="664.5" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="664.483" y="343" text-anchor="middle">1M</text>
+<line y1="122" y2="326" x1="756.1" x2="756.1" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="756.089" y="343" text-anchor="middle">10M</text>
+<line y1="122" y2="326" x1="847.7" x2="847.7" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="847.695" y="343" text-anchor="middle">100M</text>
+<line y1="122" y2="326" x1="939.3" x2="939.3" stroke="#eceef0" stroke-width="1"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c636b" x="939.301" y="343" text-anchor="middle">1000M</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#5c636b" x="761" y="362" text-anchor="middle">parameters (log scale)</text>
+<path d="M644.8 310.84571428571434H918.2" stroke="#9aa3ad" stroke-width="1.2" stroke-dasharray="3 3" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<rect x="707.5" y="300.84571428571434" width="148" height="20" fill="#ffffff"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#3b4148" x="781.488" y="315.346" text-anchor="middle">956× fewer parameters</text>
+<circle cx="667.2" cy="238.5" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="657.2" y="242.5" text-anchor="end">SPOTER* </text>
+<circle cx="667.2" cy="250.9" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="676.2" y="258.9" text-anchor="start">SiLT* </text>
+<circle cx="689.6" cy="270.7" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="698.6" y="276.7" text-anchor="start">GCN-BERT* </text>
+<circle cx="715.4" cy="219.2" r="6.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#3b4148" x="724.4" y="225.2" text-anchor="start">Pose-TGCN* </text>
+<path d="M918.2 196.4l8 13.5h-16z" fill="#eb6834" stroke="#fff" stroke-width="1.2"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#3b4148" x="906.158" y="196.358" text-anchor="end">Uni-Sign<tspan baseline-shift="sub" font-size="9">CSL</tspan></text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#b8461a" x="906.158" y="216.358" text-anchor="end">587.75M · 82.87%</text>
+<circle cx="644.8" cy="213.6" r="8.5" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1f2328" x="644.818" y="187.625" text-anchor="middle">PocketSign (ours)</text>
+<text font-family="'Noto Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1c5cab" x="644.818" y="202.625" text-anchor="middle">0.61M · 81.28%</text>
+</svg>

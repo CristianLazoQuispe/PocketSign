@@ -2,9 +2,9 @@
 
 # PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages
 
-**Viviana Selenia Hanampa Castillo**<sup>1</sup> · **Cristian Lazo Quispe**<sup>2</sup> · **Mauricio Salazar-Espinosa**<sup>3</sup> · **Harvy Martinez**<sup>3</sup> · **Gissella&nbsp;Bejarano**<sup>4</sup>
+**Viviana Selenia Hanampa Castillo**<sup>1,*</sup> · **Cristian Lazo Quispe**<sup>2,*</sup> · **Mauricio Salazar-Espinosa**<sup>3</sup> · **Harvy Martinez**<sup>3</sup> · **Gissella&nbsp;Bejarano**<sup>4</sup>
 
-<sup>1</sup>Columbia University, USA · <sup>2</sup>Universidad Nacional de Ingeniería, Peru · <sup>3</sup>Pontificia Universidad Católica del Perú, Peru · <sup>4</sup>Marist College, USA
+<sup>1</sup>Columbia University, USA · <sup>2</sup>Universidad Nacional de Ingeniería, Peru · <sup>3</sup>Pontificia Universidad Católica del Perú, Peru · <sup>4</sup>Marist College, USA<br><sup>*</sup>Equal contribution
 
 *VISAPP 2027 (under review)*
 
