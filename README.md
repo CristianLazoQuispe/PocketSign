@@ -97,7 +97,10 @@ PocketSign, top-5 signs and the gate drawn on the skeleton.
 ## Reproduce the paper
 
 Training, evaluation, the reproduced baselines, Uni-Sign fine-tuning, latency measurement and the
-scripts behind every table are documented in [`docs/reproduce.md`](docs/reproduce.md). Machine-specific
+scripts behind every table are documented in [`docs/reproduce.md`](docs/reproduce.md).
+`python scripts/eval/reproduce_paper.py --table all` downloads the released weights and test splits, re-scores
+all 70 models and prints the paper's numbers next to the reproduced ones
+([`docs/reproduction_report.md`](docs/reproduction_report.md)). Machine-specific
 paths are two environment variables, `PS_DATA_ROOT` (pose files) and `PS_OUTPUT_ROOT` (checkpoints,
 logs, predictions); copy `.env.example` to `.env` to set them.
 

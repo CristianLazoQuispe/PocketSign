@@ -9,6 +9,38 @@ Before you start: [installation.md](installation.md), then put the data in place
 Commands are run from the repository root; set `DRY_RUN=1` to print a training script's commands without
 running them, and `PYTHON=` to choose the interpreter.
 
+## One command: from the released weights to the paper's numbers
+
+```bash
+pip install -e ".[train,hf,onnx]"
+python scripts/eval/reproduce_paper.py --table 2          # or 3, 4, 4.2.2, 5, 6, 4.4, several, or all
+python scripts/eval/reproduce_paper.py --table all --report outputs/eval/reproduction_report.md
+```
+
+The script needs nothing but the two Hugging Face releases and this code. It downloads the weights of the selected
+tables (`CristianLazoQuispe/PocketSign-models`, sha256-checked against `MANIFEST.csv`) and the test split of each
+corpus they use (`CristianLazoQuispe/LSP-132-pose`, or the 135-point `CristianLazoQuispe/pose-action-recognition`
+files cut to 96 keypoints by `scripts/data/select_96_from_135.py`), re-scores every released `model.pth` with
+`evaluate_checkpoint.py`, and prints, run by run and cell by cell, the paper's number next to the reproduced one:
+
+- every run: test top-1 against the manifest's `metric_top1` (the run's own `final_metrics.json`) and, where the
+  paper prints that run, against the paper; Table 6: mean +- sd over the released seeds;
+- Table 5: parameter counts, and the released ONNX export (`onnx/pocketsign_WLASL100.onnx`) against the PyTorch
+  weights it was exported from, on every WLASL100 test clip;
+- `4.4`: `asllex_handedness.py` on the released interpretability checkpoint (Section 4.4, Figures 3-4).
+
+`--table all` scores the 70 released models in under 10 minutes on one GPU (`--device cpu` works too). The result
+of a full run from a clean download is in [reproduction_report.md](reproduction_report.md). Two kinds of run are
+scored differently, both decided by the run's own `config.json`:
+
+- **Earlier code version** (Table 4 WLASL100 / MSASL100, `legacy_*`): the gate and mean-pooling of that code
+  averaged padded frames too, so a clip's prediction depends on which clips share its batch. They are scored with
+  `--legacy-pad-pooling 1` and the training batch size, 64 (`--batch-size`, the default); with that, all eight
+  give the printed number.
+- **Graph baselines** (GCN-BERT*, Pose-TGCN*): they read a random 50-frame crop of every longer clip. The crop of
+  the original test pass came from the RNG state at the end of training and cannot be replayed, so each is scored
+  with `--crop-seeds` crops (default 30, seeds 379, 380, ...) and the released value is checked against that range.
+
 ## The common recipe
 
 Every run goes through `scripts/train.py`, the command-line equivalent of the original training script (same
@@ -35,7 +67,9 @@ python scripts/eval/evaluate_checkpoint.py --run-dir <run folder> \
 
 `--run-dir` takes either a training folder or a downloaded release folder (`model.pth` + `config.json`). Add
 `--trusted` to read a full training checkpoint (it is a pickle: only for files you produced). On the released
-LSP-132 model this gives 81.28 / 86.91, the Table 2 cell (checked on CPU).
+LSP-132 model this gives 81.28 / 86.91, the Table 2 cell (checked on CPU). `--legacy-pad-pooling 1` scores a
+checkpoint of the earlier code version (unmasked padding; keep `--batch-size 64`), and `--seed` picks the random
+50-frame crop of the graph models.
 
 ## Table 2: accuracy against baselines trained from scratch
 
@@ -76,9 +110,11 @@ bash scripts/train/table4_gate_ablation.sh            # LSP-132 and LSA64, seed 
 The WLASL100 and MSASL100 rows were produced by an earlier version of the code (MSASL100 with a 3.35M
 configuration: 64 heads, 6 layers, feed-forward 1024). Their metrics and per-gloss CSVs are released (`legacy_*` runs)
 together with their lowest-validation-loss weights (recovered from the authors' W&B model artifacts). Scored with
-the earlier code's unmasked padding, 4 of the 8 reproduce the printed number exactly and the other 4 are within
-1-9 test clips (each `config.json` gives the re-scored top-1); the script can train those corpora with today's recipe,
-which is not the same experiment.
+the earlier code's unmasked padding and the training batch size (`evaluate_checkpoint.py --legacy-pad-pooling 1
+--batch-size 64`, what `reproduce_paper.py --table 4` does), all 8 give the printed number exactly. The
+`test_top1_rescored_original_code` in their `config.json` (and the manifest's `metric_top1`) was measured with a
+smaller evaluation batch, which moves 4 of them by 1-9 test clips. The script can train those corpora with today's
+recipe, which is not the same experiment.
 
 Controls of Section 4.2.2 (WLASL100, same protocol):
 

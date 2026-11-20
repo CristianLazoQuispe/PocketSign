@@ -43,9 +43,12 @@ def read_run(run_dir: Path, model_name: str | None):
     cfg = {}
     if (run_dir / "config.json").is_file():
         cfg = json.loads((run_dir / "config.json").read_text())
-        cfg = {**cfg.get("training", {}), **cfg, **cfg.get("build_model", {})}
+        # released config.json: `build_model` (`architecture` + `code_model_name` for the earlier code version)
+        cfg = {**cfg.get("training", {}), **cfg, **cfg.get("architecture", {}), **cfg.get("build_model", {})}
         if "name" in cfg.get("build_model", {}):
             cfg["model_name"] = cfg["build_model"]["name"]
+        elif cfg.get("code_model_name"):
+            cfg["model_name"] = cfg["code_model_name"]
     m = ARCH_SUFFIX.search(run_dir.name)
     if m:
         for k, v in zip(ARCH_KEYS, m.groups()):
@@ -70,7 +73,11 @@ def main(argv=None):
     p.add_argument("--train-split", default=None,
                    help="training HDF5, to rebuild the label encoding when the run folder has none")
     p.add_argument("--batch-size", type=int, default=64)
-    p.add_argument("--seed", type=int, default=379)
+    p.add_argument("--seed", type=int, default=379,
+                   help="seeds the random 50-frame crop of the graph models (GCN-BERT, Pose-TGCN)")
+    p.add_argument("--legacy-pad-pooling", type=int, choices=(0, 1), default=None,
+                   help="1: average padded frames in the gate / mean-pooling as the earlier code version did "
+                        "(Table 4 WLASL100 / MSASL100 legacy_* runs); default: the run's config, else 0")
     p.add_argument("--device", default="cuda" if os.environ.get("CUDA_VISIBLE_DEVICES", "") != "" else "auto")
     p.add_argument("--trusted", action="store_true",
                    help="allow unpickling a full training checkpoint (only for files you trust)")
@@ -81,7 +88,7 @@ def main(argv=None):
     import torch
     from torch.utils.data import DataLoader
 
-    from pocketsign.checkpoint import load_state_dict
+    from pocketsign.checkpoint import adapt_state_dict, load_state_dict
     from pocketsign.config import expand_path
     from pocketsign.data.dataset import SignertDataset
     from pocketsign.data.hdf5 import encode_labels, get_dataset_from_hdf5
@@ -114,12 +121,14 @@ def main(argv=None):
     args.seed = a.seed
     args.num_workers = 0
     args.is_right_dominant = int(cfg.get("is_right_dominant", 1))
+    if a.legacy_pad_pooling is not None:
+        args.legacy_pad_pooling = a.legacy_pad_pooling
 
     device = torch.device("cuda" if (a.device in ("auto", "cuda") and torch.cuda.is_available()) else "cpu")
     g = set_seed(args)
     model, args = build_model_from_args(args)
     state = load_state_dict(ckpt, map_location="cpu", trusted=a.trusted)
-    model.load_state_dict(state, strict=True)
+    model.load_state_dict(adapt_state_dict(model, state), strict=True)
     model.to(device).eval()
 
     dataset = SignertDataset(str(split), transform=None, dict_labels_dataset=labels, inv_dict_labels_dataset=inv,
@@ -136,6 +145,7 @@ def main(argv=None):
         "checkpoint": ckpt.name,
         "split": split.name,
         "model_name": args.model_name,
+        "legacy_pad_pooling": int(getattr(args, "legacy_pad_pooling", 0)),
         "num_classes": args.num_classes,
         "n_clips": len(preds),
         "top1": 100 * paper["test_Per-Inst Top-1"],
