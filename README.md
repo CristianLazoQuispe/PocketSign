@@ -6,7 +6,7 @@
 
 <sup>1</sup>Columbia University, USA · <sup>2</sup>Universidad Nacional de Ingeniería, Peru · <sup>3</sup>Pontificia Universidad Católica del Perú, Peru · <sup>4</sup>Marist University, USA<br><sup>*</sup>Equal contribution
 
-*VISAPP 2027 (under review)*
+*VISAPP 2027*
 
 <!-- TODO(camera-ready): point the Paper badge at the published PDF / DOI. -->
 [![Paper](https://img.shields.io/badge/Paper-under%20review-lightgrey.svg)](https://cristianlazoquispe.github.io/PocketSign/)
@@ -122,7 +122,7 @@ Details: [docs/LICENSING.md](docs/LICENSING.md); third-party code and data: [THI
   author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
-  note      = {Under review}
+  note      = {To appear}
 }
 ```
 

@@ -2,7 +2,7 @@
 top-5 signs and the keypoint gate drawn on the skeleton, plus an animated skeleton of each sign to imitate.
 
 Paper: "PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource
-Languages" (VISAPP 2027, under review). Code: https://github.com/CristianLazoQuispe/PocketSign
+Languages" (VISAPP 2027). Code: https://github.com/CristianLazoQuispe/PocketSign
 """
 
 from __future__ import annotations
@@ -483,7 +483,7 @@ HEADER_HTML = f"""
   <p>Lightweight, interpretable sign language recognition: a 0.61M-parameter pose transformer trained from
   scratch on each language. Upload or record one sign and get the top-5 signs and the keypoint gate.</p>
   <div id="ps-links">
-    <span title="VISAPP 2027, under review">Paper<small>soon</small></span>
+    <span title="VISAPP 2027">Paper<small>soon</small></span>
     <a href="{PAGE_URL}" target="_blank" rel="noopener">Project page</a>
     <a href="{REPO_URL}" target="_blank" rel="noopener">Code</a>
     <a href="{HF}/{MODELS_REPO}" target="_blank" rel="noopener">Models</a>

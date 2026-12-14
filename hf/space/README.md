@@ -26,7 +26,7 @@ tags:
 # PocketSign: top-5 signs and the keypoint gate
 
 Demo for *PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource
-Languages* (VISAPP 2027, under review).
+Languages* (VISAPP 2027).
 
 | Resource | Link |
 | --- | --- |
@@ -115,7 +115,7 @@ also apply). RTMW / YOLOX weights: upstream Apache-2.0, trained on non-commercia
   author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
-  note      = {Under review}
+  note      = {To appear}
 }
 ```
 

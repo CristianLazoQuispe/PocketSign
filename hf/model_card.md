@@ -21,7 +21,7 @@ metrics:
 # PocketSign: checkpoints
 
 Trained weights for **"PocketSign: A Lightweight and Interpretable Sign Language Recognition for
-Low-Resource Languages"** (VISAPP 2027, under review).
+Low-Resource Languages"** (VISAPP 2027).
 
 | Resource | Link |
 | --- | --- |
@@ -166,7 +166,7 @@ data (e.g. COCO-WholeBody). Provided as is, without warranty. The code is Apache
   author    = {Hanampa Castillo, Viviana Selenia and Lazo Quispe, Cristian and Salazar-Espinosa, Mauricio and Martinez, Harvy and Bejarano, Gissella},
   booktitle = {Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP)},
   year      = {2027},
-  note      = {Under review}
+  note      = {To appear}
 }
 ```
 
