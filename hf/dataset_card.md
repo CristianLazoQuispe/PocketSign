@@ -31,7 +31,7 @@ configs:
 
 Whole-body keypoints of **LSP-132**, the Peruvian Sign Language (Lengua de Señas Peruana, LSP) corpus of
 **"PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource Languages"**
-(VISAPP 2027): 5,927 isolated-sign clips of 132 signs, as 96 RTMPose keypoints per frame.
+(VISAPP 2027, accepted): 5,927 isolated-sign clips of 132 signs, as 96 RTMPose keypoints per frame.
 No video is distributed.
 
 | Resource | Link |

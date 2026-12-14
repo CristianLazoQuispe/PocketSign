@@ -6,7 +6,7 @@
 
 <sup>1</sup>Columbia University, USA · <sup>2</sup>Universidad Nacional de Ingeniería, Peru · <sup>3</sup>Pontificia Universidad Católica del Perú, Peru · <sup>4</sup>Marist University, USA<br><sup>*</sup>Equal contribution
 
-*VISAPP 2027*
+*VISAPP 2027 (accepted)*
 
 <!-- TODO(camera-ready): point the Paper badge at the published PDF / DOI. -->
 [![Paper](https://img.shields.io/badge/Paper-under%20review-lightgrey.svg)](https://cristianlazoquispe.github.io/PocketSign/)

@@ -26,7 +26,7 @@ tags:
 # PocketSign: top-5 signs and the keypoint gate
 
 Demo for *PocketSign: A Lightweight and Interpretable Sign Language Recognition for Low-Resource
-Languages* (VISAPP 2027).
+Languages* (VISAPP 2027, accepted).
 
 | Resource | Link |
 | --- | --- |

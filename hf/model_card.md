@@ -21,7 +21,7 @@ metrics:
 # PocketSign: checkpoints
 
 Trained weights for **"PocketSign: A Lightweight and Interpretable Sign Language Recognition for
-Low-Resource Languages"** (VISAPP 2027).
+Low-Resource Languages"** (VISAPP 2027, accepted).
 
 | Resource | Link |
 | --- | --- |
