@@ -444,14 +444,22 @@ def imitate(model_key: str, gloss: str):
 
 # --- UI -------------------------------------------------------------------------------------------------
 
+# Spanish gloss of the LSA64 examples, shown next to the English vocabulary entry.
+EXAMPLE_GLOSS_ES = {"Thanks": "Gracias", "Water": "Agua", "Birthday": "Cumpleaños"}
+
+
 def example_videos():
     ex = HERE / "examples"
-    rows = []
+    rows, labels = [], []
     for p in sorted(ex.glob("*.mp4")) if ex.is_dir() else []:
-        # examples/<MODEL>__<anything>.mp4 picks the model; anything else uses the default model.
+        # examples/<MODEL>__<gloss>.mp4 picks the model; anything else uses the default model.
         key = p.stem.split("__")[0] if "__" in p.stem else DEFAULT_MODEL
-        rows.append([str(p), key if key in CORPORA else DEFAULT_MODEL, DEFAULT_POSE_MODE])
-    return rows
+        key = key if key in CORPORA else DEFAULT_MODEL
+        gloss = p.stem.split("__", 1)[-1].replace("_", " ")
+        es = EXAMPLE_GLOSS_ES.get(gloss)
+        labels.append(f"{gloss.upper()}{' / ' + es.upper() if es else ''} ({key})")
+        rows.append([str(p), key, DEFAULT_POSE_MODE])
+    return rows, labels
 
 
 PAGE_URL = "https://cristianlazoquispe.github.io/PocketSign/"
@@ -560,9 +568,10 @@ def build_demo():
                                                     "Space, fastest on CPU. performance: the training extractor, "
                                                     "slower. LSP-132 always uses lightweight.")
                         run = gr.Button("Recognise", variant="primary", size="lg")
-                        ex = example_videos()
+                        ex, ex_labels = example_videos()
                         if ex:
-                            gr.Examples(ex, inputs=[video, model, mode], label="Examples", cache_examples=False)
+                            gr.Examples(ex, inputs=[video, model, mode], label="Examples (sign shown in each label)",
+                                        example_labels=ex_labels, cache_examples=False)
                     with gr.Column(scale=1, min_width=320):
                         top5 = gr.Label(num_top_classes=5, label="Top-5 signs", show_heading=False)
                         summary = gr.Markdown(elem_classes="summary")

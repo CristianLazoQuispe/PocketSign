@@ -1,7 +1,8 @@
 # Example videos
 
-Clickable examples of the demo: one WLASL clip (BOOK) and three LSA64 clips from a test signer. Their
-sources and licences are in `SOURCES.md`.
+Clickable examples of the demo: three WLASL100 test clips (DEAF, HELP, WHO) and three LSA64 clips from a
+test signer (Thanks, Water, Birthday). The demo recognises each one correctly with the default
+(lightweight) pose mode. Their sources and licences are in `SOURCES.md`.
 
 To add examples, put short `.mp4` clips here that you are allowed to share publicly:
 
@@ -12,5 +13,6 @@ To add examples, put short `.mp4` clips here that you are allowed to share publi
   files without the prefix default to WLASL100;
 - the gloss should belong to that model's vocabulary.
 
-`app.py` lists every `*.mp4` in this folder as a clickable example. Record each clip's source and
+`app.py` lists every `*.mp4` in this folder as a clickable example, labelled with the gloss from the
+file name and the model, e.g. `DEAF (WLASL100)`. Record each clip's source and
 permission in `SOURCES.md`.
